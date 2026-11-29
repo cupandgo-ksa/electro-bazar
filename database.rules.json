@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "banners": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "orders": {
+      "$orderId": {
+        ".read": true,
+        ".write": "!data.exists()",
+        "status": {
+          ".write": "auth != null"
+        }
+      },
+      ".read": "auth != null"
+    },
+    "products": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "settings": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}

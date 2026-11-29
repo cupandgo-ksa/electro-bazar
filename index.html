@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ইলেকট্রো বাজার — ইলেকট্রিক মালামাল অনলাইন</title>
 <meta name="description" content="ইলেকট্রো বাজার (Electro Bazar) — ফ্যান, লাইট, সুইচ, তার, মোটর, আইপিএস সহ সব ইলেকট্রিক মালামাল অনলাইনে কিনুন। ক্যাশ অন ডেলিভারি ও বিকাশ পেমেন্ট।">
 <style>
@@ -123,7 +123,7 @@ header{position:sticky;top:0;z-index:60;background:#fff;box-shadow:0 1px 8px rgb
 .spec-box b{display:block;margin-bottom:4px}
 .qty-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
-.qty button{width:38px;height:38px;font-size:18px;font-weight:800;background:var(--bg)}
+.qty button{width:44px;height:44px;font-size:18px;font-weight:800;background:var(--bg)}
 .qty b{min-width:40px;text-align:center;font-size:16px}
 .btn{display:block;width:100%;padding:13px;border-radius:11px;font-weight:800;font-size:15.5px;text-align:center}
 .btn-orange{background:var(--orange);color:#fff}
@@ -148,8 +148,8 @@ header{position:sticky;top:0;z-index:60;background:#fff;box-shadow:0 1px 8px rgb
 .cart-item .ci-price{color:var(--orange);font-weight:800;font-size:14.5px}
 .cart-item .ci-row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .mini-qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.mini-qty button{width:28px;height:28px;font-weight:800;background:var(--bg)}
-.mini-qty b{min-width:28px;text-align:center;font-size:14px}
+.mini-qty button{width:44px;height:44px;font-weight:800;background:var(--bg);font-size:17px}
+.mini-qty b{min-width:36px;text-align:center;font-size:15px}
 .rm{color:var(--red);font-size:13px;font-weight:700}
 .drawer .foot{border-top:1px solid var(--line);padding:14px 16px}
 .sum-row{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
@@ -227,6 +227,26 @@ footer .copy{border-top:1px solid rgba(255,255,255,.15);margin-top:20px;padding-
 .wa-float{position:fixed;bottom:18px;left:18px;z-index:70;background:#25d366;color:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#111827;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:120;transition:transform .25s;max-width:90vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ---------- Mobile-first fixes (390px phones) ---------- */
+@media(max-width:480px){
+  /* Header: logo + icons on row 1, search full-width on row 2 — so the
+     search field is never squeezed at 390px */
+  .header-top{flex-wrap:wrap;gap:8px}
+  .logo{font-size:17px}
+  .logo .bolt{width:30px;height:30px;font-size:16px;border-radius:8px}
+  .search-wrap{order:3;flex-basis:100%}
+  .icon-btn{width:40px;height:40px}
+  .hero-slide .txt{padding:20px 16px;max-width:85%}
+  .hero-slide h2{font-size:19px}
+  /* Admin add-product form: single column on phones */
+  .form-card div[style*="1fr 1fr"]{grid-template-columns:1fr!important}
+}
+@media(max-width:400px){
+  /* Payment cards stack on very small phones */
+  .radio-cards{grid-template-columns:1fr}
+  .btn-row{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -435,6 +455,12 @@ footer .copy{border-top:1px solid rgba(255,255,255,.15);margin-top:20px;padding-
 
 <div class="toast" id="toast"></div>
 
+<!-- Firebase SDK (compat, v10) — shop backend: Realtime Database + Auth + Storage -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
 <script>
 
 /* =================================================================
@@ -447,6 +473,7 @@ const DEFAULT_SETTINGS = {
   whatsapp: "8801XXXXXXXXX",
   bkashNumber: "01XXXXXXXXX",
   bkashName: "Electro Bazar",
+  imgbbApiKey: "",   // ImgBB API key — ছবি আপলোডের জন্য (api.imgbb.com থেকে ফ্রি key)। খালি থাকলে ছবি Firebase Storage-এ যাবে।
   deliveryInsideDhaka: 60,
   deliveryOutsideDhaka: 120,
   freeDeliveryOver: 500,
@@ -454,29 +481,148 @@ const DEFAULT_SETTINGS = {
 };
 
 /* =================================================================
-   DATA LAYER — v1: localStorage (GitHub Pages-এ কোনো ব্যাকএন্ড ছাড়াই চলে)
-   ---- Firebase-এ যাওয়ার জায়গা (পরে) ----
-   নিচের DATA অবজেক্টের load/save ফাংশনগুলো Firebase Realtime Database
-   বা Firestore কল দিয়ে বদলে দিলেই হবে — বাকি কোডে কিছু বদলাতে হবে না।
-   যেমন: DATA.products.load() -> firebase.database().ref('products').once('value')
+   FIREBASE CONFIG — দোকানের Firebase প্রজেক্টের তথ্য এখানে বসবে।
+   প্রজেক্ট তৈরি হলে Firebase Console → Project Settings → "Your apps"
+   → Web app থেকে এই ৭টি মান কপি করে বসাতে হবে। খালি থাকলে সাইট
+   localStorage মোডে চলবে (শুধু এই ডিভাইসে ডেটা থাকবে)।
+   Firebase web API key একটি public identifier — আসল সুরক্ষা দেয়
+   database.rules.json-এর rules (পাবলিক read শুধু ক্যাটালগে, লেখা শুধু অ্যাডমিনের)।
+   ================================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const FB_CONFIGURED = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.projectId);
+
+/* ---------- Firebase ছবি/ডেটা সাহায্যকারী ---------- */
+function listToObj(list){ const o={}; (list||[]).forEach(p=>{ if(p && p.id!=null) o[p.id]=p; }); return o; }
+
+/* =================================================================
+   FB — Firebase সংযোগ (Realtime Database + Auth + Storage)
+   ready=false হলে সাইট localStorage মোডে চলে; ready=true হলে Firebase-ই
+   আসল ডেটা, localStorage শুধু অফলাইন পড়ার ক্যাশ। লিসেনার থেকে আসা ডেটা
+   শুধু localStorage-এ ক্যাশ হয় (saveLocal) — আবার Firebase-এ লেখা হয় না,
+   তাই echo-loop হয় না।
+   ================================================================= */
+const FB = {
+  ready:false, authed:false, app:null, db:null, auth:null, storage:null,
+  init(){
+    if(!FB_CONFIGURED) return;
+    try{
+      if(typeof firebase === "undefined"){ console.warn("Firebase SDK লোড হয়নি"); return; }
+      FB.app = firebase.initializeApp(FIREBASE_CONFIG);
+      FB.db = firebase.database();
+      FB.auth = firebase.auth();
+      FB.storage = firebase.storage();
+      FB.ready = true;
+      FB.attachListeners();
+      FB.auth.onAuthStateChanged(u=>{
+        FB.authed = !!u;
+        if(FB.authed) FB.listenOrders();
+        if(adminLoggedIn) renderAdmin();
+      });
+    }catch(e){ console.warn("Firebase init ব্যর্থ:", e); FB.ready = false; }
+  },
+  attachListeners(){
+    FB.db.ref("products").on("value", snap=>{
+      const v = snap.val();
+      if(v){ PRODUCTS = Object.values(v); DATA.products.saveLocal(PRODUCTS); renderProducts(); renderCatGrid(); }
+    });
+    FB.db.ref("banners").on("value", snap=>{
+      const v = snap.val();
+      if(v){
+        BANNERS = v;
+        if(BANNERS.flashEnd) localStorage.setItem(LS.flashEnd, BANNERS.flashEnd);
+        DATA.banners.saveLocal(BANNERS); renderHero(); renderProducts();
+      }
+    });
+    FB.db.ref("settings").on("value", snap=>{
+      const v = snap.val();
+      if(v){ SETTINGS = Object.assign({}, DEFAULT_SETTINGS, v); DATA.settings.saveLocal(SETTINGS); applySettings(); updatePayBox(); }
+    });
+  },
+  listenOrders(){
+    if(!FB.ready || !FB.authed) return;
+    FB.db.ref("orders").on("value", snap=>{
+      const v = snap.val();
+      if(v){
+        ORDERS = Object.values(v).sort((a,b)=> new Date(b.date) - new Date(a.date));
+        DATA.orders.saveLocal(ORDERS);
+        if(adminLoggedIn) renderAdmin();
+      }
+    });
+  },
+  seedIfEmpty(){
+    if(!FB.ready || !FB.authed){ toast("প্রথমে Firebase-এ লগইন করুন"); return; }
+    FB.db.ref("products").once("value").then(snap=>{
+      if(!snap.exists()){
+        FB.db.ref("products").set(listToObj(PRODUCTS));
+        FB.db.ref("banners").set(BANNERS);
+        FB.db.ref("settings").set(SETTINGS);
+        toast("☁️ প্রোডাক্ট, ব্যানার ও সেটিংস Firebase-এ পাঠানো হয়েছে!");
+      } else toast("Firebase-এ ডেটা আগেই আছে ✅");
+    }).catch(e=>toast("❌ সিড ব্যর্থ: "+(e.message||"")));
+  }
+};
+
+/* ---------- ছবি আপলোড: ImgBB প্রথম, ব্যর্থ হলে Firebase Storage ----------
+   দুটো URL-ই রেকর্ডে থাকে (imgbb + fbimg)। ImgBB key না থাকলে বা
+   আপলোড ব্যর্থ হলে সরাসরি Firebase Storage-এ যায় — Firebase Storage
+   প্রায় খালিই থাকে, কারণ প্রথম পছন্দ সবসময় ImgBB। */
+async function uploadImage(file){
+  const key = (SETTINGS.imgbbApiKey||"").trim();
+  if(key){
+    try{
+      const fd = new FormData(); fd.append("image", file);
+      const r = await fetch("https://api.imgbb.com/1/upload?key="+encodeURIComponent(key), {method:"POST", body:fd});
+      const j = await r.json();
+      if(j && j.success && j.data && j.data.url) return {imgbb:j.data.url, fbimg:null};
+      console.warn("ImgBB upload ব্যর্থ:", j && j.error && j.error.message);
+    }catch(e){ console.warn("ImgBB error — Firebase Storage-এ যাচ্ছে:", e); }
+  }
+  if(FB.ready && FB.storage){
+    const safe = (file.name||"image.jpg").replace(/[^\w.\-]/g,"_");
+    const ref = FB.storage.ref("images/"+Date.now()+"-"+Math.floor(Math.random()*1e6)+"-"+safe);
+    await ref.put(file);
+    const url = await ref.getDownloadURL();
+    return {imgbb:null, fbimg:url};
+  }
+  throw new Error("upload-failed");
+}
+
+/* =================================================================
+   DATA LAYER — Firebase প্রথম (আসল ডেটা), localStorage শুধু ক্যাশ।
+   save() = localStorage + Firebase (অ্যাডমিন লেখা শুধু Firebase লগইন থাকলে);
+   saveLocal() = শুধু localStorage (লিসেনার থেকে আসা ডেটা ক্যাশ করতে)।
+   Firebase কনফিগ না থাকলে সবকিছু আগের মতো localStorage-এই চলে।
    ================================================================= */
 const LS = { products:"eb_products_v1", orders:"eb_orders_v1", settings:"eb_settings_v1", banners:"eb_banners_v1", flashEnd:"eb_flash_end_v1", cart:"eb_cart_v1" };
 const DATA = {
   settings: {
     load(){ try{ return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(LS.settings)||"{}")); }catch(e){ return Object.assign({}, DEFAULT_SETTINGS); } },
-    save(s){ localStorage.setItem(LS.settings, JSON.stringify(s)); }
+    saveLocal(s){ localStorage.setItem(LS.settings, JSON.stringify(s)); },
+    save(s){ DATA.settings.saveLocal(s); if(FB.ready && FB.authed) FB.db.ref("settings").set(s).catch(e=>console.warn("settings sync ব্যর্থ:", e)); }
   },
   products: {
     load(){ try{ const p = JSON.parse(localStorage.getItem(LS.products)||"null"); return (p && p.length) ? p : null; }catch(e){ return null; } },
-    save(list){ localStorage.setItem(LS.products, JSON.stringify(list)); }
+    saveLocal(list){ localStorage.setItem(LS.products, JSON.stringify(list)); },
+    save(list){ DATA.products.saveLocal(list); if(FB.ready && FB.authed) FB.db.ref("products").set(listToObj(list)).catch(e=>console.warn("products sync ব্যর্থ:", e)); }
   },
   orders: {
     load(){ try{ return JSON.parse(localStorage.getItem(LS.orders)||"[]"); }catch(e){ return []; } },
-    save(list){ localStorage.setItem(LS.orders, JSON.stringify(list)); }
+    saveLocal(list){ localStorage.setItem(LS.orders, JSON.stringify(list)); },
+    save(list){ DATA.orders.saveLocal(list); },
+    saveOne(o){ DATA.orders.saveLocal(ORDERS); if(FB.ready) FB.db.ref("orders/"+o.id).set(o).catch(e=>console.warn("অর্ডার ক্লাউডে যায়নি:", e)); }
   },
   banners: {
     load(){ try{ return JSON.parse(localStorage.getItem(LS.banners)||"null"); }catch(e){ return null; } },
-    save(b){ localStorage.setItem(LS.banners, JSON.stringify(b)); }
+    saveLocal(b){ localStorage.setItem(LS.banners, JSON.stringify(b)); },
+    save(b){ DATA.banners.saveLocal(b); if(FB.ready && FB.authed) FB.db.ref("banners").set(b).catch(e=>console.warn("banners sync ব্যর্থ:", e)); }
   },
   cart: {
     load(){ try{ return JSON.parse(localStorage.getItem(LS.cart)||"[]"); }catch(e){ return []; } },
@@ -563,8 +709,23 @@ const disc = p => p.old > p.price ? Math.round((1 - p.price/p.old)*100) : 0;
 const effPrice = p => (p.flash && p.flash < p.price) ? p.flash : p.price;
 const stars = r => "★".repeat(Math.round(r)) + "☆".repeat(5-Math.round(r));
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
-function imgTag(p, cls){
-  return '<img src="'+esc(p.img)+'" alt="'+esc(p.bn)+'" loading="lazy" onerror="this.onerror=null;this.src=\''+FALLBACK_IMG+'\'">';
+/* ---------- ছবি দেখানো: ImgBB প্রথম, তারপর Firebase কপি, তারপর ফলব্যাক ----------
+   প্রতিটি প্রোডাক্ট/ব্যানারে imgbb + fbimg দুটো URL-ই থাকতে পারে।
+   imgbb না চললে fbimg, সেটাও না চললে পুরনো img, সবশেষে ফলব্যাক ছবি। */
+function imgChain(p){
+  const urls = [];
+  [p.imgbb, p.img, p.fbimg, FALLBACK_IMG].forEach(u=>{ if(u && urls.indexOf(u)<0) urls.push(u); });
+  return urls.length ? urls : [FALLBACK_IMG];
+}
+function imgTag(p){
+  const urls = imgChain(p);
+  const rest = urls.slice(1).map(u=>u.replace(/'/g,"")).join("|");
+  return '<img src="'+esc(urls[0])+'" alt="'+esc(p.bn||p.title||"")+'" loading="lazy" data-next="'+esc(rest)+'" onerror="imgFallback(this)">';
+}
+function imgFallback(el){
+  const next = (el.dataset.next||"").split("|").filter(Boolean);
+  if(next.length){ el.dataset.next = next.slice(1).join("|"); el.src = next[0]; }
+  else { el.onerror = null; }
 }
 function showView(name){
   ["home","product","checkout","confirm","admin"].forEach(v=>$("view-"+v).classList.toggle("hidden", v!==name));
@@ -595,7 +756,7 @@ function setFilter(cat){
 function renderHero(){
   const box = $("heroBox");
   box.innerHTML = BANNERS.hero.map((b,i)=>
-    '<div class="hero-slide'+(i===0?" active":"")+'"><img src="'+esc(b.img)+'" alt="" onerror="this.onerror=null;this.src=\''+FALLBACK_IMG+'\'"><div class="shade"></div><div class="txt"><h2>'+esc(b.title)+'</h2><p>'+esc(b.sub)+'</p><span class="hero-cta">এখনই কিনুন →</span></div></div>'
+    '<div class="hero-slide'+(i===0?" active":"")+'">'+imgTag({bn:b.title, imgbb:b.imgbb, fbimg:b.fbimg, img:b.img})+'<div class="shade"></div><div class="txt"><h2>'+esc(b.title)+'</h2><p>'+esc(b.sub)+'</p><span class="hero-cta">এখনই কিনুন →</span></div></div>'
   ).join("") + '<div class="hero-dots">'+BANNERS.hero.map((b,i)=>'<span class="'+(i===0?"active":"")+'" onclick="heroGo('+i+')"></span>').join("")+'</div>';
   box.onclick = ()=>{ document.getElementById("allProducts").scrollIntoView({behavior:"smooth"}); };
   clearInterval(heroTimer);
@@ -826,7 +987,7 @@ function placeOrder(){
     status: "checking"
   };
   ORDERS.unshift(order);
-  DATA.orders.save(ORDERS);
+  DATA.orders.saveOne(order);
   // reduce stock
   cart.forEach(c=>{ const p=getProduct(c.id); if(p) p.stock = Math.max(0, p.stock - c.qty); });
   DATA.products.save(PRODUCTS);
@@ -856,11 +1017,14 @@ function placeOrder(){
 /* ---------- Track order ---------- */
 const STATUS_BN = {checking:"পেমেন্ট যাচাই চলছে", paid:"পেমেন্ট নিশ্চিত ✅", shipped:"পাঠানো হয়েছে 🚚", delivered:"ডেলিভারি সম্পন্ন ✅", cancelled:"বাতিল ❌"};
 const STATUS_CLS = {checking:"st-checking", paid:"st-paid", shipped:"st-shipped", delivered:"st-delivered", cancelled:"st-cancelled"};
-function trackOrder(){
+async function trackOrder(){
   const id = $("trackInput").value.trim().toUpperCase();
   const box = $("trackResult");
   if(!id){ box.innerHTML = ""; return; }
-  const o = ORDERS.find(x=>x.id.toUpperCase()===id);
+  let o = ORDERS.find(x=>x.id.toUpperCase()===id);
+  if(!o && FB.ready){
+    try{ const snap = await FB.db.ref("orders/"+id).once("value"); if(snap.exists()) o = snap.val(); }catch(e){ /* local fallback নিচে */ }
+  }
   if(!o){ box.innerHTML = '<div style="color:var(--red);font-weight:700">❌ এই আইডির কোনো অর্ডার পাওয়া যায়নি। আইডিটি ঠিক করে আবার চেষ্টা করুন।</div>'; return; }
   box.innerHTML = '<div class="order-summary">'
     + '<div class="sum-row"><span>অর্ডার আইডি</span><b>'+esc(o.id)+'</b></div>'
@@ -908,12 +1072,29 @@ function renderAdmin(tab){
   else if(tab==="banners") renderAdminBanners();
   else if(tab==="settings") renderAdminSettings();
 }
+function fbCardHTML(){
+  if(!FB_CONFIGURED) return '<div class="form-card"><h2 style="font-size:16px">☁️ Firebase</h2><p style="color:var(--muted);font-size:13.5px">Firebase এখনো সংযুক্ত হয়নি — সাইট localStorage মোডে চলছে (ডেটা শুধু এই ডিভাইসে)। কনসোল থেকে প্রজেক্ট বানিয়ে index.html-এর FIREBASE_CONFIG-এ তথ্য বসাতে হবে।</p></div>';
+  if(!FB.authed) return '<div class="form-card"><h2 style="font-size:16px">☁️ Firebase লগইন</h2><p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">ক্লাউডে ডেটা লিখতে (প্রোডাক্ট/অর্ডার স্ট্যাটাস) Firebase অ্যাডমিন অ্যাকাউন্টে লগইন করুন। PIN গেট পার হওয়ার পর এটাই দ্বিতীয় ধাপ।</p><div class="field"><label>অ্যাডমিন ইমেইল</label><input id="fbEmail" type="email" placeholder="admin@example.com"></div><div class="field"><label>পাসওয়ার্ড</label><input id="fbPass" type="password" placeholder="••••••••"></div><button class="btn btn-dark" onclick="fbAdminLogin()">Firebase লগইন</button></div>';
+  const em = (FB.auth.currentUser && FB.auth.currentUser.email) || "";
+  return '<div class="form-card"><h2 style="font-size:16px">☁️ Firebase: সংযুক্ত ✅</h2><p style="color:var(--muted);font-size:13.5px">লগইন: '+esc(em)+' — প্রোডাক্ট, অর্ডার ও সেটিংস ক্লাউডে যাচ্ছে।</p><div class="btn-row" style="margin-top:10px"><button class="btn btn-outline" onclick="FB.seedIfEmpty()">☁️ সিড ডেটা পাঠান</button><button class="btn btn-dark" onclick="fbAdminLogout()">Firebase লগআউট</button></div></div>';
+}
+async function fbAdminLogin(){
+  const em = ($("fbEmail")||{}).value || "", pw = ($("fbPass")||{}).value || "";
+  if(!em.trim() || !pw){ toast("ইমেইল ও পাসওয়ার্ড দিন"); return; }
+  try{
+    await FB.auth.signInWithEmailAndPassword(em.trim(), pw);
+    toast("✅ Firebase লগইন হয়েছে!");
+    FB.listenOrders(); FB.seedIfEmpty();
+  }catch(e){ toast("❌ লগইন হয়নি — ইমেইল/পাসওয়ার্ড ঠিক আছে কি?"); }
+}
+function fbAdminLogout(){ if(FB.auth) FB.auth.signOut().then(()=>toast("Firebase থেকে লগআউট হয়েছে")); }
 function renderDash(){
   const revenue = ORDERS.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+o.total,0);
   const paid = ORDERS.filter(o=>o.status==="paid"||o.status==="shipped"||o.status==="delivered").length;
   const lowStock = PRODUCTS.filter(p=>p.stock<=10);
   $("tab-dash").innerHTML =
-    '<div class="stat-grid">'
+    fbCardHTML()
+    + '<div class="stat-grid">'
     + '<div class="stat"><b>'+ORDERS.length+'</b><span>মোট অর্ডার</span></div>'
     + '<div class="stat"><b style="color:#b45309">'+ORDERS.filter(o=>o.status==="checking").length+'</b><span>পেমেন্ট যাচাই বাকি</span></div>'
     + '<div class="stat"><b style="color:var(--green)">'+money(revenue)+'</b><span>মোট বিক্রি (বাতিল ছাড়া)</span></div>'
@@ -938,6 +1119,7 @@ function renderAdminProducts(){
     + '<div class="field"><label>স্টক</label><input id="npStock" type="number" min="0" placeholder="50"></div>'
     + '</div>'
     + '<div class="field"><label>ছবির লিংক (URL)</label><input id="npImg" placeholder="https://..."></div>'
+    + '<div class="field"><label>ছবি আপলোড (ImgBB প্রথম, না হলে Firebase)</label><input id="npFile" type="file" accept="image/*"><p class="hint">ছবি দিলে প্রথমে ImgBB-তে আপলোড হবে; ImgBB key না থাকলে বা ব্যর্থ হলে Firebase Storage-এ যাবে। দুটো URL-ই সংরক্ষণ হয় — একটা না চললে আরেকটা দেখাবে।</p></div>'
     + '<div class="field"><label>বিবরণ</label><textarea id="npDesc" rows="2" placeholder="প্রোডাক্ট সম্পর্কে সংক্ষেপে লিখুন"></textarea></div>'
     + '<button class="btn btn-orange" onclick="adminAddProduct()">প্রোডাক্ট যোগ করুন</button></div>'
     + '<div class="table-wrap"><table class="admin-table"><tr><th>প্রোডাক্ট</th><th>দাম</th><th>স্টক</th><th>বিক্রি</th><th>অ্যাকশন</th></tr>'
@@ -945,16 +1127,27 @@ function renderAdminProducts(){
     + '<td><button class="mini-btn blue" onclick="adminEditProduct('+p.id+')">এডিট</button><button class="mini-btn red" onclick="adminDelProduct('+p.id+')">মুছুন</button></td></tr>').join("")
     + '</table></div>';
 }
-function adminAddProduct(){
+async function adminAddProduct(){
   const bn = $("npBn").value.trim();
   const price = parseInt($("npPrice").value,10);
   if(!bn || !price){ toast("নাম ও দাম অবশ্যই দিন!"); return; }
   const id = Math.max(0,...PRODUCTS.map(p=>p.id))+1;
+  let imgUrl = $("npImg").value.trim()||FALLBACK_IMG;
+  let imgbb = null, fbimg = null;
+  const file = $("npFile") && $("npFile").files[0];
+  if(file){
+    toast("📤 ছবি আপলোড হচ্ছে...");
+    try{
+      const u = await uploadImage(file);
+      imgbb = u.imgbb; fbimg = u.fbimg;
+      if(imgbb || fbimg) imgUrl = imgbb || fbimg;
+    }catch(e){ toast("❌ ছবি আপলোড হয়নি — URL দিয়ে চেষ্টা করুন বা পরে আবার দিন"); return; }
+  }
   PRODUCTS.push({
     id, bn, name: $("npName").value.trim()||bn, cat: $("npCat").value,
     price, old: parseInt($("npOld").value,10)||price,
     stock: parseInt($("npStock").value,10)||0, rating: 5.0, sold: 0, isNew: 1,
-    img: $("npImg").value.trim()||FALLBACK_IMG,
+    img: imgUrl, imgbb: imgbb, fbimg: fbimg,
     desc: $("npDesc").value.trim()||"মানসম্মত ইলেকট্রিক পণ্য।",
     specs: "ওয়ারেন্টি: ১ বছর"
   });
@@ -1000,7 +1193,8 @@ function renderAdminOrders(){
 }
 function setOrderStatus(id, status){
   const o = ORDERS.find(x=>x.id===id); if(!o) return;
-  o.status = status; DATA.orders.save(ORDERS);
+  o.status = status; DATA.orders.saveLocal(ORDERS);
+  if(FB.ready && FB.authed) FB.db.ref("orders/"+id+"/status").set(status).catch(e=>console.warn("স্ট্যাটাস sync ব্যর্থ:", e));
   renderAdminOrders(); renderAdmin("orders");
   toast("অর্ডার "+id+" → "+STATUS_BN[status]);
 }
@@ -1010,7 +1204,8 @@ function renderAdminBanners(){
     + BANNERS.hero.map((b,i)=>
       '<div class="field"><label>ব্যানার '+(i+1)+' — শিরোনাম</label><input id="hbT'+i+'" value="'+esc(b.title)+'"></div>'
       + '<div class="field"><label>ব্যানার '+(i+1)+' — লেখা</label><input id="hbS'+i+'" value="'+esc(b.sub)+'"></div>'
-      + '<div class="field"><label>ব্যানার '+(i+1)+' — ছবির লিংক</label><input id="hbI'+i+'" value="'+esc(b.img)+'"></div><hr style="border:none;border-top:1px solid var(--line);margin:12px 0">'
+      + '<div class="field"><label>ব্যানার '+(i+1)+' — ছবির লিংক</label><input id="hbI'+i+'" value="'+esc(b.img)+'"></div>'
+      + '<div class="field"><label>ব্যানার '+(i+1)+' — ছবি আপলোড (ImgBB/Firebase)</label><input id="hbF'+i+'" type="file" accept="image/*"></div><hr style="border:none;border-top:1px solid var(--line);margin:12px 0">'
     ).join("")
     + '<h2 style="font-size:16px">🎁 অফার ব্যানার (২টি)</h2>'
     + BANNERS.offers.map((o,i)=>
@@ -1020,12 +1215,26 @@ function renderAdminBanners(){
     + '<div class="field"><label>⚡ ফ্ল্যাশ সেল শেষ হবে (তারিখ ও সময়)</label><input id="flashEndInput" type="datetime-local" value="'+new Date(flashEnd()).toISOString().slice(0,16)+'"></div>'
     + '<button class="btn btn-orange" onclick="adminSaveBanners()">💾 ব্যানার ও অফার সংরক্ষণ করুন</button></div>';
 }
-function adminSaveBanners(){
-  BANNERS.hero = BANNERS.hero.map((b,i)=>({title:$("hbT"+i).value.trim()||b.title, sub:$("hbS"+i).value.trim()||b.sub, img:$("hbI"+i).value.trim()||b.img}));
+async function adminSaveBanners(){
+  for(let i=0;i<BANNERS.hero.length;i++){
+    const b = BANNERS.hero[i];
+    const f = $("hbF"+i) && $("hbF"+i).files[0];
+    if(f){
+      toast("📤 ব্যানার "+(i+1)+" ছবি আপলোড হচ্ছে...");
+      try{
+        const u = await uploadImage(f);
+        b.imgbb = u.imgbb; b.fbimg = u.fbimg;
+        if(u.imgbb || u.fbimg) b.img = u.imgbb || u.fbimg;
+      }catch(e){ toast("❌ ব্যানার "+(i+1)+" ছবি আপলোড হয়নি"); }
+    }
+    b.title = $("hbT"+i).value.trim()||b.title;
+    b.sub = $("hbS"+i).value.trim()||b.sub;
+    b.img = $("hbI"+i).value.trim()||b.img;
+  }
   BANNERS.offers = BANNERS.offers.map((o,i)=>({title:$("obT"+i).value.trim()||o.title, sub:$("obS"+i).value.trim()||o.sub, cls:o.cls, icon:o.icon}));
   DATA.banners.save(BANNERS);
   const fe = $("flashEndInput").value;
-  if(fe) localStorage.setItem(LS.flashEnd, new Date(fe).getTime());
+  if(fe){ BANNERS.flashEnd = new Date(fe).getTime(); localStorage.setItem(LS.flashEnd, BANNERS.flashEnd); DATA.banners.save(BANNERS); }
   renderHero(); renderProducts(); tickCountdown();
   toast("✅ ব্যানার ও অফার আপডেট হয়েছে!");
 }
@@ -1038,6 +1247,7 @@ function renderAdminSettings(){
     + '<div class="field"><label>WhatsApp নম্বর (country code সহ)</label><input id="stWa" value="'+esc(s.whatsapp)+'"><p class="hint">যেমন: 8801712345678 — অর্ডার এই নম্বরে WhatsApp-এ যাবে।</p></div>'
     + '<div class="field"><label>বিকাশ নম্বর (মার্চেন্ট)</label><input id="stBkash" value="'+esc(s.bkashNumber)+'"><p class="hint">কাস্টমার এই নম্বরে টাকা পাঠাবে।</p></div>'
     + '<div class="field"><label>বিকাশ অ্যাকাউন্টের নাম</label><input id="stBkashName" value="'+esc(s.bkashName)+'"></div>'
+    + '<div class="field"><label>ImgBB API Key (ছবি আপলোডের জন্য)</label><input id="stImgbb" value="'+esc(s.imgbbApiKey||"")+'" placeholder="খালি থাকলে ছবি Firebase Storage-এ যাবে"><p class="hint">api.imgbb.com → API থেকে ফ্রি key নিন। এই key দিয়েই অ্যাডমিনের আপলোড ImgBB-তে যাবে; key না থাকলে বা ImgBB ব্যর্থ হলে ছবি Firebase Storage-এ যায়।</p></div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
     + '<div class="field"><label>ডেলিভারি চার্জ — ঢাকার ভিতরে (৳)</label><input id="stDcIn" type="number" value="'+s.deliveryInsideDhaka+'"></div>'
     + '<div class="field"><label>ডেলিভারি চার্জ — ঢাকার বাইরে (৳)</label><input id="stDcOut" type="number" value="'+s.deliveryOutsideDhaka+'"></div>'
@@ -1045,7 +1255,7 @@ function renderAdminSettings(){
     + '<div class="field"><label>ফ্রি ডেলিভারি — এই টাকার উপরে (৳)</label><input id="stFree" type="number" value="'+s.freeDeliveryOver+'"></div>'
     + '<div class="field"><label>অ্যাডমিন PIN (৪ সংখ্যা)</label><input id="stPin" value="'+esc(s.adminPin)+'" maxlength="4"></div>'
     + '<button class="btn btn-orange" onclick="adminSaveSettings()">💾 সেটিংস সংরক্ষণ করুন</button></div>'
-    + '<div class="form-card"><h2 style="font-size:16px">🗑️ ডেটা রিসেট</h2><p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">সব প্রোডাক্ট, অর্ডার ও সেটিংস মুছে আগের অবস্থায় ফেরত যাবে। সাবধানে ব্যবহার করুন।</p>'
+    + '<div class="form-card"><h2 style="font-size:16px">🗑️ ডেটা রিসেট</h2><p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">এই ডিভাইসের লোকাল ডেটা মুছবে; Firebase ক্লাউডের ডেটা মুছবে না। সাবধানে ব্যবহার করুন।</p>'
     + '<button class="btn" style="background:var(--red);color:#fff" onclick="if(confirm(\'সব ডেটা মুছে যাবে! নিশ্চিত?\')){Object.values(LS).forEach(k=>localStorage.removeItem(k));location.reload();}">সব ডেটা রিসেট করুন</button></div>';
 }
 function adminSaveSettings(){
@@ -1054,6 +1264,7 @@ function adminSaveSettings(){
   SETTINGS.whatsapp = $("stWa").value.trim().replace(/[\s+]/g,"");
   SETTINGS.bkashNumber = $("stBkash").value.trim();
   SETTINGS.bkashName = $("stBkashName").value.trim()||SETTINGS.shopName;
+  SETTINGS.imgbbApiKey = $("stImgbb").value.trim();
   SETTINGS.deliveryInsideDhaka = parseInt($("stDcIn").value,10)||60;
   SETTINGS.deliveryOutsideDhaka = parseInt($("stDcOut").value,10)||120;
   SETTINGS.freeDeliveryOver = parseInt($("stFree").value,10)||500;
@@ -1085,6 +1296,7 @@ renderProducts();
 renderCart();
 tickCountdown();
 updateCartBadge();
+FB.init();
 </script>
 </body>
 </html>
