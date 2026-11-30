@@ -21,6 +21,34 @@
 }
 html{scroll-behavior:smooth}
 html,body{overflow-x:clip}
+/* ZZZ v20: scroll lock — while an overlay is open the page behind cannot move */
+html.no-scroll,body.no-scroll{overflow:hidden}
+.menu-drawer,.modal-card,.sheet-card,.welcome-card{overscroll-behavior:contain}
+/* BBBB v20: every inner view starts in its own position below the header (checkout top text no longer touches the header) */
+main>section:not(#view-home){padding-top:16px}
+/* DDDD v20: My Orders chips in Account + live tracking timeline */
+.acc-sec-title{font-size:15px;font-weight:800;margin:18px 0 10px}
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.chip.active{background:linear-gradient(135deg,#f8b603,#f0a500);border-color:transparent;color:#141414}
+.live-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--green)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:livePulse 1.6s ease-out infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.track-steps{margin:6px 0 4px}
+.tstep{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tstep:last-child{padding-bottom:2px}
+.tstep::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line)}
+.tstep:last-child::before{display:none}
+.tstep.done::before{background:var(--gold)}
+.ts-dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;z-index:1}
+.ts-dot svg{width:13px;height:13px}
+.tstep.done .ts-dot{background:linear-gradient(135deg,#f8b603,#f0a500);border-color:transparent}
+.tstep.active .ts-dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 4px rgba(248,182,3,.25)}
+.tstep.pending{opacity:.55}
+.ts-body b{display:block;font-size:14px}
+.ts-body span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.track-cancel{border:1.5px solid var(--red);background:rgba(220,38,38,.08);color:var(--red);border-radius:12px;padding:12px;font-weight:700;font-size:14px;margin:6px 0 12px}
 body{font-family:"Inter","Noto Sans Bengali","Hind Siliguri","SolaimanLipi","Bangla MN","Noto Sans Bengali UI",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
 img{max-width:100%;display:block}
 button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -151,10 +179,10 @@ header{position:sticky;top:0;z-index:60;background:#141414;box-shadow:0 2px 12px
 .voucher button{background:var(--brand);color:#fff;font-weight:700;font-size:12.5px;border-radius:8px;padding:7px 14px}
 .voucher button:disabled{background:#9ca3af}
 /* ---------- Detail tabs ---------- */
-.dtabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:16px 0 0;overflow-x:auto}
+.dtabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:6px 0 0;overflow-x:auto} /* BBBB v20: up 10px */
 .dtab{flex:none;padding:11px 14px;font-size:14px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap}
 .dtab.active{color:var(--brand);border-bottom-color:var(--gold)}
-.dtab-pane{padding:14px 0 4px}
+.dtab-pane{padding:0 0 4px} /* BBBB v20: up 8px more */
 .dtab-pane h3{font-size:16px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---------- Rating breakdown ---------- */
 .rb-row{display:flex;align-items:center;gap:10px;font-size:13px;margin:5px 0}
@@ -209,10 +237,10 @@ header{position:sticky;top:0;z-index:60;background:#141414;box-shadow:0 2px 12px
 .detail .dprice{font-size:24px;font-weight:800;color:var(--brand);margin:8px 0 2px}
 .detail .dprice small{font-size:14px;color:var(--muted);text-decoration:line-through;font-weight:500;margin-left:8px}
 .detail .meta{color:var(--muted);font-size:13px;margin-bottom:10px}
-.detail p.desc{font-size:14.5px;color:var(--ink);margin-bottom:12px}
-.spec-box{background:var(--bg);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13.5px}
-.spec-box b{display:block;margin-bottom:4px}
-.qty-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.detail p.desc{font-size:14.5px;color:var(--ink);margin-bottom:2px} /* BBBB v20: up 2px */
+.spec-box{background:var(--bg);border-radius:10px;padding:8px 12px;margin:2px 0 14px;font-size:13.5px} /* BBBB v20: up 4px */ /* BBBB v20: specs block up 16px so its heading clears the sticky detail bar at the fold */
+.spec-box b{display:block;margin-bottom:2px} /* BBBB v20: up 2px */
+.qty-row{display:flex;align-items:center;gap:12px;margin-bottom:10px} /* BBBB v20: up 4px */
 .qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
 .qty button{width:44px;height:44px;font-size:18px;font-weight:800;background:var(--bg)}
 .qty b{min-width:40px;text-align:center;font-size:16px}
@@ -305,7 +333,7 @@ header{position:sticky;top:0;z-index:60;background:#141414;box-shadow:0 2px 12px
 .st-cancelled{background:#fee2e2;color:#991b1b}
 
 /* ---------- Footer ---------- */
-footer{background:var(--navy);color:#cbd5e1;margin-top:30px;padding:24px 0 30px}
+footer{background:var(--navy);color:#cbd5e1;margin-top:30px;padding:24px 0 30px;scroll-margin-top:150px} /* VVV v20: anchor jumps land below the sticky header */
 .foot-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .foot-logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;color:#fff}
 .foot-logo .bolt{background:var(--brand);color:#fff;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center}
@@ -317,7 +345,7 @@ footer{background:var(--navy);color:#cbd5e1;margin-top:30px;padding:24px 0 30px}
 .foot-links{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
 .foot-links a{cursor:pointer}
 .foot-links a:hover{color:#fff}
-footer .copy{margin-top:14px;font-size:12.5px;color:#94a3b8}
+footer .copy{margin-top:10px;font-size:12.5px;color:#94a3b8} /* VVV-2 v20: tighter footer */
 .wa-float{position:fixed;bottom:16px;right:16px;z-index:70;background:#25d366;color:#fff;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 body.hide-wa .wa-float{display:none}
 .wa-float.wa-hidden{display:none}
@@ -380,7 +408,9 @@ body.hide-wa .wa-float{display:none}
 .header-top .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);flex:none;justify-content:center;text-align:center;overflow:hidden;border-radius:10px;padding:0 6px}
 .header-top .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.55) 50%,transparent 68%);transform:translateX(-130%);animation:logoShine 4.5s ease-in-out 1.2s infinite;pointer-events:none}
 @keyframes logoShine{0%,58%{transform:translateX(-130%)}88%,100%{transform:translateX(130%)}}
-.search-row{padding:0 12px 10px;max-width:1180px;margin:0 auto}
+.search-row{padding:0 12px 10px;max-width:1180px;margin:0 auto;max-height:56px;overflow:hidden;transition:max-height .28s ease,opacity .2s ease}
+/* VVV-2 v20: collapsing header — once scrolled down the search row folds away so the header is only the ~60px top row; the footer logo + description then clear it at max scroll. Full header returns at the top. */
+body.scrolled header .search-row{max-height:0;opacity:0;visibility:hidden;padding-bottom:0}
 
 /* ---------- Custom dropdown (sort) ---------- */
 .sort-drop{position:relative}
@@ -397,6 +427,9 @@ body.hide-wa .wa-float{display:none}
 .modal-card h3{font-size:17px;margin-bottom:10px}
 .modal-card .modal-body{font-size:14px;line-height:1.65;color:var(--ink)}
 .modal-card .modal-body p{margin-bottom:10px}
+/* WWW v20: locked About Us developer line — gold, clearly tappable, no icon */
+.about-dev{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line);color:var(--brand);font-weight:700;font-size:14px;text-decoration:none}
+.about-dev:active{opacity:.75}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 .modal-actions .btn{width:auto;padding:8px 16px;font-size:14px}
 
@@ -412,8 +445,8 @@ body.hide-wa .wa-float{display:none}
 #menuBtn.open .hb i:nth-child(1){width:20px;transform:translateY(6.7px) rotate(45deg)}
 #menuBtn.open .hb i:nth-child(2){opacity:0;transform:scaleX(.4)}
 #menuBtn.open .hb i:nth-child(3){width:20px;transform:translateY(-6.7px) rotate(-45deg)}
-.md-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
-.md-head .logo{flex:1;justify-content:flex-start}
+.md-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;background:#141414;border-bottom:1px solid rgba(248,182,3,.35)} /* XXX v20: drawer header = home header black #141414 in BOTH themes */
+.md-head .logo{flex:1;justify-content:flex-start;min-width:0}
 .md-sec{padding:10px 16px}
 .md-sec h4{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .md-sec h4:first-child{margin-top:2px}
@@ -436,7 +469,7 @@ body.hide-wa .wa-float{display:none}
 .nav-badge{position:absolute;top:0;right:calc(50% - 24px);background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 @media(max-width:700px){
   .bottom-nav{display:flex}
-  body{padding-bottom:92px}
+  body{padding-bottom:76px} /* VVV-2 v20: was 92px */
   .wa-float{bottom:86px;right:14px}
   #toastRoot{bottom:84px}
 }
@@ -449,7 +482,7 @@ body.detail-mode .detail-bar{bottom:0}
 body.detail-mode{padding-bottom:0!important}
 #view-product{padding-bottom:96px}
 .g-thumbs img{min-width:64px;aspect-ratio:1/1}
-.md-about{margin-top:auto;border-top:1px solid var(--line);color:var(--brand)}
+.md-about{margin:auto 12px 12px;border:1px solid rgba(248,182,3,.55);border-left:4px solid #f8b603;border-radius:12px;background:linear-gradient(135deg,rgba(248,182,3,.20),rgba(248,182,3,.07));box-shadow:0 4px 14px rgba(248,182,3,.18);padding:12px;color:var(--ink)} /* YYY v20: About row HIGHLIGHTED — gold-tinted card so it catches the eye, drawer bottom only */
 
 /* ---------- Account sheet ---------- */
 .sheet-wrap{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}
@@ -464,12 +497,22 @@ body.detail-mode{padding-bottom:0!important}
 .lang-switch .lang-opt{display:flex;align-items:center;padding:0 9px;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .lang-switch .lang-opt + .lang-opt{border-left:1px solid var(--line)}
 .lang-switch .lang-opt.active{background:var(--brand);color:#fff}
-.md-lang{display:flex;gap:8px;padding:12px 6px 4px}
-.md-lang button{flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;font-size:14px;color:var(--ink);background:var(--card)}
-.md-lang button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+/* TTT v19: compact Language + Theme toggles in the drawer header, beside the logo */
+.md-toggles{display:flex;align-items:center;gap:6px;flex:none}
+.md-toggle{display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;transition:transform .15s ease,background .2s ease,border-color .2s ease}
+.md-toggle:active{transform:scale(.94)}
+.md-lang-toggle{padding:0 10px;font-size:12.5px;min-width:56px;background:linear-gradient(135deg,#f8b603,#f0a500);border-color:transparent;color:#141414}
+.md-theme-toggle{width:34px;padding:0}
+.md-theme-toggle .ic{width:19px;height:19px;color:var(--gold)}
+/* XXX v20: drawer-header controls readable on black strip */
+.md-head .icon-btn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);color:#fff}
+.md-head .md-theme-toggle{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);color:#fff}
+.md-theme-toggle .md-theme-sun{display:none}
+[data-theme="dark"] .md-theme-toggle .md-theme-moon{display:none}
+[data-theme="dark"] .md-theme-toggle .md-theme-sun{display:block}
 /* ---------- Shop logo (original PNG, transparent, no tile) ---------- */
 .logo-img{height:52px;width:auto;max-width:230px;object-fit:contain;background:transparent;border-radius:0;box-shadow:none;display:block}
-.md-head .logo-img{height:46px;max-width:200px}
+.md-head .logo-img{height:34px;max-width:118px}
 /* ---------- Trust strip ---------- */
 
 /* ---------- Footer: About, columns, payments ---------- */
@@ -481,11 +524,14 @@ body.detail-mode{padding-bottom:0!important}
 .foot-wrap{width:100%;padding:0 16px}
 .foot-cols{display:flex;gap:18px;justify-content:space-between}
 .foot-col{flex:1 1 0;min-width:0}
-.foot-col h4{color:#fff;font-size:14px;margin-bottom:10px}
-.foot-col a{display:block;font-size:13px;color:#cbd5e1;padding:4px 0;cursor:pointer;line-height:1.5}
+.foot-col h4{color:#fff;font-size:14px;margin-bottom:7px} /* VVV-2 v20: tighter footer */
+/* SSS v19: footer shop-address block (pin + text) */
+.foot-addr{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.65;color:#cbd5e1}
+.foot-addr svg{width:18px;height:18px;flex:none;color:var(--brand);margin-top:2px}
+.foot-col a{display:block;font-size:13px;color:#cbd5e1;padding:3px 0;cursor:pointer;line-height:1.5} /* VVV-2 v20: tighter footer */
 .foot-col a:hover{color:#fff}
-@media(max-width:700px){.foot-cols{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px}.foot-brand{grid-column:1/-1}footer{padding-bottom:12px}} /* v11 (NN): was 72px — body already adds 64px nav clearance, so 72+64-60(nav)=76px empty gap; 12px gives ~16px */
-.foot-pay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+@media(max-width:700px){.foot-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.foot-brand{grid-column:1/-1}footer{padding-top:24px;padding-bottom:12px}} /* v11 (NN): was 72px — body already adds 64px nav clearance, so 72+64-60(nav)=76px empty gap; 12px gives ~16px */
+.foot-pay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)} /* VVV-2 v20: tighter footer */
 .pay-tile{background:#fff;border-radius:10px;height:36px;display:flex;align-items:center;justify-content:center;padding:4px 4px;overflow:hidden}
 .pay-tile img{max-height:24px;max-width:100%;object-fit:contain;display:block}
 .pay-tile.pay-cod{gap:3px;color:#141414;font-size:9px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap;letter-spacing:-.2px}
@@ -618,18 +664,26 @@ button:active{transform:scale(.96)}
 .intro-ov-media{max-width:min(88vw,520px);max-height:62vh;width:auto;height:auto;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:block;margin:0 auto}
 .intro-ov-media--poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;animation:introPosterIn .8s ease-out both}
 @keyframes introPosterIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
-.intro-ov-tag{margin-top:16px;font-size:20px;font-weight:800;font-style:italic;color:#f8b603}
+.intro-ov-tag{margin-top:16px;font-size:17px;font-weight:700;font-style:italic;color:#f8b603;font-family:"Noto Serif Bengali","Noto Sans Bengali",serif} /* EEEE v20: stylish serif, smaller */
 .intro-ov-tag--poster{position:absolute;left:0;right:0;bottom:74px;margin:0;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.intro-ov-loading{position:absolute;left:0;right:0;bottom:28px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.intro-ov-loading .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#f8b603;animation:introSpin .8s linear infinite}
-@keyframes introSpin{to{transform:rotate(360deg)}}
+.intro-ov-loading{position:absolute;left:0;right:0;bottom:28px;display:flex;align-items:center;justify-content:center;gap:8px}
+.intro-ov-loading .ld-dot{width:9px;height:9px;border-radius:50%;background:#f8b603;animation:dots3 1.2s ease-in-out infinite}
+.intro-ov-loading .ld-dot:nth-child(2){animation-delay:.15s}
+.intro-ov-loading .ld-dot:nth-child(3){animation-delay:.3s}
+@keyframes dots3{0%,100%{opacity:.45}50%{transform:translateY(-7px);opacity:1}}
 /* NNN v18: fallback intro (no remote image) — embedded logo + black/gold only. */
 .intro-ov--fallback{background:radial-gradient(120% 90% at 50% 0%,#2a2205 0%,#141414 55%);display:flex;align-items:center;justify-content:center}
-.intro-fb-logo{height:132px;width:auto;max-width:78vw;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 12px 32px rgba(248,182,3,.35));animation:introUp .7s ease-out both}
-.intro-fb-tag{margin-top:18px;font-size:20px;font-weight:800;font-style:italic;color:#f8b603;text-align:center}
-.intro-fb-trust{display:flex;justify-content:center;gap:16px;margin-top:18px;flex-wrap:wrap}
-.intro-fb-trust span{font-size:12.5px;font-weight:700;color:#e5e5e5;display:flex;align-items:center;gap:6px}
-.intro-fb-trust .dot{width:7px;height:7px;border-radius:50%;background:#f8b603;flex:none}
+.intro-ov--fallback .intro-ov-inner{width:100%}
+.intro-fb-logo{height:132px;width:auto;max-width:78vw;object-fit:contain;display:block;margin:0;animation:introUp .7s ease-out both}
+/* EEEE v20: SUBTLE shine sweep over the intro logo — soft gleam, slow cycle, mostly idle (never loud) */
+.intro-fb-logo-wrap{position:relative;display:block;width:max-content;max-width:78vw;margin:0 auto;overflow:hidden;border-radius:14px;filter:drop-shadow(0 12px 32px rgba(248,182,3,.35))}
+.intro-fb-logo-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%);transform:translateX(-140%);animation:introShine 5.5s ease-in-out 1.2s infinite;pointer-events:none}
+@keyframes introShine{0%,55%{transform:translateX(-140%)}85%,100%{transform:translateX(140%)}}
+.intro-fb-trust{display:flex;justify-content:center;margin-top:24px}
+.intro-fb-trust .fb-trust{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:2px 3px;text-align:center;min-width:0}
+.intro-fb-trust .fb-trust+.fb-trust{border-left:1px solid rgba(248,182,3,.45)}
+.intro-fb-trust .fb-trust svg{width:28px;height:28px}
+.intro-fb-trust .ft-t{font-family:"Noto Serif Bengali","Noto Sans Bengali",serif;font-size:10.5px;line-height:1.35;color:#fff;font-weight:700}
 main>section{animation:viewIn .36s ease}
 header .icon-btn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);color:#fff}
 header .icon-btn .ic{color:#fff}
@@ -689,7 +743,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
 .tm-track .tm-dot{color:var(--gold);margin-right:18px;font-weight:800}
 @keyframes tmScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .home-trust:hover .tm-track,.home-trust:active .tm-track{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.tm-track,.ann-track{animation:none}.pimg img,.hero-slide img,.ad-slide img,.cc-img img,.ccard-img img,.g-main img,.g-thumbs img{animation:none}.bell-btn .ic,.pay-first-notice,.free-badge,.badge-bump{animation:none}.header-top .logo::after{animation:none}.intro-ov-inner{animation:none}.intro-ov-media--poster,.intro-ov-loading .spin,.intro-fb-logo{animation:none}#menuBtn .hb i{transition:none}main>section,.view{animation:none}}
+@media (prefers-reduced-motion:reduce){.tm-track,.ann-track{animation:none}.pimg img,.hero-slide img,.ad-slide img,.cc-img img,.ccard-img img,.g-main img,.g-thumbs img{animation:none}.bell-btn .ic,.pay-first-notice,.free-badge,.badge-bump{animation:none}.header-top .logo::after{animation:none}.intro-ov-inner{animation:none}.intro-ov-media--poster,.intro-ov-loading .ld-dot,.intro-fb-logo,.intro-fb-logo-wrap::after{animation:none}#menuBtn .hb i{transition:none}main>section,.view{animation:none}}
 /* ---- 5b. WA float smaller + hides while scrolling down ---- */
 .wa-float{width:44px;height:44px;transition:opacity .25s,transform .25s}
 .wa-float .ic{width:24px;height:24px}
@@ -768,7 +822,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
 .promo-status:empty{display:none}
 .promo-remove{background:none;border:none;color:var(--red);font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 4px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:360px){.announce,.home-trust{font-size:13px}}
+@media(max-width:360px){.announce,.home-trust{font-size:13px}}@media(max-width:700px) and (max-height:760px){footer{padding:12px 0 8px}.foot-brand img{height:32px}.foot-brand p{margin-top:6px;line-height:1.5}.foot-cols{gap:8px 16px}.foot-col h4{margin-bottom:5px}.foot-col a{padding:2px 0}.foot-pay{margin-top:8px;padding-top:8px}footer .copy{margin-top:6px}body{padding-bottom:68px}}
 </style>
 </head>
 <body>
@@ -798,15 +852,15 @@ header .search-wrap button{background:var(--amber);color:#141414}
     <div class="hero" id="heroBox"></div>
     <div class="announce" id="announceBar"><div class="ann-track" id="annTrack"><span class="ann-seg">ক্যাশ অন ডেলিভারি</span><span class="ann-dot">•</span><span class="ann-seg"><b>৳1000 টাকার উপরে অর্ডারে ফ্রি ডেলিভারি</b></span><span class="ann-dot">•</span><span class="ann-seg">ঢাকার ভিতরে ডেলিভারি চার্জ <b>৳60</b> · ঢাকার বাইরে <b>৳120</b></span><span class="ann-dot">•</span><span class="ann-seg">সারা দেশে ডেলিভারি · ২৪–৪৮ ঘণ্টায় পৌঁছে যাবে</span><span class="ann-dot">•</span><span class="ann-seg">হোয়াটসঅ্যাপ 8801XXXXXXXXX · হটলাইন 01XXXXXXXXX</span><span class="ann-dot">•</span><span class="ann-seg">ক্যাশ অন ডেলিভারি</span><span class="ann-dot">•</span><span class="ann-seg"><b>৳1000 টাকার উপরে অর্ডারে ফ্রি ডেলিভারি</b></span><span class="ann-dot">•</span><span class="ann-seg">ঢাকার ভিতরে ডেলিভারি চার্জ <b>৳60</b> · ঢাকার বাইরে <b>৳120</b></span><span class="ann-dot">•</span><span class="ann-seg">সারা দেশে ডেলিভারি · ২৪–৪৮ ঘণ্টায় পৌঁছে যাবে</span><span class="ann-dot">•</span><span class="ann-seg">হোয়াটসঅ্যাপ 8801XXXXXXXXX · হটলাইন 01XXXXXXXXX</span><span class="ann-dot">•</span></div></div>
 
-    <div class="section" id="catSec">
-      <div class="section-head"><h2 data-i18n="categories">ক্যাটাগরি</h2></div>
-      <div class="cat-circles" id="catCircles"></div>
-    </div>
-
     <div class="trust-line home-trust"><div class="tm-track"><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M5.8 9.5h.01M18.2 14.5h.01"/></svg><b data-i18n="trustCod">ক্যাশ অন ডেলিভারি</b></span></span><span class="tm-dot">•</span><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><b data-i18n="trustReturn">সহজ রিটার্ন</b></span></span><span class="tm-dot">•</span><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg><b data-i18n="trustGenuine">আসল পণ্যের নিশ্চয়তা</b></span></span><span class="tm-dot">•</span><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h11v10h-11zM13.5 10h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><b data-i18n="trustFast">দ্রুত ডেলিভারি</b></span></span><span class="tm-dot">•</span><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M5.8 9.5h.01M18.2 14.5h.01"/></svg><b data-i18n="trustCod">ক্যাশ অন ডেলিভারি</b></span></span><span class="tm-dot">•</span><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><b data-i18n="trustReturn">সহজ রিটার্ন</b></span></span><span class="tm-dot">•</span><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg><b data-i18n="trustGenuine">আসল পণ্যের নিশ্চয়তা</b></span></span><span class="tm-dot">•</span><span class="tm-seg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h11v10h-11zM13.5 10h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><b data-i18n="trustFast">দ্রুত ডেলিভারি</b></span></span><span class="tm-dot">•</span></div></div>
 
     <div class="section" id="adBannerSlot">
       <div class="ad-banner" id="adBanner"></div>
+    </div>
+
+    <div class="section" id="catSec">
+      <div class="section-head"><h2 data-i18n="categories">ক্যাটাগরি</h2></div>
+      <div class="cat-circles" id="catCircles"></div>
     </div>
 
     <div class="section">
@@ -863,13 +917,11 @@ header .search-wrap button{background:var(--amber);color:#141414}
 
   <!-- ============ PRODUCT DETAIL ============ -->
   <section id="view-product" class="hidden">
-    <span class="back-link" onclick="goHome()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span data-i18n="back">পেছনে যান</span></span>
     <div class="detail" id="detailBox"></div>
   </section>
 
   <!-- ============ CART ============ -->
   <section id="view-cart" class="hidden">
-    <span class="back-link" onclick="goHome()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span data-i18n="back">পেছনে যান</span></span>
     <div class="section-head"><h2 data-i18n="myCart">আমার কার্ট</h2><span class="muted" id="cartSubtitle"></span></div>
     <div class="promo-box" id="cartPromoBox"><label data-i18n="promoLabel">প্রোমো কোড</label><div class="promo-row"><input id="promoInputCart" data-i18n-ph="promoPh" placeholder="প্রোমো কোড লিখুন"><button class="btn btn-brand" id="promoBtnCart" onclick="applyPromoCode(document.getElementById('promoInputCart').value)"><span data-i18n="promoApply">প্রয়োগ করুন</span></button></div><div class="promo-status" id="promoStatusCart"></div></div>
     <div class="cart-page"><div class="items" id="cartItems"></div><div class="foot" id="cartFoot"></div></div>
@@ -880,6 +932,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
   <section id="view-account" class="hidden">
     <div class="section-head"><h2 data-i18n="account">অ্যাকাউন্ট</h2></div>
     <div class="form-card" id="accountPanel"></div>
+    <div id="accountOrders"></div> <!-- DDDD v20: My Orders + status chips, inside Account -->
   </section>
 
   <!-- ============ MY ORDERS ============ -->
@@ -888,9 +941,14 @@ header .search-wrap button{background:var(--amber);color:#141414}
     <div id="orderList"></div>
   </section>
 
+  <!-- ============ LIVE ORDER TRACKING (DDDD v20) ============ -->
+  <section id="view-track" class="hidden">
+    <div class="section-head"><h2 data-i18n="liveTrack">লাইভ ট্র্যাকিং</h2><span class="live-badge"><span class="live-dot"></span><span data-i18n="liveNow">লাইভ</span></span></div>
+    <div id="trackViewBox"></div>
+  </section>
+
   <!-- ============ CHECKOUT ============ -->
   <section id="view-checkout" class="hidden">
-    <span class="back-link" onclick="showView('cart')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span data-i18n="back">পেছনে যান</span></span>
     <div class="form-card">
       <h2 data-i18n="checkout">চেকআউট</h2>
       <p class="sub" data-i18n="checkoutSub">আপনার তথ্য দিন — অর্ডার কনফার্ম হলে আমরা ফোনে যোগাযোগ করবো।</p>
@@ -965,7 +1023,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
 
 </main>
   <!-- ============ WELCOME POPUP (admin-controllable via Firebase /settings/welcomePopup) ============ -->
-  <div class="welcome-wrap hidden" id="welcomeWrap" onclick="if(event.target===this)closeWelcome()">
+  <div class="welcome-wrap hidden" id="welcomeWrap"> <!-- ZZZ v20 + CCCC v20: no tap-outside-to-close — closes only on X / back -->
     <div class="welcome-card">
       <button class="welcome-x" onclick="closeWelcome()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <img class="welcome-logo hidden" id="welcomeLogo" alt="">
@@ -1000,6 +1058,10 @@ header .search-wrap button{background:var(--amber);color:#141414}
         <a onclick="openPolicy('faq')" data-i18n="faqLink">সাধারণ প্রশ্ন</a>
       </div>
       <div class="foot-col">
+        <h4 data-i18n="shopAddressTitle">আমাদের ঠিকানা</h4>
+        <p class="foot-addr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="footAddress">আমাদের ঠিকানা এখানে বসবে</span></p>
+      </div>
+      <div class="foot-col">
         <h4 data-i18n="consumerPolicy">ক্রেতা নীতিমালা</h4>
         <a onclick="openPolicy('return')" data-i18n="returnLink">রিটার্ন</a>
         <a onclick="openPolicy('refund')" data-i18n="refundLink">রিফান্ড</a>
@@ -1031,15 +1093,17 @@ header .search-wrap button{background:var(--amber);color:#141414}
 
 <a class="wa-float" id="waFloat" href="https://wa.me/8801XXXXXXXXX?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%21%20%E0%A6%8F%E0%A6%AE%E0%A6%86%E0%A6%B0%20%E0%A6%87%E0%A6%B2%E0%A7%87%E0%A6%95%E0%A6%9F%E0%A7%8D%E0%A6%B0%E0%A6%BF%E0%A6%95%20%E0%A6%B6%E0%A6%AA%20%E0%A6%A5%E0%A7%87%E0%A6%95%E0%A7%87%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" data-i18n-title="waFloatTitle" title="WhatsApp-এ মেসেজ করুন"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.16 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.89-11.893 0-3.176-1.237-6.162-3.48-8.413Z"/></svg></a>
 
-<div class="overlay" id="overlay" onclick="closeMenuDrawer()"></div>
+<div class="overlay" id="overlay"></div> <!-- ZZZ v20: backdrop tap no longer closes the drawer — X / back only -->
 <!-- ============ SIDE MENU DRAWER ============ -->
 <nav class="menu-drawer" id="menuDrawer" aria-label="মেনু">
   <div class="md-head">
     <div class="logo"><img class="logo-img" src="" alt="এমআর ইলেকট্রিক শপ"></div>
+    <div class="md-toggles">
+      <button class="md-toggle md-lang-toggle" id="mdLangToggle" onclick="toggleLang()" title="ভাষা / Language" aria-label="ভাষা পরিবর্তন"><span id="mdLangCur">বাংলা</span></button>
+      <button class="md-toggle md-theme-toggle" id="mdThemeToggle" onclick="toggleTheme()" title="থিম / Theme" aria-label="থিম পরিবর্তন"><svg class="ic md-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 0 1 10.5 4 8.5 8.5 0 1 0 20 13.5z"/></svg><svg class="ic md-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg></button>
+    </div>
     <button class="icon-btn" onclick="closeMenuDrawer()" data-i18n-title="closeTitle" title="বন্ধ করুন"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="md-lang"><button class="active" data-lang="bn" onclick="setLang('bn')">বাংলা</button><button data-lang="en" onclick="setLang('en')">English</button></div>
-    <button class="md-link" onclick="toggleTheme();closeMenuDrawer()"><span data-i18n="theme">থিম</span><b id="mdThemeCur" style="margin-left:auto">হালকা</b></button>
   <div class="md-sec">
     <button class="md-link" onclick="closeMenuDrawer();goHome();setTimeout(()=>scrollToEl('allProducts'),120)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span data-i18n="viewAllProducts">সব পণ্য দেখুন</span></button>
     <button class="md-link" onclick="closeMenuDrawer();goHome();setTimeout(()=>scrollToEl('adBannerSlot'),120)"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c4.2 0 7-2.9 7-6.9 0-3-1.9-5.2-3.3-6.9C14.2 6.5 13.4 4.9 13.4 2c-2.4 2.4-3.9 4.9-4.1 7.6-.1 1.3.2 2.5.8 3.4C8.7 12.3 7.6 10.9 7.4 9.3 6.1 11 5 13 5 15.4 5 19.1 7.8 22 12 22z"/></svg><span data-i18n="offers">অফার</span></button>
@@ -1064,7 +1128,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
 
 <!-- ============ ACCOUNT SHEET ============ -->
 <!-- ============ POLICY / INFO MODAL ============ -->
-<div class="modal-wrap hidden" id="modalWrap" onclick="if(event.target===this)closeModal()">
+<div class="modal-wrap hidden" id="modalWrap"> <!-- ZZZ v20: no tap-outside-to-close — closes only on X / back -->
   <div class="modal-card">
     <h3 id="modalTitle"></h3>
     <div class="modal-body" id="modalBody"></div>
@@ -1087,6 +1151,8 @@ header .search-wrap button{background:var(--amber);color:#141414}
 const DEFAULT_SETTINGS = {
   shopName: "এমআর ইলেকট্রিক শপ",   // দোকানের নাম — প্রদর্শনের নাম (বাংলা)
   shopNameEn: "MR Electric Shop",  // ল্যাটিন রূপ (URL ও লোগোর ছোট লেখায়)
+  shopAddress: "আমাদের ঠিকানা এখানে বসবে",   // UUU v20: "আমাদের ঠিকানা" — ডেমো লেখা (আসল ঠিকানা এখনো পাইনি); অ্যাডমিন /settings/shopAddress থেকে বদলানো যায়
+  shopAddressEn: "Our address goes here",  // UUU v20: "Our Address" (English) — admin-changeable via /settings/shopAddressEn
   intro: {tag:"", tagEn:"", img:"https://i.ibb.co/210rJDq2/ebup.jpg", video:""},  // ইন্ট্রো (EEE/III v17) — ডিফল্ট: AI-বাড়ানো 9:20 পোস্টার, ImgBB-তে হোস্ট করা (ফাইলে এমবেড নয়, ফাইল হালকা থাকে); অ্যাডমিন /settings/intro থেকে ভিডিও/ছবি বদলাতে পারে
   announce: {pay:true, dc:true, freeOver:true, cover:true, contact:true},  // হেডলাইন (SS) — অ্যাডমিন /settings/announce থেকে সেগমেন্ট চালু/বন্ধ করে
   whatsapp: "8801XXXXXXXXX",
@@ -1099,8 +1165,8 @@ const DEFAULT_SETTINGS = {
   deliveryOutsideDhaka: 120,
   freeDeliveryOver: 1000,
   freeDeliveryEnabled: true,  // অ্যাডমিন টগল — false হলে ফ্রি ডেলিভারি বন্ধ, চার্জ সবসময় প্রযোজ্য
-  welcomePopup: {enabled:true, title:"এমআর ইলেকট্রিক শপ-এ স্বাগতম!", titleEn:"Welcome to MR Electric Shop!", text:"আসল পণ্য, সেরা দাম আর দ্রুত ডেলিভারি — আপনার প্রয়োজনীয় সব ইলেকট্রিক মালামাল এখন এক ঠিকানায়।", textEn:"Genuine products, best prices and fast delivery — all your electrical essentials in one place.", img:""},
-  devFacebook: "",   // Facebook প্রোফাইল লিংক — পরে ব্যবহারের জন্য রাখা আছে (এখন কোথাও দেখায় না)
+  welcomePopup: null, // CCCC v20: ADMIN-ONLY — no demo content; null = no popup until the admin sets /settings/welcomePopup
+  devFacebook: "https://www.facebook.com/share/1KmqhJBwW6/",   // RRR v19: developer Facebook — About Us line + footer FB icon
   instagram: "",   // Instagram প্রোফাইল লিংক — ফুটারের সোশ্যাল আইকনের জন্য (খালি থাকলে instagram.com খুলবে)
   youtube: "",     // YouTube চ্যানেল লিংক — ফুটারের সোশ্যাল আইকনের জন্য
   tiktok: ""       // TikTok প্রোফাইল লিংক — ফুটারের সোশ্যাল আইকনের জন্য
@@ -1206,6 +1272,8 @@ function sanitizeSettings(s){
   if(!s.announce || typeof s.announce !== "object") s.announce = {};
   ["pay","dc","freeOver","cover","contact"].forEach(k=>{ if(typeof s.announce[k] !== "boolean") s.announce[k] = true; });
   if(!s.intro || typeof s.intro !== "object") s.intro = {};
+  if(typeof s.shopAddress !== "string" || !s.shopAddress.trim()) s.shopAddress = "আমাদের ঠিকানা এখানে বসবে";
+  if(typeof s.shopAddressEn !== "string" || !s.shopAddressEn.trim()) s.shopAddressEn = "Our address goes here";
   return s;
 }
 /* Free delivery counts ONLY when the admin toggle is ON and the (discounted)
@@ -1360,6 +1428,7 @@ orderSuccess:"অর্ডার সফল হয়েছে!", orderSuccessSub
 waSend:"WhatsApp-এ অর্ডার পাঠান", shopMore:"আরও কেনাকাটা",
 aboutTitle:"আমাদের সম্পর্কে",
 aboutText:"এমআর ইলেকট্রিক শপ — আসল ইলেকট্রিক মালামাল সেরা দামে, সারাদেশে হোম ডেলিভারি।",
+
 language:"ভাষা", theme:"থিম", themeLight:"হালকা", themeDark:"গাঢ়", 
 new:"নতুন", aboutUs:"আমাদের সম্পর্কে",
 reviews:"রিভিউ", writeReview:"রিভিউ লিখুন", yourName:"আপনার নাম", yourReview:"আপনার রিভিউ লিখুন",
@@ -1371,13 +1440,13 @@ overview:"সংক্ষিপ্ত বিবরণ", ratingsTab:"রেটি
 qa:"প্রশ্ন ও উত্তর", askQuestion:"প্রশ্ন করুন", askQuestionPh:"এই পণ্য সম্পর্কে প্রশ্ন লিখুন...", qaThanks:"ধন্যবাদ! আপনার প্রশ্নটি জমা হয়েছে।", qaSoon:"উত্তর শীঘ্রই আসবে",
 bestPrice:"সেরা দামের নিশ্চয়তা", easyReturn:"৭ দিনে সহজ রিটার্ন", deliveryBy:"ডেলিভারি",
 chat:"চ্যাট",
-info:"তথ্য", support:"সহায়তা", consumerPolicy:"ক্রেতা নীতিমালা",
+info:"তথ্য", support:"সহায়তা", consumerPolicy:"ক্রেতা নীতিমালা", shopAddressTitle:"আমাদের ঠিকানা",
 contactLink:"যোগাযোগ করুন", termsLink:"শর্তাবলী", privacyLink:"গোপনীয়তা নীতি",
 howtoLink:"কীভাবে অর্ডার করবেন", trackingLink:"অর্ডার ট্র্যাকিং", paymentLink:"পেমেন্ট", shippingLink:"শিপিং", faqLink:"সাধারণ প্রশ্ন",
 returnLink:"রিটার্ন", refundLink:"রিফান্ড", exchangeLink:"এক্সচেঞ্জ", cancelLink:"বাতিলকরণ", deliveryInfoLink:"ডেলিভারি তথ্য",
 hotline:"হটলাইন:",
 copyright:"© 2026 এমআর ইলেকট্রিক শপ — সর্বস্বত্ব সংরক্ষিত",
-myCart:"আমার কার্ট", menu:"মেনু", home:"হোম", offers:"অফার", trackOrder:"অর্ডার ট্র্যাক করুন",
+myCart:"আমার কার্ট", menu:"মেনু", home:"হোম", offers:"অফার", trackOrder:"অর্ডার ট্র্যাক করুন", liveTrack:"লাইভ ট্র্যাকিং", liveNow:"লাইভ", viewAllOrders:"সব অর্ডার দেখুন", trackLiveHint:"স্ট্যাটাস বদলালেই এখানে লাইভ আপডেট হবে — রিফ্রেশ লাগবে না",
 policies:"নীতিমালা", terms:"শর্তাবলী", privacy:"গোপনীয়তা নীতি", returnPolicy:"রিটার্ন নীতি", payment:"পেমেন্ট", contactUs:"যোগাযোগ করুন",
 close:"বন্ধ করুন",
 navHome:"হোম", navShop:"শপ", navWishlist:"উইশলিস্ট", navCart:"কার্ট", navAccount:"অ্যাকাউন্ট", account:"অ্যাকাউন্ট",
@@ -1477,7 +1546,7 @@ wishlist:"উইশলিস্ট", wishEmpty:"আপনার উইশলি�
 exploreCats:"আমাদের ক্যাটাগরি দেখুন", exploreCatsSub:"সেরা মানের ইলেকট্রিক পণ্যের সব ক্যাটাগরি এক জায়গায়", genuineBanner:"১০০% আসল পণ্য",
 adLabel:"বিজ্ঞাপন", shopNow:"এখনই কিনুন", freeDeliveryOver:"৳{n} টাকার উপরে অর্ডারে ফ্রি ডেলিভারি", secureOrder:"আপনার অর্ডার নিরাপদ ও সুরক্ষিত",
 changeAddr:"পরিবর্তন করুন", deliveryAddressCard:"ডেলিভারি ঠিকানা", notifTitle:"নোটিফিকেশন", noNotif:"এখনো কোনো নোটিফিকেশন নেই।",
-wishAdded:"উইশলিস্টে যোগ হয়েছে", wishRemoved:"উইশলিস্ট থেকে সরানো হয়েছে", splashTrust1:"বিশ্বস্ত দোকান", splashTrust2:"দ্রুত ডেলিভারি", splashTrust3:"২৪/৭ সাপোর্ট", loading:"লোড হচ্ছে...", itemsCount:"টি পণ্য",
+wishAdded:"উইশলিস্টে যোগ হয়েছে", wishRemoved:"উইশলিস্ট থেকে সরানো হয়েছে", trustShop:"১০০%|বিশ্বস্ত শপ", trustDelivery:"দ্রুত ও নিরাপদ|ডেলিভারি", trustCod:"ক্যাশ অন|ডেলিভারি", trustSupport:"বন্ধুত্বপূর্ণ|সাপোর্ট", itemsCount:"টি পণ্য",
 },
 en: {
 shopTagline:"Electrical Products Online",
@@ -1510,6 +1579,7 @@ orderSuccess:"Order Placed Successfully!", orderSuccessSub:"Your order has been 
 waSend:"Send Order on WhatsApp", shopMore:"Continue Shopping",
 aboutTitle:"About Us",
 aboutText:"MR Electric Shop — genuine electrical products at the best prices, with home delivery across Bangladesh.",
+
 language:"Language", theme:"Theme", themeLight:"Light", themeDark:"Dark", 
 new:"New", aboutUs:"About Us",
 reviews:"Reviews", writeReview:"Write a Review", yourName:"Your Name", yourReview:"Write your review",
@@ -1521,13 +1591,13 @@ overview:"Overview", ratingsTab:"Ratings", productDetails:"Product Details", rec
 qa:"Questions & Answers", askQuestion:"Ask a Question", askQuestionPh:"Ask a question about this product...", qaThanks:"Thank you! Your question has been submitted.", qaSoon:"Answer coming soon",
 bestPrice:"Best Price Guarantee", easyReturn:"7 days easy return", deliveryBy:"Delivery",
 chat:"Chat",
-info:"Information", support:"Support", consumerPolicy:"Consumer Policy",
+info:"Information", support:"Support", consumerPolicy:"Consumer Policy", shopAddressTitle:"Our Address",
 contactLink:"Contact Us", termsLink:"Terms & Conditions", privacyLink:"Privacy Policy",
 howtoLink:"How to Order", trackingLink:"Order Tracking", paymentLink:"Payment", shippingLink:"Shipping", faqLink:"FAQ",
 returnLink:"Return", refundLink:"Refund", exchangeLink:"Exchange", cancelLink:"Cancellation", deliveryInfoLink:"Delivery Info",
 hotline:"Hotline:",
 copyright:"© 2026 MR Electric Shop — All rights reserved",
-myCart:"My Cart", menu:"Menu", home:"Home", offers:"Offers", trackOrder:"Track Order",
+myCart:"My Cart", menu:"Menu", home:"Home", offers:"Offers", trackOrder:"Track Order", liveTrack:"Live Tracking", liveNow:"LIVE", viewAllOrders:"View All Orders", trackLiveHint:"Status updates live here as the admin changes it — no refresh needed",
 policies:"Policies", terms:"Terms & Conditions", privacy:"Privacy Policy", returnPolicy:"Return Policy", payment:"Payment", contactUs:"Contact Us",
 close:"Close",
 navHome:"Home", navShop:"Shop", navWishlist:"Wishlist", navCart:"Cart", navAccount:"Account", account:"Account",
@@ -1627,7 +1697,7 @@ wishlist:"Wishlist", wishEmpty:"Your wishlist is empty.", wishEmptySub:"Tap the 
 exploreCats:"Explore Our Categories", exploreCatsSub:"All categories of quality electrical products in one place", genuineBanner:"100% Genuine Products",
 adLabel:"Advertisement", shopNow:"Shop Now", freeDeliveryOver:"Free Delivery On Orders Over ৳{n}", secureOrder:"Your order is safe & secure",
 changeAddr:"Change", deliveryAddressCard:"Delivery Address", notifTitle:"Notifications", noNotif:"No notifications yet.",
-wishAdded:"Added to wishlist", wishRemoved:"Removed from wishlist", splashTrust1:"Trusted Shop", splashTrust2:"Fast Delivery", splashTrust3:"24/7 Support", loading:"Loading…", itemsCount:"items",
+wishAdded:"Added to wishlist", wishRemoved:"Removed from wishlist", trustShop:"100%|Trusted Shop", trustDelivery:"Fast & Safe|Delivery", trustCod:"Cash On|Delivery", trustSupport:"Friendly|Support", itemsCount:"items",
 }
 };
 function t(k){ const d = I18N[lang] || I18N.bn; return (d[k]!=null ? d[k] : (I18N.bn[k]!=null ? I18N.bn[k] : k)); }
@@ -1668,10 +1738,11 @@ function setLang(l){
   document.documentElement.setAttribute("lang", l==="bn" ? "bn" : "en");
   document.querySelectorAll(".lang-opt").forEach(el=>el.classList.toggle("active", el.dataset.lang===l));
   updateThemeLabel();
-  document.querySelectorAll(".md-lang button").forEach(el=>el.classList.toggle("active", el.dataset.lang===l));
+  const ml = $("mdLangCur"); if(ml) ml.textContent = l === "bn" ? "বাংলা" : "English"; /* TTT v19: drawer-header language toggle label */
   applyI18nStatic();
   applySettings();
   renderCatCircles(); renderCatPage(); renderHero(); renderAdBanner(); renderProducts(); renderCart(); renderWishlist(); updateWishBadge(); renderFreeStrip(); refreshDDLabels();
+  renderAccountOrders(); if(CURRENT_VIEW==="track") renderTrackView(); /* DDDD v20: re-render live tracking + My Orders on language switch */
   renderDrawerCats(); updatePayBox();
   if(!$("welcomeWrap").classList.contains("hidden")) renderWelcomePopup();
   if(currentDetailId!=null && !$("view-product").classList.contains("hidden")) showProduct(currentDetailId);
@@ -1679,6 +1750,10 @@ function setLang(l){
   if(ti && ti.value.trim()) trackOrder();
   if(lastOrder && !$("view-confirm").classList.contains("hidden")) renderConfirm(lastOrder);
   fitCodBadge();
+}
+/* TTT v19: drawer-header language toggle — one tap flips BN <-> EN (keeps eb_lang_v1). */
+function toggleLang(){
+  setLang(lang === "bn" ? "en" : "bn");
 }
 
 
@@ -1786,8 +1861,10 @@ function imgFallback(el){
   el.onerror = null;
   if(el.src !== IMG_PLACEHOLDER){ el.src = IMG_PLACEHOLDER; }
 }
-function showView(name, back){
-  ["home","categories","wishlist","product","cart","account","orders","checkout","confirm"].forEach(v=>$("view-"+v).classList.toggle("hidden", v!==name));
+function showView(name, back, opts){
+  /* DDDD v20: leaving the live tracking view detaches its Firebase listener. */
+  if(CURRENT_VIEW==="track" && name!=="track") detachTrackListener();
+  ["home","categories","wishlist","product","cart","account","orders","checkout","confirm","track"].forEach(v=>$("view-"+v).classList.toggle("hidden", v!==name));
   /* VV: entering a view slides UP from below (viewIn); going back slides the
      previous view down from above (viewBack). */
   document.querySelectorAll("main>section").forEach(s=>s.classList.remove("anim-back"));
@@ -1801,13 +1878,68 @@ function showView(name, back){
   const db = $("detailBar"); if(db) db.classList.toggle("hidden", name!=="product");
   const ft = $("siteFooter"); if(ft) ft.classList.toggle("hidden", name!=="home");
   const bn = $("bottomNav"); if(bn) bn.classList.toggle("hidden", name==="product");
-  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active", b.dataset.nav===({home:"home",categories:"shop",wishlist:"wishlist",product:"shop",cart:"cart",account:"account",orders:"account",checkout:"cart",confirm:"cart"}[name]||"home")));
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active", b.dataset.nav===({home:"home",categories:"shop",wishlist:"wishlist",product:"shop",cart:"cart",account:"account",orders:"account",checkout:"cart",confirm:"cart",track:"account"}[name]||"home")));
   document.body.classList.toggle("detail-mode", name==="product");
   document.body.classList.toggle("no-home-chrome", name!=="home");
   document.body.classList.toggle("hide-wa", ["cart","checkout","confirm"].indexOf(name)>=0);
+  /* AAAA v20: push a history entry per view change (not when coming from popstate). */
+  if(!opts || !opts.fromPop){
+    if(name!==CURRENT_VIEW){ try{ history.pushState({ebView:name}, ""); }catch(e){} }
+  }
+  CURRENT_VIEW = name;
+  updateScrollLock(); /* ZZZ v20: re-evaluate the lock on every view change */
   window.scrollTo({top:0});
 }
 function goHome(){ showView("home", true); renderProducts(); }
+
+/* ============ AAAA v20: phone back button — History API ============
+   Every view change pushes a history entry; the phone's system back button
+   (popstate) returns to the previous view; on home, back behaves normally
+   and leaves the site. There are NO in-app back buttons in the inner views. */
+let CURRENT_VIEW = "home";
+const EB_VIEWS = ["home","categories","wishlist","product","cart","account","orders","checkout","confirm","track"];
+/* ZZZ v20: scroll lock — while any overlay (modal / welcome popup / drawer /
+   intro) is open, ONLY that overlay scrolls; the page behind stays fixed. */
+function updateScrollLock(){
+  const mw = $("modalWrap"), ww = $("welcomeWrap"), md = $("menuDrawer"), cd = $("cartDrawer");
+  const locked = (mw && !mw.classList.contains("hidden"))
+    || (ww && !ww.classList.contains("hidden"))
+    || (md && md.classList.contains("show"))
+    || (cd && cd.classList.contains("show"))
+    || !!document.querySelector(".sheet-wrap:not(.hidden)")
+    || !!$("introOv");
+  document.documentElement.classList.toggle("no-scroll", !!locked);
+  document.body.classList.toggle("no-scroll", !!locked);
+}
+/* ZZZ v20: the topmost open overlay (modal / welcome / drawer) — closed by the
+   phone back button; returns true when something was open and got closed. */
+function closeTopOverlay(){
+  const mw = $("modalWrap");
+  if(mw && !mw.classList.contains("hidden")){ closeModal(); return true; }
+  const ww = $("welcomeWrap");
+  if(ww && !ww.classList.contains("hidden")){ closeWelcome(); return true; }
+  const md = $("menuDrawer");
+  if(md && md.classList.contains("show")){ closeMenuDrawer(); return true; }
+  return false;
+}
+window.addEventListener("popstate", function(ev){
+  /* Back with an overlay open: close the overlay only (one press = one close),
+     and restore the consumed history entry so the next press goes back a view. */
+  if(closeTopOverlay()){
+    try{ history.pushState({ebView:CURRENT_VIEW}, ""); }catch(e){}
+    return;
+  }
+  const st = ev.state;
+  if(st && st.ebView && EB_VIEWS.indexOf(st.ebView)>=0 && st.ebView!==CURRENT_VIEW){
+    showView(st.ebView, true, {fromPop:true});
+  }
+  /* state null = root entry: the browser leaves the site normally. */
+});
+try{ history.replaceState({ebView:"home"}, ""); }catch(e){}
+/* VVV-2 v20: collapsing header (see CSS) — search row folds away once scrolled. */
+function updateHeaderCompact(){ document.body.classList.toggle("scrolled", window.scrollY>60); }
+window.addEventListener("scroll", updateHeaderCompact, {passive:true});
+updateHeaderCompact();
 function getProduct(id){ return PRODUCTS.find(p=>p.id===Number(id)); }
 
 /* ---------- Header / categories ---------- */
@@ -2922,7 +3054,8 @@ async function trackOrder(){
     + (o.promoCode ? '<div class="sum-row"><span>'+esc(t("promoCodeLbl"))+'</span><b>'+esc(o.promoCode)+'</b></div>' : '')
     + '<div class="sum-row"><span>'+esc(t("deliveryChargeLbl"))+'</span><b>'+((o.delivery||0)===0?esc(t("free")):fmt(o.delivery))+'</b></div>'
     + '<div class="sum-row"><span>'+esc(t("total"))+'</span><b>'+fmt(o.total)+'</b></div>'
-    + '<div style="margin-top:8px;font-size:13px;color:var(--muted)">'+o.items.map(i=>esc(i.name)+' × '+i.qty).join("<br>")+'</div></div>';
+    + '<div style="margin-top:8px;font-size:13px;color:var(--muted)">'+o.items.map(i=>esc(i.name)+' × '+i.qty).join("<br>")+'</div></div>'
+    + '<button class="btn btn-brand" style="margin-top:12px" onclick="openTrackView(\''+esc(o.id)+'\')">'+esc(t("liveTrack"))+'</button>';
 }
 
 /* ---------- Theme (Light / Dark) ---------- */
@@ -2940,12 +3073,19 @@ function toggleTheme(){
 }
 function openAbout(){
   const p = POLICIES.about;
-  showModal(esc(L2(p.t, p.te)), '<p>'+esc(L2(p.b, p.e))+'</p>');
+  /* WWW v20: LOCKED Developer line — hardcoded here in the About popup.
+     Exact text "Developer by <name>" (English label, BOTH languages,
+     never translated). No Facebook icon. Name is tappable -> his Facebook.
+     NOT from Firebase /settings, NOT in any settings object, NOT admin-editable. */
+  const devRow = '<a class="about-dev" href="https://www.facebook.com/share/1KmqhJBwW6/" target="_blank" rel="noopener">'
+    + '<span>Developer by <b>Mohammed Ashik</b></span></a>';
+  showModal(esc(L2(p.t, p.te)), '<p>'+esc(L2(p.b, p.e))+'</p>'+devRow);
 }
 function openWaChat(){ window.open("https://wa.me/" + SETTINGS.whatsapp, "_blank"); }
 function updateThemeLabel(){
-  const th = document.documentElement.getAttribute("data-theme")==="dark" ? "themeDark" : "themeLight";
-  const md=$("mdThemeCur"); if(md) md.textContent = t(th);
+  /* TTT v19: theme toggle icon swaps via CSS [data-theme]; only the title follows the target theme. */
+  const dark = document.documentElement.getAttribute("data-theme")==="dark";
+  const tt = $("mdThemeToggle"); if(tt) tt.setAttribute("title", dark ? t("themeLight") : t("themeDark"));
 }
 
 /* ---------- Scroll helper ---------- */
@@ -2975,11 +3115,13 @@ function openMenuDrawer(){
   $("menuDrawer").classList.add("show");
   $("overlay").classList.add("show");
   const mb = $("menuBtn"); if(mb) mb.classList.add("open");
+  updateScrollLock();
 }
 function closeMenuDrawer(){
   const mb = $("menuBtn"); if(mb) mb.classList.remove("open");
   $("menuDrawer").classList.remove("show");
   const cd = $("cartDrawer"); if(!cd || !cd.classList.contains("show")) $("overlay").classList.remove("show");
+  updateScrollLock();
 }
 function renderDrawerCats(){
   const box = $("mdCats"); if(!box) return;
@@ -3015,6 +3157,9 @@ function renderAccount(){
     box.innerHTML = '<div class="tabs"><button class="tab active" id="loginTab" onclick="accountForm(\'login\')">'+esc(t("loginTab"))+'</button><button class="tab" id="registerTab" onclick="accountForm(\'register\')">'+esc(t("registerTab"))+'</button></div><div id="accountForm"></div>';
     accountForm("login");
   }
+  /* DDDD v20: My Orders (this device) inside Account — refresh statuses from the cloud, then re-render. */
+  renderAccountOrders();
+  refreshMyOrdersFromCloud().then(()=>{ if(!$("view-account").classList.contains("hidden")) renderAccountOrders(); });
 }
 function accountForm(mode){
   const lt=$("loginTab"), rt=$("registerTab");
@@ -3064,12 +3209,131 @@ function renderOrders(){
     const items = (o.items||[]).map(i=>esc(i.name)+' × '+i.qty);
     const shown = items.slice(0,2).join("<br>");
     const more = items.length>2 ? '<div style="font-size:12.5px;color:var(--muted)">+ '+(items.length-2)+' '+esc(t("moreItems"))+'</div>' : "";
-    return '<div class="order-card"><div class="oc-head"><b>'+esc(o.id)+'</b><span class="status-pill '+STATUS_CLS[o.status]+'">'+esc(statusText(o.status))+'</span></div>'
+    return '<div class="order-card" style="cursor:pointer" onclick="openTrackView(\''+esc(o.id)+'\')"><div class="oc-head"><b>'+esc(o.id)+'</b><span class="status-pill '+STATUS_CLS[o.status]+'">'+esc(statusText(o.status))+'</span></div>'
       + '<div class="oc-meta">'+new Date(o.date).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"})+' · '+esc((o.customer&&o.customer.district)||"")+'</div>'
       + '<div class="oc-items">'+shown+more+'</div>'
       + '<div class="sum-row total" style="margin-top:8px"><span>'+esc(t("total"))+'</span><b>'+fmt(o.total)+'</b></div>'
       + '<div class="oc-pay">'+payMethodHtml(o)+' · '+esc(t("orderTrx"))+': '+esc(o.trxId||"—")+'</div></div>';
   }).join("");
+}
+
+/* ---------- DDDD v20: live order tracking inside Account ----------
+   "My Orders" lists orders placed from THIS device (localStorage IDs + a
+   Firebase refresh by ID; no customer login system). Tapping an order opens
+   the live tracking view: a Firebase .on("value") listener on /orders/<id>
+   updates the status + timeline in real time as the admin changes it. */
+let accOrderFilter = "all";
+let trackRef = null, trackOrderId = null, trackCurrent = null;
+const TRACK_STEPS = ["placed","paid","shipped","delivered"];
+const TRACK_PROGRESS = {checking:1, placed:1, paid:2, shipped:3, delivered:4, cancelled:-1};
+const TRACK_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
+function setAccOrderFilter(f){ accOrderFilter = f; renderAccountOrders(); }
+function accOrderMatches(o){
+  if(accOrderFilter==="all") return true;
+  if(accOrderFilter==="placed") return o.status==="placed" || o.status==="paid"; /* placed chip covers paid too */
+  return o.status===accOrderFilter;
+}
+async function refreshMyOrdersFromCloud(){
+  if(!FB.ready || !FB.db) return;
+  await Promise.all(ORDERS.map(async o=>{
+    try{ const snap = await FB.db.ref("orders/"+o.id).once("value"); if(snap.exists()){ const v = snap.val(); if(v && v.status){ Object.assign(o, v); } } }catch(e){}
+  }));
+  DATA.orders.saveLocal(ORDERS);
+}
+function accOrderRow(o){
+  const items = (o.items||[]).map(i=>esc(i.name)+' × '+i.qty);
+  const shown = items.slice(0,2).join("<br>");
+  const more = items.length>2 ? '<div style="font-size:12.5px;color:var(--muted)">+ '+(items.length-2)+' '+esc(t("moreItems"))+'</div>' : "";
+  return '<div class="order-card" style="cursor:pointer" onclick="openTrackView(\''+esc(o.id)+'\')">'
+    + '<div class="oc-head"><b>'+esc(o.id)+'</b><span class="status-pill '+STATUS_CLS[o.status]+'">'+esc(statusText(o.status))+'</span></div>'
+    + '<div class="oc-meta">'+new Date(o.date).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"})+' · '+esc((o.customer&&o.customer.district)||"")+'</div>'
+    + '<div class="oc-items">'+shown+more+'</div>'
+    + '<div class="sum-row total" style="margin-top:8px"><span>'+esc(t("total"))+'</span><b>'+fmt(o.total)+'</b></div></div>';
+}
+function renderAccountOrders(){
+  const box = $("accountOrders"); if(!box) return;
+  const chips = [["all", t("all")], ["checking", t("statusChecking")], ["placed", t("statusPlaced")], ["shipped", t("statusShipped")], ["delivered", t("statusDelivered")], ["cancelled", t("statusCancelled")]];
+  const list = ORDERS.filter(accOrderMatches);
+  let h = '<div class="acc-sec-title">'+esc(t("myOrders"))+'</div>'
+    + '<div class="chip-row">' + chips.map(c=>'<button class="chip'+(accOrderFilter===c[0]?" active":"")+'" onclick="setAccOrderFilter(\''+c[0]+'\')">'+esc(c[1])+'</button>').join("") + '</div>';
+  if(!ORDERS.length){
+    h += '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("noOrders"))+'</p><button class="btn btn-brand" onclick="goHome()">'+esc(t("shopStart"))+'</button></div>';
+  } else if(!list.length){
+    h += '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("noOrders"))+'</p></div>';
+  } else {
+    h += list.map(accOrderRow).join("");
+    h += '<button class="btn btn-outline" style="width:100%;margin-top:4px" onclick="showView(\'orders\')">'+esc(t("viewAllOrders"))+'</button>';
+  }
+  box.innerHTML = h;
+}
+function openTrackView(id){
+  trackOrderId = String(id||"").toUpperCase();
+  trackCurrent = ORDERS.find(o=>String(o.id||"").toUpperCase()===trackOrderId) || null;
+  renderTrackView();
+  showView("track");
+  attachTrackListener();
+  if(FB.ready && FB.db){
+    FB.db.ref("orders/"+trackOrderId).once("value").then(snap=>{ if(snap.exists()) applyTrackUpdate(snap.val()); }).catch(()=>{});
+  }
+}
+function attachTrackListener(){
+  detachTrackListener();
+  if(!FB.ready || !FB.db || !trackOrderId) return;
+  try{
+    trackRef = FB.db.ref("orders/"+trackOrderId);
+    trackRef.on("value", snap=>{ const v = snap.val(); if(v) applyTrackUpdate(v); });
+  }catch(e){ trackRef = null; }
+}
+function detachTrackListener(){
+  try{ if(trackRef) trackRef.off("value"); }catch(e){}
+  trackRef = null;
+}
+function applyTrackUpdate(o){
+  if(!o || !trackOrderId || String(o.id||"").toUpperCase()!==trackOrderId) return;
+  trackCurrent = o;
+  const i = ORDERS.findIndex(x=>String(x.id||"").toUpperCase()===trackOrderId);
+  if(i>=0){ ORDERS[i] = o; DATA.orders.saveLocal(ORDERS); }
+  if(CURRENT_VIEW==="track") renderTrackView();
+  if(!$("view-account").classList.contains("hidden")) renderAccountOrders();
+}
+function trackStepNote(step, o){
+  if(step==="paid" && o.status==="checking") return t("statusChecking");
+  if(step==="paid" && o.status==="placed") return t("codDescFree");
+  return "";
+}
+function trackStepsHtml(o){
+  if(o.status==="cancelled"){
+    return '<div class="track-cancel">'+esc(t("statusCancelled"))+'</div>'
+      + '<div class="track-steps">' + TRACK_STEPS.map((s,i)=>{
+        const cls = i===0 ? "done" : "pending";
+        return '<div class="tstep '+cls+'"><span class="ts-dot">'+(i===0?TRACK_CHECK:"")+'</span><div class="ts-body"><b>'+esc(statusText(s))+'</b></div></div>';
+      }).join("") + '</div>';
+  }
+  const prog = (TRACK_PROGRESS[o.status]!=null) ? TRACK_PROGRESS[o.status] : 0;
+  return '<div class="track-steps">' + TRACK_STEPS.map((s,i)=>{
+    const cls = i<prog ? "done" : (i===prog ? "active" : "pending");
+    const note = cls==="active" ? trackStepNote(s, o) : "";
+    return '<div class="tstep '+cls+'"><span class="ts-dot">'+(cls==="done"?TRACK_CHECK:"")+'</span><div class="ts-body"><b>'+esc(statusText(s))+'</b>'+(note?'<span>'+esc(note)+'</span>':"")+'</div></div>';
+  }).join("") + '</div>';
+}
+function renderTrackView(){
+  const box = $("trackViewBox"); if(!box) return;
+  const o = trackCurrent;
+  if(!o){
+    box.innerHTML = '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("tNotFound"))+'</p><button class="btn btn-brand" onclick="goHome()">'+esc(t("shopStart"))+'</button></div>';
+    return;
+  }
+  const items = (o.items||[]).map(i=>esc(i.name)+' × '+i.qty).join("<br>");
+  box.innerHTML = '<div class="order-card"><div class="oc-head"><b>'+esc(o.id)+'</b><span class="status-pill '+STATUS_CLS[o.status]+'">'+esc(statusText(o.status))+'</span></div>'
+    + '<div class="oc-meta">'+new Date(o.date).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"})+'</div></div>'
+    + trackStepsHtml(o)
+    + '<div class="order-summary">'
+    + '<div class="sum-row"><span>'+esc(t("paymentLbl"))+'</span><b>'+payMethodHtml(o)+'</b></div>'
+    + ((o.discount||0)>0 ? '<div class="sum-row"><span>'+esc(t("discLine"))+(o.promoCode?' ('+esc(o.promoCode)+')':'')+'</span><b style="color:var(--green)">−'+fmt(o.discount)+'</b></div>' : '')
+    + '<div class="sum-row"><span>'+esc(t("deliveryChargeLbl"))+'</span><b>'+((o.delivery||0)===0?esc(t("free")):fmt(o.delivery))+'</b></div>'
+    + '<div class="sum-row"><span>'+esc(t("total"))+'</span><b>'+fmt(o.total)+'</b></div>'
+    + '<div style="margin-top:8px;font-size:13px;color:var(--muted)">'+items+'</div></div>'
+    + '<p class="hint" style="text-align:center;margin-top:12px">'+esc(t("trackLiveHint"))+'</p>';
 }
 
 /* ---------- Policy / info modal (site theme) ---------- */
@@ -3125,38 +3389,39 @@ function showModal(titleHTML, bodyHTML){
   $("modalTitle").innerHTML = titleHTML;
   $("modalBody").innerHTML = bodyHTML;
   $("modalWrap").classList.remove("hidden");
+  updateScrollLock();
 }
-function closeModal(){ $("modalWrap").classList.add("hidden"); }
+function closeModal(){ $("modalWrap").classList.add("hidden"); updateScrollLock(); }
 
 /* ---------- Init ---------- */
 
-/* ---------- DDD v16: intro is BACK, with the hosted poster as the default ----------
-   Full-screen intro FIRST on entry; while it shows (~1.5-2s) the home's photos
+/* ---------- DDD v16 / NNN v18 / PPP v19: intro ----------
+   Full-screen intro FIRST on entry; while it shows the home's photos
    preload in the background, so the home opens with photos already cached.
-   The poster is a HOSTED Cloudinary URL only — never embedded, the file stays
-   light. Never hangs: hard cap ~2s, tap to skip, and if the poster itself fails
-   to load, a FALLBACK intro (embedded logo + black/gold, no remote image) is
-   shown instead — the intro is never skipped and never a black screen.
-   Once per session. Admin can replace the intro later from Firebase
-   /settings/intro (video or img). */
+   The poster is a HOSTED ImgBB URL only — never embedded, the file stays
+   light. PPP v19: the intro shows on EVERY fresh page load (no session
+   gate — the once-per-session rule was hiding it), stays at least ~2s
+   (hard cap ~3.5s), tap to skip, and if the poster itself fails to load,
+   a FALLBACK intro (embedded logo + black/gold, no remote image) is shown
+   instead — the intro is never skipped and never a black screen.
+   Admin can replace the intro later from Firebase /settings/intro
+   (video or img). */
 let introStarted = false;
 function maybeShowIntro(){
   if(introStarted) return; introStarted = true;
-  try{ if(sessionStorage.getItem("eb_intro_seen")) return; }catch(e){}
   const intro = Object.assign({}, DEFAULT_SETTINGS.intro, (SETTINGS && SETTINGS.intro) || {});
   const vid = (intro.video && String(intro.video).trim()) || "";
   const img = (intro.img && String(intro.img).trim()) || "";
   const media = vid || img;
   const isVideo = !!vid;
   const tag = lang==="bn" ? (intro.tag || "") : (intro.tagEn || intro.tag || "");
-  try{ sessionStorage.setItem("eb_intro_seen","1"); }catch(e){}
   let closed = false;
   const close = ()=>{ if(closed) return; closed = true; hideIntroOv(); };
   if(isVideo){
     buildIntroOv(media, true, tag);
     const v = ($("introOv")||{}).querySelector ? $("introOv").querySelector("video") : null;
     if(v){ v.onended = close; }
-    setTimeout(close, 4000);
+    setTimeout(close, 5000); /* PPP-2 v20: video intro cap ~5s */
     preloadHomePhotos(function(){});
     return;
   }
@@ -3166,10 +3431,10 @@ function maybeShowIntro(){
     buildFallbackIntroOv(tag);
     const tShow = Date.now();
     preloadHomePhotos(()=>{
-      const wait = Math.max(0, 900 - (Date.now() - tShow));
+      const wait = Math.max(0, 3000 - (Date.now() - tShow));
       setTimeout(close, wait);
     });
-    setTimeout(close, 2000); /* hard cap: intro never lasts more than ~2s */
+    setTimeout(close, 5000); /* PPP-2 v20: hard cap ~5s */
   };
   if(!media){ showFallback(); return; }
   /* Image poster: show it only once it has actually loaded (max 2.5s wait). */
@@ -3181,28 +3446,33 @@ function maybeShowIntro(){
     buildIntroOv(media, false, tag);
     const tShow = Date.now();
     preloadHomePhotos(()=>{
-      const wait = Math.max(0, 900 - (Date.now() - tShow));
+      const wait = Math.max(0, 3000 - (Date.now() - tShow));
       setTimeout(close, wait);
     });
-    setTimeout(close, 2000); /* hard cap: intro never lasts more than ~2s */
+    setTimeout(close, 5000); /* PPP-2 v20: hard cap ~5s */
   };
   pre.onerror = ()=>{ if(settled) return; settled = true; clearTimeout(preTimer); showFallback(); };
   pre.src = media;
 }
 /* NNN v18: fallback intro — embedded logo only, no remote image, so the intro
    always appears even when the poster cannot load (e.g. an offline viewer). */
+/* FFFF v20 */
+const IC_TRUST_SHIELD='<svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gTs" x2="0" y2="1"><stop offset="0" stop-color="#ffd94d"/><stop offset="1" stop-color="#f0a500"/></linearGradient></defs><path d="M12 2.2 19.3 4.9v5.9c0 4.8-3.1 8.7-7.3 10.3-4.2-1.6-7.3-5.5-7.3-10.3V4.9L12 2.2z" fill="url(#gTs)"/><path d="m8.3 12.1 2.5 2.5 4.9-5" stroke="#141414" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const IC_TRUST_TRUCK='<svg viewBox="0 0 24 24" fill="none"><path d="M1 7.5h3M.6 10.8h3.4M1 14.1h3" stroke="url(#gTs)" stroke-width="1.7" stroke-linecap="round"/><rect x="5.8" y="5.8" width="8.6" height="8.6" rx="1" fill="url(#gTs)"/><path d="M15 8.2h3.1l2.7 2.9v3.3H15V8.2z" fill="url(#gTs)"/><circle cx="9.6" cy="16.6" r="2" fill="url(#gTs)"/><circle cx="18.2" cy="16.6" r="2" fill="url(#gTs)"/><circle cx="9.6" cy="16.6" r=".75" fill="#141414"/><circle cx="18.2" cy="16.6" r=".75" fill="#141414"/></svg>';
+const IC_TRUST_CASH='<svg viewBox="0 0 24 24" fill="none"><g transform="rotate(-6 13 6)"><rect x="7.5" y="2.8" width="11.5" height="6.8" rx="1.2" fill="url(#gTs)"/><circle cx="13.2" cy="6.2" r="2" fill="#141414"/><circle cx="13.2" cy="6.2" r=".9" fill="url(#gTs)"/></g><rect x="1.8" y="13.2" width="6" height="2.1" rx="1.05" transform="rotate(-10 5 14)" fill="url(#gTs)"/><rect x="1.6" y="15.6" width="6.2" height="2.1" rx="1.05"  fill="url(#gTs)"/><rect x="2.6" y="18" width="5.4" height="2" rx="1"  fill="url(#gTs)"/><rect x="4.5" y="15.5" width="15" height="5" rx="2.5" fill="url(#gTs)"/><rect x="16.8" y="12" width="2.3" height="5.5" rx="1.15" transform="rotate(18 18 14.5)" fill="url(#gTs)"/></svg>';
+const IC_TRUST_HEADSET='<svg viewBox="0 0 24 24" fill="none"><path d="M4.8 12.5a7.2 7.2 0 0 1 14.4 0" stroke="url(#gTs)" stroke-width="2.1" stroke-linecap="round"/><rect x="3.6" y="11.6" width="2.9" height="5" rx="1.45" fill="url(#gTs)"/><rect x="17.5" y="11.6" width="2.9" height="5" rx="1.45" fill="url(#gTs)"/><circle cx="12" cy="12.4" r="3" fill="url(#gTs)"/><path d="M4.6 21.8c.7-3.9 3.7-6.1 7.4-6.1s6.7 2.2 7.4 6.1z" fill="url(#gTs)"/><path d="M19 16.6v1.6c0 1.3-1 2.3-2.3 2.3h-1.9" stroke="url(#gTs)" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.3" cy="20.5" r="1.15" fill="url(#gTs)"/></svg>';
+const TRUST4=[{k:"trustShop",ic:IC_TRUST_SHIELD},{k:"trustDelivery",ic:IC_TRUST_TRUCK},{k:"trustCod",ic:IC_TRUST_CASH},{k:"trustSupport",ic:IC_TRUST_HEADSET}];
 function buildFallbackIntroOv(tag){
   const ov = document.createElement("div");
   ov.className = "intro-ov intro-ov--fallback"; ov.id = "introOv";
   const logoEl = document.querySelector(".logo-img");
   const logoSrc = logoEl ? (logoEl.getAttribute("src") || "") : "";
-  const tagline = tag || t("shopTagline");
+  /* FFFF v20 */
   ov.innerHTML = '<div class="intro-ov-inner">'
-    + (logoSrc ? '<img class="intro-fb-logo" src="'+esc(logoSrc)+'" alt="">' : '')
-    + (tagline ? '<div class="intro-fb-tag">'+esc(tagline)+'</div>' : '')
-    + '<div class="intro-fb-trust"><span><i class="dot"></i>'+esc(t("splashTrust1"))+'</span><span><i class="dot"></i>'+esc(t("splashTrust2"))+'</span><span><i class="dot"></i>'+esc(t("splashTrust3"))+'</span></div>'
+    + (logoSrc ? '<span class="intro-fb-logo-wrap"><img class="intro-fb-logo" src="'+esc(logoSrc)+'" alt=""></span>' : '') /* EEEE v20: shine wrap */
+    + '<div class="intro-fb-trust">'+TRUST4.map(function(tr){var pp=t(tr.k).split("|");return '<span class="fb-trust">'+tr.ic+'<span class="ft-t">'+esc(pp[0]||"")+'<br>'+esc(pp[1]||"")+'</span></span>';}).join("")+'</div>'
     + '</div>'
-    + '<div class="intro-ov-loading"><span class="spin"></span><span>'+esc(t("loading"))+'</span></div>';
+    + '<div class="intro-ov-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>';
   ov.onclick = ()=>hideIntroOv();
   document.body.appendChild(ov);
   requestAnimationFrame(()=>ov.classList.add("show"));
@@ -3218,7 +3488,7 @@ function buildIntroOv(media, isVideo, tag){
   } else {
     ov.innerHTML = '<img class="intro-ov-media--poster" src="'+esc(resolveImg(media))+'" alt="">'
       + (tag ? '<div class="intro-ov-tag intro-ov-tag--poster">'+esc(tag)+'</div>' : '')
-      + '<div class="intro-ov-loading"><span class="spin"></span><span>'+esc(t("loading"))+'</span></div>';
+      + '<div class="intro-ov-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>';
   }
   ov.onclick = ()=>hideIntroOv();
   document.body.appendChild(ov);
@@ -3259,10 +3529,13 @@ function warmRestPhotos(){
 function hideIntroOv(){
   const ov = $("introOv"); if(!ov || ov.dataset.gone) return;
   ov.dataset.gone = "1"; ov.classList.remove("show"); ov.classList.add("hide");
-  setTimeout(()=>{ if(ov.parentNode) ov.parentNode.removeChild(ov); }, 550);
+  setTimeout(()=>{ if(ov.parentNode) ov.parentNode.removeChild(ov); updateScrollLock(); }, 550);
   setTimeout(warmRestPhotos, 800);
 }
 function applyIntro(){ maybeShowIntro(); }
+/* SSS v19: shop address, language-aware, from /settings (admin-changeable) */
+const shopAddressL = () => lang==="bn" ? SETTINGS.shopAddress : (SETTINGS.shopAddressEn || SETTINGS.shopAddress);
+function renderShopAddress(){ const el = $("footAddress"); if(el) el.textContent = shopAddressL(); }
 function applySettings(){
   document.title = shopNameL() + " — " + t("shopTagline");
   const md = document.querySelector('meta[name="description"]');
@@ -3272,6 +3545,7 @@ function applySettings(){
   document.querySelectorAll(".logo-img").forEach(im=>{ im.alt = shopNameL(); });
   $("footPhone").textContent = SETTINGS.bkashNumber;
   $("footWa").textContent = SETTINGS.whatsapp;
+  renderShopAddress();
   $("waFloat").href = "https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(t("waFloatText").replace("{shop}", shopNameL()));
   const soc = (id, url)=>{ const el=$(id); if(el && url) el.href = url; };
   soc("socFb", SETTINGS.devFacebook || "https://www.facebook.com/");
@@ -3288,16 +3562,19 @@ function applySettings(){
   maybeShowWelcome();
 }
 /* ---------- Welcome popup on entry (admin-controllable via Firebase /settings/welcomePopup) ----------
-   Shows once per session, ~2.4s after load (after the splash closes). Demo content is the
-   fallback; the admin can change the text/image or turn it off (enabled:false) in Firebase. */
+   CCCC v20: ADMIN-ONLY — shows ONLY what the admin sets in /settings/welcomePopup.
+   No demo fallback: if the admin has not set a popup, NO popup appears at all.
+   Shows once per session, ~2.4s after load (after the intro closes). */
 let welcomeQueued = false;
 function welcomeSettings(){
-  return Object.assign({}, DEFAULT_SETTINGS.welcomePopup, (SETTINGS && SETTINGS.welcomePopup) || {});
+  /* CCCC v20: only the admin's /settings/welcomePopup — never demo content. */
+  return (SETTINGS && SETTINGS.welcomePopup) || null;
 }
 function renderWelcomePopup(){
   const wp = welcomeSettings();
-  $("welcomeTitle").textContent = L2(wp.title, wp.titleEn);
-  $("welcomeText").textContent = L2(wp.text, wp.textEn);
+  if(!wp) return;
+  $("welcomeTitle").textContent = L2(wp.title||"", wp.titleEn||"");
+  $("welcomeText").textContent = L2(wp.text||"", wp.textEn||"");
   const logo = document.querySelector(".logo-img");
   const imgEl = $("welcomeImg"), logoEl = $("welcomeLogo");
   const imgSrc = wp.img ? resolveImg(wp.img) : "";
@@ -3308,7 +3585,7 @@ function renderWelcomePopup(){
 let welcomeRetries = 0;
 function maybeShowWelcome(){
   const wp = welcomeSettings();
-  if(wp.enabled === false) return;
+  if(!wp || wp.enabled === false) return; /* CCCC v20: no admin popup set = no popup */
   try{ if(sessionStorage.getItem("eb_welcome_seen")) return; }catch(e){}
   if(welcomeQueued) return;
   const wrap = $("welcomeWrap"); if(!wrap || !wrap.classList.contains("hidden")) return;
@@ -3318,15 +3595,16 @@ function maybeShowWelcome(){
 function showWelcomeNow(){
   welcomeQueued = false;
   const wp2 = welcomeSettings();
-  if(wp2.enabled === false) return;
+  if(!wp2 || wp2.enabled === false) return; /* CCCC v20: no admin popup set = no popup */
   try{ if(sessionStorage.getItem("eb_welcome_seen")) return; }catch(e){}
   /* DDD v16: intro still on screen — wait for it to finish before the welcome popup */
   if($("introOv") && welcomeRetries < 6){ welcomeRetries++; welcomeQueued = true; setTimeout(showWelcomeNow, 800); return; }
   renderWelcomePopup();
   $("welcomeWrap").classList.remove("hidden");
+  updateScrollLock();
   try{ sessionStorage.setItem("eb_welcome_seen", "1"); }catch(e){}
 }
-function closeWelcome(){ $("welcomeWrap").classList.add("hidden"); }
+function closeWelcome(){ $("welcomeWrap").classList.add("hidden"); updateScrollLock(); }
 /* ---- v10 (Z): real payment-brand logos, reused from the footer tiles ---- */
 function payLogoSrc(code){ try{ var t=document.querySelectorAll('.foot-pay .pay-tile img'); var i={bkash:0,nagad:1,rocket:2}[code]; return (t&&t[i])?t[i].src:''; }catch(e){ return ''; } }
 function payLogoImg(code, cls){ if(code==='cod') return '<svg class="'+(cls||'pay-sum-logo')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px;margin-right:5px;flex:none"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>'; var s=payLogoSrc(code); return s?'<img class="'+(cls||'pay-sum-logo')+'" src="'+s+'" alt="'+code+'">':''; }
