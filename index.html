@@ -28,6 +28,21 @@ html.no-scroll,body.no-scroll{overflow:hidden}
 main>section:not(#view-home){padding-top:16px}
 /* DDDD v20: My Orders chips in Account + live tracking timeline */
 .acc-sec-title{font-size:15px;font-weight:800;margin:18px 0 10px}
+/* v27: customer profile card + drawer account row */
+.prof-card{display:flex;gap:14px;align-items:center}
+.prof-av-wrap{position:relative;width:72px;height:72px;flex:0 0 auto}
+.prof-av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#f8b603,#b8860b);color:#141414;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+.prof-av-wrap .prof-photo{position:absolute;inset:0}
+.prof-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #f8b603;display:block}
+.prof-name{font-size:17px;font-weight:800}
+.prof-mail{font-size:13px;color:var(--muted);word-break:break-all}
+.g-ic{width:18px;height:18px;vertical-align:-3px;margin-right:6px;flex:0 0 auto}
+.md-acc{display:flex;align-items:center;gap:10px}
+.md-av-wrap{position:relative;width:34px;height:34px;flex:0 0 auto}
+.md-av{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block}
+.md-av-t{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f8b603,#b8860b);color:#141414;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex:0 0 auto}
+.md-av-wrap .md-av{position:absolute;inset:0}
+.md-link .g-ic{margin-right:0;vertical-align:0}
 .chip-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chip-row::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 13px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
@@ -87,8 +102,7 @@ header{position:sticky;top:0;z-index:60;background:#141414;box-shadow:0 2px 12px
 
 /* ---------- Ad banner slot (admin-changeable, Firebase /banners/ad) ---------- */
 .ad-banner{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;background:var(--brand-soft)}
-.ad-banner img{width:100%;display:block;aspect-ratio:16/6;object-fit:cover}
-.ad-banner .ad-tag{position:absolute;top:8px;right:8px;background:rgba(20,20,20,.72);color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.4px}
+.ad-banner img{width:100%;display:block;aspect-ratio:16/6;object-fit:contain;background:#141414}
 
 
 /* ---------- Sections ---------- */
@@ -746,8 +760,8 @@ header .search-wrap button{background:var(--amber);color:#141414}
 /* ---- 2. Ad banner slider (same glide as hero) ---- */
 .ad-track{display:flex;transition:transform .55s cubic-bezier(.22,.61,.36,1);will-change:transform}
 .ad-slide{flex:0 0 100%;position:relative;cursor:pointer}
-.ad-slide img{width:100%;display:block;aspect-ratio:16/6;object-fit:cover}
-.ad-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;z-index:2}
+.ad-slide img{width:100%;display:block;aspect-ratio:16/6;object-fit:contain;background:#141414}
+.ad-dots{display:flex;justify-content:center;gap:6px;padding:7px 0 9px;background:#141414}
 .ad-dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer}
 .ad-dots span.active{background:#fff;width:18px;border-radius:4px}
 /* ---- 4. Trust strip running headline (seamless loop, pause on hold) ---- */
@@ -949,6 +963,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
   <section id="view-account" class="hidden">
     <div class="section-head"><h2 data-i18n="account">Account</h2></div>
     <div class="form-card" id="accountPanel"></div>
+    <input type="file" id="custPhotoInput" accept="image/*" class="hidden" onchange="custPhotoPicked(this)">
     <div id="accountOrders"></div> <!-- DDDD v20: My Orders + status chips, inside Account -->
   </section>
 
@@ -1122,6 +1137,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
     <button class="icon-btn" onclick="closeMenuDrawer()" data-i18n-title="closeTitle" title="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="md-sec">
+    <div id="mdAccountRow"></div>
     <button class="md-link" onclick="closeMenuDrawer();goHome();setTimeout(()=>scrollToEl('allProducts'),120)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span data-i18n="viewAllProducts">View All Products</span></button>
     <button class="md-link" onclick="closeMenuDrawer();goHome();setTimeout(()=>scrollToEl('adBannerSlot'),120)"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c4.2 0 7-2.9 7-6.9 0-3-1.9-5.2-3.3-6.9C14.2 6.5 13.4 4.9 13.4 2c-2.4 2.4-3.9 4.9-4.1 7.6-.1 1.3.2 2.5.8 3.4C8.7 12.3 7.6 10.9 7.4 9.3 6.1 11 5 13 5 15.4 5 19.1 7.8 22 12 22z"/></svg><span data-i18n="offers">Offers</span></button>
     <div id="mdCats"></div>
@@ -1158,6 +1174,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
 <!-- Firebase SDK (compat, v10) — shop backend: Realtime Database, read-only -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <script>
 
@@ -1216,10 +1233,11 @@ const FIREBASE_CONFIG = {
 const FB_CONFIGURED = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.projectId);
 
 /* =================================================================
-   FB — Firebase সংযোগ (Realtime Database, শুধু পড়া)
-   এই ফাইল কাস্টমারের সাইট — Firebase থেকে শুধু ডেটা পড়ে (প্রোডাক্ট,
-   ব্যানার, সেটিংস, ক্যাটাগরি)। কোনো লেখা/লগইন/আপলোড এখানে নেই;
-   লেখা শুধু আলাদা অ্যাডমিন ফাইল থেকে হবে। ready=false হলে সাইট
+   FB — Firebase সংযোগ (Realtime Database + Auth)
+   এই ফাইল কাস্টমারের সাইট — Firebase থেকে ডেটা পড়ে (প্রোডাক্ট,
+   ব্যানার, সেটিংস, ক্যাটাগরি) আর লেখে অর্ডার, রিভিউ, প্রশ্ন ও
+   কাস্টমার প্রোফাইল (v27: Google সাইন-ইন — যেকোনো Google অ্যাকাউন্ট;
+   allowlist শুধু অ্যাডমিনের)। ready=false হলে সাইট
    localStorage-এর ডেমো ডেটাতেই চলে। SDK স্ক্রিপ্ট defer — তাই
    প্রথম চেষ্টায় firebase নাও থাকতে পারে; তখন আবার চেষ্টা করে।
    ================================================================= */
@@ -1235,7 +1253,7 @@ function fbChanged(key, v){
   __fbSig[key] = s; return true;
 }
 const FB = {
-  ready:false, app:null, db:null, _retry:0,
+  ready:false, app:null, db:null, auth:null, _retry:0,
   init(){
     if(!FB_CONFIGURED) return;
     if(typeof firebase === "undefined"){
@@ -1247,6 +1265,20 @@ const FB = {
       FB.db = firebase.database();
       FB.ready = true;
       FB.attachListeners();
+      /* v27: customer Google sign-in — any Google account may sign in;
+         no allowlist here (that applies to the ADMIN only). Persistence
+         is LOCAL (auto-save): once signed in, the customer stays signed
+         in on refresh and later visits. Popup first; if the popup is
+         blocked the redirect flow takes over, and getRedirectResult()
+         completes it when the customer comes back. */
+      try{
+        if(typeof firebase.auth === "function"){
+          FB.auth = firebase.auth();
+          try{ FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){}
+          FB.auth.onAuthStateChanged(u=>onCustAuth(u));
+          try{ FB.auth.getRedirectResult().then(()=>{}).catch(e=>{ if(e && e.code) toast(t("signInFail")); }); }catch(e){}
+        }
+      }catch(e){}
     }catch(e){ console.warn("Firebase init ব্যর্থ:", e); FB.ready = false; }
   },
   attachListeners(){
@@ -1612,8 +1644,8 @@ nagadSend:"পাঠান:", rocketSend:"পাঠান:",
 payNagadMethod:"নগদ (পুরো পেমেন্ট)", payRocketMethod:"রকেট (পুরো পেমেন্ট)",
 codFeeMethodLbl:"ডেলিভারি চার্জ কোন মাধ্যমে পাঠাবেন?", codFeeMethodHint:"শুধু ডেলিভারি চার্জ অগ্রিম পাঠাতে হবে; পণ্যের মূল্য পণ্য হাতে পেয়ে ক্যাশে দেবেন।",
 agreeText:"আমি উপরের নিয়মগুলো পড়েছি এবং সম্মত আছি",
-tAgree:"অর্ডার করতে সম্মতি দিন", tUpazila:"উপজেলা / থানা দিন", tPass:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন", tAccountExists:"এই নম্বরে অ্যাকাউন্ট আছে", tAccountCreated:"অ্যাকাউন্ট তৈরি হয়েছে", tLoginFail:"মোবাইল বা পাসওয়ার্ড সঠিক নয়", tLoginOk:"লগইন সফল হয়েছে", tLogout:"লগআউট হয়েছে",
-loginTab:"লগইন", registerTab:"নতুন অ্যাকাউন্ট", loginTitle:"আপনার অ্যাকাউন্টে লগইন করুন", regTitle:"নতুন কাস্টমার অ্যাকাউন্ট খুলুন", regPass:"পাসওয়ার্ড", createAccount:"অ্যাকাউন্ট তৈরি করুন", loginBtn:"লগইন", logoutBtn:"লগআউট", welcomeBack:"স্বাগতম", viewOrders:"অর্ডার দেখুন", accountNote:"আপনার অ্যাকাউন্টের তথ্য শুধু এই ব্রাউজারে সংরক্ষিত থাকে।",
+tAgree:"অর্ডার করতে সম্মতি দিন", tUpazila:"উপজেলা / থানা দিন", tLoginOk:"লগইন সফল হয়েছে", tLogout:"লগআউট হয়েছে",
+logoutBtn:"লগআউট", welcomeBack:"স্বাগতম", viewOrders:"অর্ডার দেখুন", accountNote:"লগইন করলে আপনার প্রোফাইল ও অর্ডার আপনার Google অ্যাকাউন্টে সংরক্ষিত থাকে — যেকোনো ডিভাইসে দেখা যায়।", signInGoogle:"Google দিয়ে সাইন ইন", loginOptional:"লগইন ছাড়াই অর্ডার করা যায় — লগইন করলে আপনার অর্ডারগুলো যেকোনো ডিভাইসে দেখা যাবে।", myProfile:"আমার প্রোফাইল", changePhoto:"ছবি বদলান", useGooglePhoto:"Google ছবি ব্যবহার করুন", photoUploading:"ছবি আপলোড হচ্ছে…", photoSaved:"ছবি বদলে গেছে", photoFail:"ছবি আপলোড হয়নি — আবার চেষ্টা করুন", signInFail:"সাইন-ইন হয়নি — আবার চেষ্টা করুন", saveProfile:"সংরক্ষণ করুন", profileSaved:"প্রোফাইল সংরক্ষণ হয়েছে",
 myOrders:"আমার অর্ডার", noOrders:"এখনো কোনো অর্ডার নেই।", shopStart:"কেনাকাটা শুরু করুন", moreItems:"টি আরও",
 cartSub:"{n} ধরনের পণ্য", waOrderCart:"WhatsApp-এ অর্ডার করুন",
 viewAllProducts:"সব পণ্য দেখুন", footAboutHl:"বাংলাদেশের ক্রেতাদের জন্য আসল ইলেকট্রিক্যাল পণ্যের বিশ্বস্ত অনলাইন শপ।", footAbout:"ফ্যান, লাইট, সুইচ, তারসহ সবকিছু এক জায়গায় — সহজ অর্ডার, নিরাপদ পেমেন্ট, সারা দেশে ডেলিভারি।",
@@ -1621,7 +1653,7 @@ seeMore:"আরও দেখুন", seeLess:"কম দেখুন", seeMoreN:
 shopMore2:"আরও পণ্য দেখুন", addToCartShort:"কার্টে যোগ করুন",
 wishlist:"উইশলিস্ট", wishEmpty:"আপনার উইশলিস্ট খালি।", wishEmptySub:"হার্ট চিহ্নে ট্যাপ করে পছন্দের পণ্য সংরক্ষণ করুন।",
 exploreCats:"আমাদের ক্যাটাগরি দেখুন", exploreCatsSub:"সেরা মানের ইলেকট্রিক পণ্যের সব ক্যাটাগরি এক জায়গায়", genuineBanner:"১০০% আসল পণ্য",
-adLabel:"বিজ্ঞাপন", shopNow:"এখনই কিনুন", freeDeliveryOver:"৳{n} টাকার উপরে অর্ডারে ফ্রি ডেলিভারি", secureOrder:"আপনার অর্ডার নিরাপদ ও সুরক্ষিত",
+shopNow:"এখনই কিনুন", freeDeliveryOver:"৳{n} টাকার উপরে অর্ডারে ফ্রি ডেলিভারি", secureOrder:"আপনার অর্ডার নিরাপদ ও সুরক্ষিত",
 changeAddr:"পরিবর্তন করুন", deliveryAddressCard:"ডেলিভারি ঠিকানা", notifTitle:"নোটিফিকেশন", noNotif:"এখনো কোনো নোটিফিকেশন নেই।",
 wishAdded:"উইশলিস্টে যোগ হয়েছে", wishRemoved:"উইশলিস্ট থেকে সরানো হয়েছে", trustShop:"১০০%|বিশ্বস্ত শপ", trustDelivery:"দ্রুত ও নিরাপদ|ডেলিভারি", trustCod:"ক্যাশ অন|ডেলিভারি", trustSupport:"বন্ধুত্বপূর্ণ|সাপোর্ট", itemsCount:"টি পণ্য", backExitAgain:"আবার ব্যাক চাপলে বের হয়ে যাবে",
 },
@@ -1763,8 +1795,8 @@ nagadSend:"Send to:", rocketSend:"Send to:",
 payNagadMethod:"Nagad (full payment)", payRocketMethod:"Rocket (full payment)",
 codFeeMethodLbl:"Which method will you send the delivery charge with?", codFeeMethodHint:"Only the delivery charge is paid in advance; pay the product price in cash on delivery.",
 agreeText:"I have read the rules above and I agree",
-tAgree:"Please agree to place the order", tUpazila:"Please enter your upazila / thana", tPass:"Please enter a password of at least 6 characters", tAccountExists:"An account already exists with this number", tAccountCreated:"Account created", tLoginFail:"Mobile number or password is incorrect", tLoginOk:"Login successful", tLogout:"Logged out",
-loginTab:"Login", registerTab:"Create Account", loginTitle:"Login to your account", regTitle:"Create a new customer account", regPass:"Password", createAccount:"Create Account", loginBtn:"Login", logoutBtn:"Logout", welcomeBack:"Welcome back", viewOrders:"View Orders", accountNote:"Your account details are saved only in this browser.",
+tAgree:"Please agree to place the order", tUpazila:"Please enter your upazila / thana", tLoginOk:"Login successful", tLogout:"Logged out",
+logoutBtn:"Logout", welcomeBack:"Welcome back", viewOrders:"View Orders", accountNote:"When you sign in, your profile and orders are saved to your Google account — visible on any device.", signInGoogle:"Sign in with Google", loginOptional:"You can order without logging in — signing in lets you see your orders on any device.", myProfile:"My Profile", changePhoto:"Change photo", useGooglePhoto:"Use Google photo", photoUploading:"Uploading photo…", photoSaved:"Photo updated", photoFail:"Photo upload failed — please try again", signInFail:"Sign-in failed — please try again", saveProfile:"Save", profileSaved:"Profile saved",
 myOrders:"My Orders", noOrders:"You have no orders yet.", shopStart:"Start Shopping", moreItems:"more",
 cartSub:"{n} items", waOrderCart:"Order on WhatsApp",
 viewAllProducts:"View All Products", footAboutHl:"A trusted online shop for genuine electrical products, for customers across Bangladesh.", footAbout:"Fans, lights, switches, wires and more — all in one place, with easy ordering, secure payment and delivery nationwide.",
@@ -1772,7 +1804,7 @@ seeMore:"See more", seeLess:"Show less", seeMoreN:"See {n} more",
 shopMore2:"View More Products", addToCartShort:"Add to Cart",
 wishlist:"Wishlist", wishEmpty:"Your wishlist is empty.", wishEmptySub:"Tap the heart on any product to save it here.",
 exploreCats:"Explore Our Categories", exploreCatsSub:"All categories of quality electrical products in one place", genuineBanner:"100% Genuine Products",
-adLabel:"Advertisement", shopNow:"Shop Now", freeDeliveryOver:"Free Delivery On Orders Over ৳{n}", secureOrder:"Your order is safe & secure",
+shopNow:"Shop Now", freeDeliveryOver:"Free Delivery On Orders Over ৳{n}", secureOrder:"Your order is safe & secure",
 changeAddr:"Change", deliveryAddressCard:"Delivery Address", notifTitle:"Notifications", noNotif:"No notifications yet.",
 wishAdded:"Added to wishlist", wishRemoved:"Removed from wishlist", trustShop:"100%|Trusted Shop", trustDelivery:"Fast & Safe|Delivery", trustCod:"Cash On|Delivery", trustSupport:"Friendly|Support", itemsCount:"items", backExitAgain:"Press back again to exit",
 }
@@ -1824,7 +1856,8 @@ function setLang(l, persist){
   applySettings();
   renderCatCircles(); renderCatPage(); renderHero(); renderAdBanner(); renderProducts(); renderCart(); renderWishlist(); updateWishBadge(); renderFreeStrip(); populateDistricts(); updateUpazilas(); refreshDDLabels();
   renderAccountOrders(); if(CURRENT_VIEW==="track") renderTrackView(); /* DDDD v20: re-render live tracking + My Orders on language switch */
-  renderDrawerCats(); updatePayBox();
+  if(CURRENT_VIEW==="account") renderAccount(); /* v27: profile card text follows the language */
+  renderDrawerCats(); renderDrawerAccount(); updatePayBox();
   if(!$("welcomeWrap").classList.contains("hidden")) renderWelcomePopup();
   if(currentDetailId!=null && !$("view-product").classList.contains("hidden")) showProduct(currentDetailId);
   const ti = $("trackInput");
@@ -2330,7 +2363,6 @@ function renderAdBanner(){
   const box = $("adBanner"); if(!box) return;
   const ads = adSlides();
   box.innerHTML = '<div class="ad-track" id="adTrack">' + ads.map((a,i)=>'<div class="ad-slide" onclick="adClick('+i+',event)">'+imgTag({bn:a.title, titleEn:a.titleEn, imgbb:a.imgbb, cloudinary:a.cloudinary, fbimg:a.fbimg, img:a.img})+'</div>').join("") + '</div>'
-    + '<span class="ad-tag">'+esc(t("adLabel"))+'</span>'
     + '<div class="ad-dots">'+ads.map((a,i)=>'<span class="'+(i===0?"active":"")+'" onclick="adGo('+i+',event)"></span>').join("")+'</div>';
   adIdx = 0;
   let aSx = null;
@@ -2685,7 +2717,7 @@ function submitQuestion(){
      দিতে পারে (অ্যাডমিন qa/<pid>/<key>/a-তে উত্তর লেখে)। রিভিউর মতোই লেখা —
      Firebase না চললে ওপরের localStorage কপিটাই প্রশ্নটা দেখিয়ে রাখে। */
   let qname = "";
-  try{ if(currentUser){ const u = JSON.parse(localStorage.getItem("mr_account_"+currentUser)||"{}"); qname = u.name || ""; } }catch(e){}
+  if(custProfile && custProfile.name) qname = custProfile.name;
   if(FB.ready && FB.db){ try{ FB.db.ref("qa/"+currentDetailId).push({q:q, a:"", name:qname, createdAt:Date.now()}); }catch(e){} }
   inp.value = ""; qaExpanded = true; renderQA(currentDetailId); toast(t("qaThanks"));
 }
@@ -3003,8 +3035,15 @@ function checkoutTotals(){
 }
 function openCheckout(){
   if(!cart.length){ toast(t("tCartFirst")); return; }
-  if(currentUser){ try{ const u=JSON.parse(localStorage.getItem("mr_account_"+currentUser)||"{}"); if(u.name) $("fName").value=u.name; if(u.phone) $("fPhone").value=u.phone; if(u.email) $("fEmail").value=u.email; }catch(e){} }
+  /* v27: prefill from the signed-in Google profile (still editable). */
+  if(custProfile){
+    if(!$("fName").value && custProfile.name) $("fName").value = custProfile.name;
+    if(!$("fPhone").value && custProfile.phone) $("fPhone").value = custProfile.phone;
+    if($("fEmail") && !$("fEmail").value && custProfile.email) $("fEmail").value = custProfile.email;
+    if(!$("fAddress").value && custProfile.address) $("fAddress").value = custProfile.address;
+  }
   populateDistricts();
+  if(custProfile && custProfile.district){ try{ $("fDistrict").value = custProfile.district; updateUpazilas(); if(custProfile.upazila){ if($("fUpazila").style.display!=="none") $("fUpazila").value = custProfile.upazila; else $("fUpazilaText").value = custProfile.upazila; } refreshDDLabels(); }catch(e){} }
   deriveArea();
   showView("checkout");
   updateCheckout();
@@ -3203,6 +3242,7 @@ async function placeOrder(){
   const feeMethod = currentPay==="cod" ? ((codFree||noAdvance) ? "" : $("codFeeMethod").value) : currentPay;
   const order = {
     id: newOrderId(),
+    uid: custUser ? custUser.uid : "",
     date: new Date().toISOString(),
     customer: {name, phone, email, address, district, upazila, note, area: area==="inside" ? t("areaInside") : t("areaOutside")},
     items: cart.map(c=>{ const p=getProduct(c.id); return {id:c.id, name:p?L(p):(c.name||""), price:p?effPrice(p):(typeof c.price==="number"?c.price:0), qty:c.qty}; }),
@@ -3221,6 +3261,9 @@ async function placeOrder(){
   const orderSaved = await DATA.orders.saveOne(order).then(()=>true).catch(e=>{ console.warn("অর্ডার ক্লাউডে যায়নি:", e); return false; });
   if(!orderSaved){ ORDERS.shift(); DATA.orders.saveLocal(ORDERS); toast(t("tOrderFail")); return; }
   if(trxKeyVal) recordTrxUsed(trxKeyVal, order.id);
+  /* v27: remember the delivery details on the signed-in profile so the
+     next checkout prefills them. */
+  if(custUser && custProfile){ if(name) custProfile.name = name; custProfile.phone = phone; custProfile.district = district; custProfile.upazila = upazila; custProfile.address = address; saveCustProfile(); }
   if(appliedVoucher && appliedCode) recordVoucherUsage(appliedCode, order.id);
   // reduce stock
   cart.forEach(c=>{ const p=getProduct(c.id); if(p) p.stock = Math.max(0, p.stock - c.qty); });
@@ -3483,62 +3526,164 @@ function navGo(where, btn){
   else if(where==="account"){ showView("account"); }
 }
 
-/* ---------- Account page (login / register tabs, local demo accounts) ---------- */
-let currentUser = "";
-try{ currentUser = localStorage.getItem("mr_user") || ""; }catch(e){}
+/* ---------- v27: Account page — Google sign-in for customers ----------
+   Login is OPTIONAL — ordering works without it (device localStorage IDs).
+   Any Google account may sign in as a customer; there is NO allowlist here
+   (the allowlist applies to the ADMIN only — a customer is never signed
+   out for not being on it). Firebase Auth persistence is LOCAL (set in
+   FB.init): once signed in, the customer stays signed in on refresh and
+   later visits — auto-save, no repeated sign-in. */
+let custUser = null;   /* firebase.User when signed in, else null */
+let custProfile = null; /* {name, email, googlePhoto, photo, phone, district, upazila, address} */
+let currentUser = "";  /* uid when signed in (kept for legacy use sites) */
+const GOOGLE_G = '<svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-6-2.2-7-5.1L1.2 17.2C3.2 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.2 6.8C.4 8.4 0 10.1 0 12s.4 3.6 1.2 5.2L5 14.3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.2 2.8 1.2 6.8L5 9.7c1-2.9 3.8-5 7-5z"/></svg>';
+function custPhotoUrl(){ return (custProfile && (custProfile.photo || custProfile.googlePhoto)) || ""; }
+function saveCustProfile(){
+  if(!custUser || !custProfile) return;
+  try{ localStorage.setItem("mr_cust_profile_"+custUser.uid, JSON.stringify(custProfile)); }catch(e){}
+  /* Best-effort cloud save — /customers is not in the published rules yet,
+     so this fails quietly until the rules gain the node; the profile still
+     works fully from localStorage + the Google account. */
+  if(FB.ready && FB.db){ try{ FB.db.ref("customers/"+custUser.uid).set(custProfile).catch(()=>{}); }catch(e){} }
+}
+function loadCustProfile(){
+  const u = custUser; if(!u) return;
+  let p = {};
+  try{ p = JSON.parse(localStorage.getItem("mr_cust_profile_"+u.uid)||"{}"); }catch(e){}
+  custProfile = {
+    name: p.name || u.displayName || "",
+    email: p.email || u.email || "",
+    googlePhoto: u.photoURL || "",
+    photo: p.photo || "",
+    phone: p.phone || "",
+    district: p.district || "",
+    upazila: p.upazila || "",
+    address: p.address || ""
+  };
+  /* Best-effort cloud refresh — a custom photo set on another device. */
+  if(FB.ready && FB.db){ try{ FB.db.ref("customers/"+u.uid).once("value").then(snap=>{ const v = snap.val(); if(v && v.photo && !custProfile.photo){ custProfile.photo = v.photo; saveCustProfile(); if(!$("view-account").classList.contains("hidden")) renderAccount(); renderDrawerAccount(); } }).catch(()=>{}); }catch(e){} }
+}
+function onCustAuth(u){
+  if(u){
+    custUser = u; currentUser = u.uid;
+    loadCustProfile(); saveCustProfile();
+    renderDrawerAccount();
+    if(!$("view-account").classList.contains("hidden")) renderAccount();
+    refreshMyOrdersByUid();
+  } else {
+    custUser = null; custProfile = null; currentUser = "";
+    dropAccountOrders();
+    renderDrawerAccount();
+    if(!$("view-account").classList.contains("hidden")) renderAccount();
+  }
+}
+function dropAccountOrders(){
+  /* v27: signing out must not leave the account's cloud orders on this
+     device — they come back on the next sign-in via the uid query.
+     Guest orders (uid "") stay: they belong to this device. */
+  ORDERS = ORDERS.filter(o=>!o.uid); DATA.orders.saveLocal(ORDERS);
+}
+function custSignIn(){
+  if(!FB.ready || !FB.auth){ toast(t("signInFail")); return; }
+  let provider;
+  try{ provider = new firebase.auth.GoogleAuthProvider(); }catch(e){ toast(t("signInFail")); return; }
+  /* Popup first (no page reload). If the popup is blocked — the loop the
+     admin hit on mobile Chrome, where the popup opens a new tab and the
+     result gets lost — fall back to redirect; FB.init's getRedirectResult()
+     completes it when the customer comes back. */
+  FB.auth.signInWithPopup(provider).then(()=>{ toast(t("tLoginOk")); }).catch(e=>{
+    const code = (e && e.code) || "";
+    if(code==="auth/popup-blocked" || code==="auth/operation-not-supported" || code==="auth/web-storage-unsupported"){
+      try{ FB.auth.signInWithRedirect(provider); }catch(e2){ toast(t("signInFail")); }
+    } else if(code==="auth/popup-closed-by-user" || code==="auth/cancelled-popup-request"){ /* user closed it — nothing to do */ }
+    else toast(t("signInFail"));
+  });
+}
+function logout(){
+  if(FB.auth){ try{ FB.auth.signOut().catch(()=>{}); }catch(e){} }
+  custUser = null; custProfile = null; currentUser = "";
+  dropAccountOrders();
+  renderDrawerAccount(); renderAccount(); toast(t("tLogout"));
+}
 function renderAccount(){
   const box = $("accountPanel"); if(!box) return;
-  if(currentUser){
-    let u = {}; try{ u = JSON.parse(localStorage.getItem("mr_account_"+currentUser)||"{}"); }catch(e){}
-    box.innerHTML = '<h3>'+esc(t("welcomeBack"))+', '+esc(u.name||currentUser)+'</h3>'
-      + '<p class="sub">'+esc((u.phone||"")+(u.email?" · "+u.email:""))+'</p>'
-      + '<div class="btn-row"><button class="btn btn-brand" onclick="showView(\'orders\')">'+esc(t("viewOrders"))+'</button>'
+  if(custUser && custProfile){
+    const p = custProfile;
+    const photo = custPhotoUrl();
+    const av = '<span class="prof-av-wrap"><span class="prof-av">'+esc((p.name||"?").charAt(0))+'</span>' + (photo ? '<img class="prof-photo" src="'+esc(photo)+'" alt="" onerror="this.remove()">' : '') + '</span>';
+    box.innerHTML = '<div class="acc-sec-title">'+esc(t("myProfile"))+'</div>'
+      + '<div class="form-card prof-card">'+av+'<div style="min-width:0;flex:1"><div class="prof-name">'+esc(p.name||"")+'</div><div class="prof-mail">'+esc(p.email||"")+'</div></div></div>'
+      + '<div class="btn-row" style="margin-top:10px"><button class="btn btn-outline" onclick="custPhotoPick()">'+esc(t("changePhoto"))+'</button>'
+      + (p.photo ? '<button class="btn btn-outline" onclick="custPhotoRevert()">'+esc(t("useGooglePhoto"))+'</button>' : '')
+      + '</div>'
+      + '<div class="field" style="margin-top:12px"><label>'+esc(t("fPhone"))+'</label><input id="profPhone" type="tel" value="'+esc(p.phone||"")+'" placeholder="01XXXXXXXXX"></div>'
+      + '<div class="field"><label>'+esc(t("fAddress"))+'</label><input id="profAddress" value="'+esc(p.address||"")+'" placeholder="'+esc(t("fAddressPh"))+'"></div>'
+      + '<button class="btn btn-brand" onclick="saveProfFields()">'+esc(t("saveProfile"))+'</button>'
+      + '<div class="btn-row" style="margin-top:10px"><button class="btn btn-brand" onclick="showView(\'orders\')">'+esc(t("viewOrders"))+'</button>'
       + '<button class="btn btn-outline" onclick="logout()">'+esc(t("logoutBtn"))+'</button></div>'
       + '<p class="hint" style="margin-top:12px">'+esc(t("accountNote"))+'</p>';
   } else {
-    box.innerHTML = '<div class="tabs"><button class="tab active" id="loginTab" onclick="accountForm(\'login\')">'+esc(t("loginTab"))+'</button><button class="tab" id="registerTab" onclick="accountForm(\'register\')">'+esc(t("registerTab"))+'</button></div><div id="accountForm"></div>';
-    accountForm("login");
+    box.innerHTML = '<div style="text-align:center;padding:6px 0 2px"><button class="btn btn-brand" style="width:100%" onclick="custSignIn()">'+GOOGLE_G+'<span>'+esc(t("signInGoogle"))+'</span></button>'
+      + '<p class="hint" style="margin-top:10px">'+esc(t("loginOptional"))+'</p></div>';
   }
   /* DDDD v20: My Orders (this device) inside Account — refresh statuses from the cloud, then re-render. */
   renderAccountOrders();
   refreshMyOrdersFromCloud().then(()=>{ if(!$("view-account").classList.contains("hidden")) renderAccountOrders(); });
+  refreshMyOrdersByUid();
 }
-function accountForm(mode){
-  const lt=$("loginTab"), rt=$("registerTab");
-  if(lt) lt.classList.toggle("active", mode==="login");
-  if(rt) rt.classList.toggle("active", mode==="register");
-  $("accountForm").innerHTML = mode==="register"
-    ? '<h3>'+esc(t("regTitle"))+'</h3>'
-    + '<div class="field"><label>'+esc(t("fName"))+'</label><input id="regName" placeholder="'+esc(t("fNamePh"))+'"></div>'
-    + '<div class="field"><label>'+esc(t("fPhone"))+'</label><input id="regPhone" type="tel" placeholder="01XXXXXXXXX"></div>'
-    + '<div class="field"><label>'+esc(t("fEmail"))+'</label><input id="regEmail" type="email" placeholder="name@email.com"></div>'
-    + '<div class="field"><label>'+esc(t("regPass"))+'</label><input id="regPass" type="password" placeholder="••••••"></div>'
-    + '<button class="btn btn-brand" onclick="register()">'+esc(t("createAccount"))+'</button>'
-    + '<p class="hint" style="margin-top:10px">'+esc(t("accountNote"))+'</p>'
-    : '<h3>'+esc(t("loginTitle"))+'</h3>'
-    + '<div class="field"><label>'+esc(t("fPhone"))+'</label><input id="loginPhone" type="tel" placeholder="01XXXXXXXXX"></div>'
-    + '<div class="field"><label>'+esc(t("regPass"))+'</label><input id="loginPass" type="password" placeholder="••••••"></div>'
-    + '<button class="btn btn-brand" onclick="login()">'+esc(t("loginBtn"))+'</button>'
-    + '<p class="hint" style="margin-top:10px">'+esc(t("accountNote"))+'</p>';
+function saveProfFields(){
+  if(!custProfile) return;
+  const ph = ($("profPhone").value||"").trim(), ad = ($("profAddress").value||"").trim();
+  if(ph && !/^01[3-9]\d{8}$/.test(ph.replace(/[\s-]/g,""))){ toast(t("tPhone")); return; }
+  custProfile.phone = ph; custProfile.address = ad; saveCustProfile(); toast(t("profileSaved"));
 }
-function register(){
-  const name=($("regName").value||"").trim(), phone=($("regPhone").value||"").trim(), email=($("regEmail").value||"").trim(), pass=$("regPass").value||"";
-  if(!name){ toast(t("tName")); return; }
-  if(!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,""))){ toast(t("tPhone")); return; }
-  if(pass.length<6){ toast(t("tPass")); return; }
-  if(localStorage.getItem("mr_account_"+phone)){ toast(t("tAccountExists")); return; }
-  localStorage.setItem("mr_account_"+phone, JSON.stringify({name, phone, email, pass}));
-  currentUser = phone; try{ localStorage.setItem("mr_user", phone); }catch(e){}
-  renderAccount(); toast(t("tAccountCreated"));
+function custPhotoPick(){ const i=$("custPhotoInput"); if(i) i.click(); }
+function custPhotoPicked(input){
+  const f = input && input.files && input.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{ downscaleImage(rd.result, 400, url=>{
+    toast(t("photoUploading"));
+    uploadImage(url).then(u=>{
+      if(u && custProfile){ custProfile.photo = u; saveCustProfile(); renderAccount(); renderDrawerAccount(); toast(t("photoSaved")); }
+      else toast(t("photoFail"));
+    });
+  }, 0.8); };
+  rd.onerror = ()=>toast(t("photoFail"));
+  rd.readAsDataURL(f);
+  input.value = "";
 }
-function login(){
-  const phone=($("loginPhone").value||"").trim(), pass=$("loginPass").value||"";
-  let u=null; try{ u=JSON.parse(localStorage.getItem("mr_account_"+phone)||"null"); }catch(e){}
-  if(!u || u.pass!==pass){ toast(t("tLoginFail")); return; }
-  currentUser=phone; try{ localStorage.setItem("mr_user",phone); }catch(e){}
-  renderAccount(); toast(t("tLoginOk"));
+function custPhotoRevert(){ if(!custProfile) return; custProfile.photo = ""; saveCustProfile(); renderAccount(); renderDrawerAccount(); toast(t("photoSaved")); }
+/* ---------- v27: "My Orders" for the signed-in account ----------
+   Orders carry the customer's uid (see placeOrder). This query pulls them
+   from the cloud so the account sees its orders on ANY device — not just
+   the one that placed them. Signed-out customers keep the device list. */
+async function refreshMyOrdersByUid(){
+  if(!custUser || !FB.ready || !FB.db) return;
+  try{
+    const snap = await Promise.race([
+      FB.db.ref("orders").orderByChild("uid").equalTo(custUser.uid).once("value"),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), 8000))
+    ]);
+    const v = snap.val(); if(!v) return;
+    const list = Object.values(v).filter(o=>o && o.id);
+    let changed = false;
+    list.forEach(o=>{ const i = ORDERS.findIndex(x=>x.id===o.id); if(i>=0){ ORDERS[i] = o; } else { ORDERS.unshift(o); } changed = true; });
+    if(changed){ DATA.orders.saveLocal(ORDERS); if(!$("view-account").classList.contains("hidden")) renderAccountOrders(); }
+  }catch(e){ /* uid query needs auth read on /orders — silent fallback to device orders */ }
 }
-function logout(){ currentUser=""; try{ localStorage.removeItem("mr_user"); }catch(e){} renderAccount(); toast(t("tLogout")); }
+/* ---------- v27: drawer account row (sign-in shortcut / profile chip) ---------- */
+function renderDrawerAccount(){
+  const row = $("mdAccountRow"); if(!row) return;
+  if(custUser && custProfile){
+    const photo = custPhotoUrl();
+    const av = photo
+      ? '<span class="md-av-wrap"><span class="md-av md-av-t">'+esc((custProfile.name||"?").charAt(0))+'</span><img class="md-av" src="'+esc(photo)+'" alt="" onerror="this.remove()"></span>'
+      : '<span class="md-av md-av-t">'+esc((custProfile.name||"?").charAt(0))+'</span>';
+    row.innerHTML = '<button class="md-link md-acc" onclick="closeMenuDrawer();showView(\'account\')">'+av+'<span>'+esc(custProfile.name||custProfile.email||"")+'</span></button>';
+  } else {
+    row.innerHTML = '<button class="md-link md-acc" onclick="closeMenuDrawer();showView(\'account\')">'+GOOGLE_G+'<span>'+esc(t("signInGoogle"))+'</span></button>';
+  }
+}
 
 /* ---------- Orders page ---------- */
 function renderOrders(){
