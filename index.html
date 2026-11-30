@@ -3614,17 +3614,16 @@ function custSignIn(){
   if(!FB.ready || !FB.auth){ toast(t("signInFail")); return; }
   let provider;
   try{ provider = new firebase.auth.GoogleAuthProvider(); }catch(e){ toast(t("signInFail")); return; }
-  /* Popup first (no page reload). If the popup is blocked — the loop the
-     admin hit on mobile Chrome, where the popup opens a new tab and the
-     result gets lost — fall back to redirect; FB.init's getRedirectResult()
-     completes it when the customer comes back. */
-  FB.auth.signInWithPopup(provider).then(()=>{ toast(t("tLoginOk")); }).catch(e=>{
-    const code = (e && e.code) || "";
-    if(code==="auth/popup-blocked" || code==="auth/operation-not-supported" || code==="auth/web-storage-unsupported"){
-      try{ FB.auth.signInWithRedirect(provider); }catch(e2){ toast(t("signInFail")); }
-    } else if(code==="auth/popup-closed-by-user" || code==="auth/cancelled-popup-request"){ /* user closed it — nothing to do */ }
-    else toast(t("signInFail"));
-  });
+  /* v29: redirect is the primary sign-in — on mobile Chrome the popup
+     opens a new tab and the result gets lost silently (no error code
+     fires, so the old popup-first fallback never triggered and the
+     sign-in never completed). Redirect navigates to Google and back;
+     FB.init's getRedirectResult() completes it when the customer
+     comes back. */
+  try{
+    const p = FB.auth.signInWithRedirect(provider);
+    if(p && p.catch) p.catch(()=>{ toast(t("signInFail")); });
+  }catch(e){ toast(t("signInFail")); }
 }
 function logout(){
   if(FB.auth){ try{ FB.auth.signOut().catch(()=>{}); }catch(e){} }

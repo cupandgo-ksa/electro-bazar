@@ -381,6 +381,7 @@ table.tbl th{color:var(--muted);font-size:12.5px}
     <section class="view" id="view-popup"></section>
     <section class="view" id="view-vouchers"></section>
     <section class="view" id="view-orders"></section>
+    <section class="view" id="view-blocked"></section>
     <section class="view" id="view-reviews"></section>
     <section class="view" id="view-qa"></section>
     <section class="view" id="view-settings"></section>
@@ -450,7 +451,8 @@ const IC = {
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.5 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>',
   upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
-  db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
+  db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+  ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>'
 };
 
 /* ---------- toast / modal ---------- */
@@ -757,6 +759,7 @@ let VOUCHERS = {};     // /vouchers keyed by code
 let ORDERS = {};       // /orders keyed by id
 let REVIEWS = {};      // /reviews {pid: {key: review}}
 let QA = {};           // /qa — customer site v25 writes questions here live
+let BLOCKED = {};      // /blockedNumbers keyed by normalized phone (v7.2)
 let CURRENT = "dash";
 const STATUS_BN = {checking:"পেমেন্ট যাচাই চলছে", placed:"অর্ডার গৃহীত হয়েছে", paid:"পেমেন্ট নিশ্চিত", shipped:"পাঠানো হয়েছে", delivered:"ডেলিভারি হয়েছে", cancelled:"বাতিল"};
 const STATUS_CLS = {checking:"", placed:"green", paid:"green", shipped:"blue", delivered:"green", cancelled:"red"};
@@ -771,6 +774,7 @@ function attachListeners(){
   db.ref("orders").on("value", s=>{ ORDERS = s.val() || {}; renderCurrent(); });
   db.ref("reviews").on("value", s=>{ REVIEWS = s.val() || {}; renderCurrent(); }, ()=>{});
   db.ref("qa").on("value", s=>{ QA = s.val() || {}; renderCurrent(); }, ()=>{});
+  db.ref("blockedNumbers").on("value", s=>{ BLOCKED = s.val() || {}; renderCurrent(); }, ()=>{}); /* v7.2 */
   setSync("সংযুক্ত", true);
 }
 function dbSet(path, val){
@@ -808,7 +812,7 @@ const NAV = [
   ["dash","ড্যাশবোর্ড","dash"],["products","পণ্য","box"],["cats","ক্যাটাগরি","grid"],
   ["banners","হিরো ব্যানার","img"],["ads","বিজ্ঞাপন","mega"],["announce","হেডলাইন","mega"],
   ["intro","ইন্ট্রো","play"],["popup","পপআপ","bell"],["vouchers","ভাউচার","ticket"],
-  ["orders","অর্ডার","cart"],["reviews","রিভিউ","star"],["qa","প্রশ্নোত্তর","chat"],
+  ["orders","অর্ডার","cart"],["blocked","ব্লক করা নাম্বার","ban"],["reviews","রিভিউ","star"],["qa","প্রশ্নোত্তর","chat"],
   ["settings","সেটিংস","gear"],["seed","ডেটা / সিড","db"]
 ];
 const BNAV = ["dash","orders","products","reviews","settings"];
@@ -871,7 +875,7 @@ function renderCurrent(){
   buildNav(); /* নেভের অর্ডার ব্যাজ (যাচাই বাকি সংখ্যা) লাইভ আপডেটের জন্য */
   ({dash:renderDash, products:renderProducts, cats:renderCats, banners:renderBanners, ads:renderAds,
     announce:renderAnnounce, intro:renderIntro, popup:renderPopup, vouchers:renderVouchers,
-    orders:renderOrders, reviews:renderReviews, qa:renderQA, settings:renderSettings})[CURRENT]();
+    orders:renderOrders, blocked:renderBlocked, reviews:renderReviews, qa:renderQA, settings:renderSettings})[CURRENT]();
 }
 
 /* ---------- Dashboard (v4: premium black+gold) ---------- */
@@ -1359,6 +1363,18 @@ function renderOrders(){
 }
 function normTrx(s){ return String(s||"").trim().toUpperCase(); }
 function trxKey(s){ return normTrx(s).replace(/[^A-Z0-9]/g,""); }
+/* ---------- v7.2: ব্লক করা নাম্বার (যে কাস্টমার অর্ডার দিয়ে রিসিভ করে না) ----------
+   normalizePhone is copied EXACTLY from customer site v28 — the admin and the
+   customer site must normalize the same way, so a blocked number always matches
+   its 11-digit 01XXXXXXXXX form at checkout. */
+function normalizePhone(raw){
+  const d = String(raw||"").replace(/\D/g,"");
+  if(d.length===13 && d.slice(0,3)==="880") return "0"+d.slice(3);
+  if(d.length===11 && d.slice(0,2)==="01") return d;
+  return d;
+}
+function isBlockedPhone(raw){ const n = normalizePhone(raw); return !!(n && BLOCKED && BLOCKED[n]); }
+function blockedList(){ return Object.keys(BLOCKED||{}).map(k=>BLOCKED[k]).filter(b=>b && b.phone).sort((a,b)=>(+b.blockedAt||0)-(+a.blockedAt||0)); }
 function openOrderDetail(id){
   const o = ORDERS[id]; if(!o) return;
   markOrderSeen(id); /* v4: অর্ডারটি দেখা হলো — NEW ব্যাজ উঠে যাবে */
@@ -1369,13 +1385,14 @@ function openOrderDetail(id){
     + '<h3>অর্ডার '+esc(o.id)+'</h3><p class="muted small">'+dstrFull(o.date)+' • <span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></p>'
     + '<div class="card" style="margin-top:12px"><h3>কাস্টমার</h3><dl class="kv">'
     + '<dt>নাম</dt><dd>'+esc(c.name||"")+'</dd>'
-    + '<dt>মোবাইল</dt><dd><a href="tel:'+esc(c.phone||"")+'">'+esc(c.phone||"")+'</a></dd>'
+    + '<dt>মোবাইল</dt><dd><a href="tel:'+esc(c.phone||"")+'">'+esc(c.phone||"")+'</a> <span id="ordPhoneBadge">'+(isBlockedPhone(c.phone)?'<span class="badge red">ব্লক করা</span>':"")+'</span></dd>'
     + '<dt>ঠিকানা</dt><dd>'+esc([c.address, c.upazila, c.district].filter(Boolean).join(", ")||"—")+'</dd>' /* v5: খালি অংশের জন্য বাড়তি কমা আসে না */
     + '<dt>এলাকা</dt><dd>'+esc(c.area||"")+'</dd>'
     + (c.email?'<dt>ইমেইল</dt><dd>'+esc(c.email)+'</dd>':"")
     + (c.note?'<dt>নোট</dt><dd>'+esc(c.note)+'</dd>':"")
     + '</dl>'
-    + '<div style="margin-top:10px"><a class="btn btn-green" style="white-space:nowrap" target="_blank" rel="noopener" href="https://wa.me/'+esc(String(c.phone||"").replace(/^0/,"880"))+'">'+IC.wa+' WhatsApp-এ মেসেজ</a></div></div>'
+    + '<div style="margin-top:10px"><a class="btn btn-green" style="white-space:nowrap" target="_blank" rel="noopener" href="https://wa.me/'+esc(String(c.phone||"").replace(/^0/,"880"))+'">'+IC.wa+' WhatsApp-এ মেসেজ</a></div>'
+    + '<div style="margin-top:10px" id="ordBlockWrap">'+(isBlockedPhone(c.phone)?"":'<button class="btn btn-danger" style="white-space:nowrap" onclick="blockOrderPhone(\''+esc(o.id)+'\')">'+IC.ban+' এই নাম্বার ব্লক করুন</button>')+'</div></div>'
     + '<div class="card"><h3>পণ্য</h3><table class="tbl"><tr><th>পণ্য</th><th style="text-align:center">পরিমাণ</th><th style="text-align:right">দাম</th><th style="text-align:right">মোট</th></tr>'+items+'</table>'
     + '<dl class="kv" style="margin-top:10px"><dt>সাবটোটাল</dt><dd>'+fmt(o.subtotal)+'</dd>'
     + (o.discount?'<dt>ছাড়'+(o.promoCode?' ('+esc(o.promoCode)+')':"")+'</dt><dd>−'+fmt(o.discount)+'</dd>':"")
@@ -1478,6 +1495,58 @@ function saveQAAnswer(pid, key){
 }
 function deleteQA(pid, key){
   confirmDlg("প্রশ্ন মুছবেন?", "এই প্রশ্নটি মুছে যাবে।", "মুছে ফেলুন", ()=>dbRemove("qa/"+pid+"/"+key));
+}
+
+/* ---------- v7.2: ব্লক করা নাম্বার — তালিকা + যোগ + আনব্লক ---------- */
+function renderBlocked(){
+  const list = blockedList();
+  $("view-blocked").innerHTML =
+    '<div class="sec-head"><div><h2>ব্লক করা নাম্বার ('+list.length+')</h2><p>যে কাস্টমার অর্ডার দিয়ে রিসিভ করে না — এই নম্বর দিয়ে আর অর্ডার করা যাবে না</p></div></div>'
+    + '<div class="card"><h3>নতুন নাম্বার ব্লক করুন</h3>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="inp" id="blkPhone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" inputmode="tel" style="flex:1;min-width:150px"><input class="inp" id="blkReason" placeholder="কারণ (যেমন: অর্ডার রিসিভ করেনি)" style="flex:2;min-width:180px"></div>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-brand" onclick="addBlockedNumber()">যোগ করুন</button></div></div>'
+    + '<div class="card">' + (list.length ? list.map(b=>{
+      return '<div class="item"><div class="body"><div class="t">'+esc(b.phone)+'</div>'
+        + '<div class="s">'+esc(b.reason||"")+'</div>'
+        + '<div class="s">'+(b.blockedAt?dstr(b.blockedAt):"")+(b.blockedBy?' • '+esc(b.blockedBy):"")+'</div></div>'
+        + '<div class="acts"><button class="icon-btn danger" onclick="unblockNumber(\''+esc(b.phone)+'\')" title="আনব্লক করুন">'+IC.x+'</button></div></div>';
+    }).join("") : '<p class="empty">কোনো নাম্বার ব্লক করা হয়নি</p>') + '</div>';
+}
+function addBlockedNumber(){
+  const ph = ($("blkPhone") ? $("blkPhone").value : "").trim();
+  const reason = ($("blkReason") ? $("blkReason").value : "").trim();
+  const num = normalizePhone(ph);
+  if(!/^01\d{9}$/.test(num)){ toast("সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)", true); return; }
+  if(BLOCKED && BLOCKED[num]){ toast("এই নাম্বার আগেই ব্লক করা আছে", true); return; }
+  FB.db.ref("blockedNumbers/"+num).set({phone:num, reason:reason||"অর্ডার রিসিভ করেনি", blockedAt:Date.now(), blockedBy:(FB.user&&FB.user.email)||""})
+    .then(()=>{ toast("নাম্বারটি ব্লক করা হয়েছে"); const p=$("blkPhone"), r=$("blkReason"); if(p) p.value=""; if(r) r.value=""; })
+    .catch(e=>toast("ব্লক হয়নি: "+(e.message||e.code), true));
+}
+function unblockNumber(num){
+  num = normalizePhone(num);
+  confirmDlg("আনব্লক করবেন?", "“"+num+"” নম্বরটি আবার অর্ডার করতে পারবে।", "আনব্লক করুন", ()=>{
+    FB.db.ref("blockedNumbers/"+num).remove()
+      .then(()=>toast("নাম্বারটি আনব্লক করা হয়েছে"))
+      .catch(e=>toast("আনব্লক হয়নি: "+(e.message||e.code), true));
+  });
+}
+/* অর্ডার ডিটেইল থেকে এক ট্যাপে ব্লক — কারণ জিজ্ঞেস করে না, ডিফল্ট "অর্ডার রিসিভ করেনি" */
+async function blockOrderPhone(orderId){
+  const o = ORDERS[orderId]; if(!o) return;
+  const num = normalizePhone((o.customer||{}).phone);
+  if(!/^01\d{9}$/.test(num)){ toast("এই অর্ডারে সঠিক মোবাইল নম্বর নেই", true); return; }
+  try{
+    const snap = await FB.db.ref("blockedNumbers/"+num).once("value");
+    if(snap.exists()){
+      const pb = $("ordPhoneBadge"); if(pb) pb.innerHTML = '<span class="badge red">ব্লক করা</span>';
+      const w = $("ordBlockWrap"); if(w) w.innerHTML = "";
+      toast("এই নাম্বার আগেই ব্লক করা আছে", true); return;
+    }
+    await FB.db.ref("blockedNumbers/"+num).set({phone:num, reason:"অর্ডার রিসিভ করেনি", blockedAt:Date.now(), blockedBy:(FB.user&&FB.user.email)||""});
+    const pb2 = $("ordPhoneBadge"); if(pb2) pb2.innerHTML = '<span class="badge red">ব্লক করা</span>';
+    const w2 = $("ordBlockWrap"); if(w2) w2.innerHTML = "";
+    toast("নাম্বারটি ব্লক করা হয়েছে");
+  }catch(e){ toast("ব্লক হয়নি: "+(e.message||e.code), true); }
 }
 </script>
 <script>
