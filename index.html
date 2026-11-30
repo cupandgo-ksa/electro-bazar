@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}</script>
+<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);if(__ty==="back_forward"||__ty===2)document.documentElement.classList.add("eb-no-intro");}catch(e){}</script>
 <style>
 /* ============ MR Electric Shop — single-file marketplace (v1) ============ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -19,7 +19,7 @@
   --green:#16a34a; --red:#dc2626; --gold:#f0a500; --navy:#141414;
   --radius:14px; --shadow:0 2px 10px rgba(0,0,0,.07);
 }
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 html,body{overflow-x:clip}
 /* ZZZ v20: scroll lock — while an overlay is open the page behind cannot move */
 html.no-scroll,body.no-scroll{overflow:hidden}
@@ -102,9 +102,10 @@ header{position:sticky;top:0;z-index:60;background:#141414;box-shadow:0 2px 12px
 .cat-circles{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}
 .cat-circles::-webkit-scrollbar{display:none}
 .cat-circle{flex:0 0 auto;width:78px;background:none;text-align:center;padding:0;color:var(--ink)}
-.cc-img{width:72px;height:72px;border-radius:50%;overflow:hidden;margin:0 auto 6px;border:2px solid #fff;background:var(--brand-soft);box-shadow:0 2px 8px rgba(0,0,0,.12);display:block}
+.cc-img{width:72px;height:72px;border-radius:50%;overflow:hidden;margin:0 auto 6px;border:2px solid var(--cc,#fff);background:var(--brand-soft);box-shadow:0 2px 8px rgba(0,0,0,.12),0 0 0 3px var(--cch,transparent);display:block}
 .cc-img img{width:100%;height:100%;object-fit:cover;display:block}
-.cat-circle.active .cc-img{border-color:var(--brand);box-shadow:0 0 0 3px rgba(248,182,3,.55)}
+.cat-circle.active .cc-img{border-color:var(--cc,var(--brand));border-width:3px;box-shadow:0 0 0 4px var(--cch,rgba(248,182,3,.55))}
+.cat-circle.active .cc-name{color:var(--gold);font-weight:800}
 .cat-circle:active .cc-img{transform:scale(.96)}
 .cc-name{font-size:12.5px;font-weight:600;line-height:1.25;display:block}
 .cc-img.all{background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
@@ -462,7 +463,7 @@ body.scrolled header .search-row{max-height:0;opacity:0;visibility:hidden;paddin
 .md-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 6px;font-size:15px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line)}
 .md-link .ic{width:19px;height:19px;color:var(--brand)}
 .md-link:last-child{border-bottom:none}
-.md-cat-img{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;background:var(--brand-soft)}
+.md-cat-img{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;background:var(--brand-soft);border:2px solid var(--cc,transparent);box-sizing:border-box}
 .md-link .md-cat-img .ic{color:#fff}
 .md-cat-img img{width:100%;height:100%;object-fit:cover}
 
@@ -673,6 +674,7 @@ button:active{transform:scale(.96)}
 .intro-ov{position:fixed;inset:0;z-index:300;background:#141414;overflow:hidden;opacity:0;transition:opacity .5s ease;cursor:pointer}
 .intro-ov.show{opacity:1}
 .intro-ov.hide{opacity:0;pointer-events:none}
+html.eb-no-intro #introOv{display:none!important}
 .intro-ov-inner{text-align:center;padding:0 20px;animation:introUp .7s ease-out both}
 @keyframes introUp{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
 .intro-ov-loading{position:absolute;left:0;right:0;bottom:28px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -701,9 +703,10 @@ header .search-wrap{background:#fff;border-color:#fff}
 header .search-wrap button{background:var(--amber);color:#141414}
 
 .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.cat-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0 0 10px;text-align:center;box-shadow:var(--shadow)}
+.cat-card{background:var(--card);border:2px solid var(--cc,var(--line));border-radius:14px;overflow:hidden;padding:0 0 10px;text-align:center;box-shadow:var(--shadow)}
 
-.cat-card.active{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.cat-card.active{border-color:var(--cc,var(--gold));box-shadow:0 0 0 2px var(--gold)}
+.cat-card.active .ccard-name{color:var(--gold)}
 .ccard-img{display:block;aspect-ratio:1/1;overflow:hidden;background:var(--brand-soft)}
 .ccard-img img{width:100%;height:100%;object-fit:cover}
 .ccard-name{display:block;font-size:13px;font-weight:700;margin-top:8px;padding:0 6px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -839,6 +842,8 @@ header .search-wrap button{background:var(--amber);color:#141414}
 </style>
 </head>
 <body>
+<!-- v24: intro shell in the static HTML, visible from the very first paint (class "show" = opacity 1) so the home can never flash before the intro. JS fills the inner content at boot; on a back/forward load the head script hides it (html.eb-no-intro) and JS removes it. -->
+<div id="introOv" class="intro-ov intro-ov--fallback show"><div class="intro-ov-inner" id="introOvInner"></div><div class="intro-ov-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div></div>
 
 
 <header>
@@ -877,7 +882,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
     </div>
 
     <div class="section">
-      <div class="section-head"><h2><span class="h-ic"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c4.2 0 7-2.9 7-6.9 0-3-1.9-5.2-3.3-6.9C14.2 6.5 13.4 4.9 13.4 2c-2.4 2.4-3.9 4.9-4.1 7.6-.1 1.3.2 2.5.8 3.4C8.7 12.3 7.6 10.9 7.4 9.3 6.1 11 5 13 5 15.4 5 19.1 7.8 22 12 22z"/></svg></span><span data-i18n="bestSellers">Popular Products</span></h2><a onclick="setFilter('all');window.scrollTo({top:document.getElementById('allProducts').offsetTop-140,behavior:'smooth'})"><span data-i18n="viewAll">View all</span> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></a></div>
+      <div class="section-head"><h2><span class="h-ic"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c4.2 0 7-2.9 7-6.9 0-3-1.9-5.2-3.3-6.9C14.2 6.5 13.4 4.9 13.4 2c-2.4 2.4-3.9 4.9-4.1 7.6-.1 1.3.2 2.5.8 3.4C8.7 12.3 7.6 10.9 7.4 9.3 6.1 11 5 13 5 15.4 5 19.1 7.8 22 12 22z"/></svg></span><span data-i18n="bestSellers">Popular Products</span></h2><a onclick="setFilter('all');window.scrollTo({top:document.getElementById('allProducts').offsetTop-140,behavior:'instant'})"><span data-i18n="viewAll">View all</span> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></a></div>
       <div class="pgrid" id="bestGrid"></div>
     </div>
 
@@ -1214,6 +1219,17 @@ const FB_CONFIGURED = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL &
    localStorage-এর ডেমো ডেটাতেই চলে। SDK স্ক্রিপ্ট defer — তাই
    প্রথম চেষ্টায় firebase নাও থাকতে পারে; তখন আবার চেষ্টা করে।
    ================================================================= */
+/* v24 (Problem 4): Firebase .on("value") re-fires on every reconnect, and
+   the six refs arrive at different times — each fire rebuilt the whole home
+   (grid, hero, settings), so the page visibly "refreshed" again and again
+   on entry. Skip a listener's work when its data is unchanged. */
+const __fbSig = {};
+function fbChanged(key, v){
+  let s = "";
+  try{ s = JSON.stringify(v); }catch(e){ s = String(v); }
+  if(__fbSig[key] === s) return false;
+  __fbSig[key] = s; return true;
+}
 const FB = {
   ready:false, app:null, db:null, _retry:0,
   init(){
@@ -1232,30 +1248,32 @@ const FB = {
   attachListeners(){
     FB.db.ref("products").on("value", snap=>{
       const v = snap.val();
-      if(v){ PRODUCTS = Object.values(v).filter(p=>p && p.id); DATA.products.saveLocal(PRODUCTS); renderProducts(); renderCatCircles(); }
+      if(v && fbChanged("products", v)){ PRODUCTS = Object.values(v).filter(p=>p && p.id); DATA.products.saveLocal(PRODUCTS); renderProducts(); renderCatCircles(); }
     });
     FB.db.ref("banners").on("value", snap=>{
       const v = snap.val();
-      if(v){
+      if(v && fbChanged("banners", v)){
         BANNERS = v;
         DATA.banners.saveLocal(BANNERS); renderHero(); renderAdBanner(); renderProducts();
       }
     });
     FB.db.ref("settings").on("value", snap=>{
       const v = snap.val();
-      if(v){ SETTINGS = sanitizeSettings(Object.assign({}, DEFAULT_SETTINGS, v)); DATA.settings.saveLocal(SETTINGS); applySettings(); updatePayBox(); }
+      if(v && fbChanged("settings", v)){ SETTINGS = sanitizeSettings(Object.assign({}, DEFAULT_SETTINGS, v)); DATA.settings.saveLocal(SETTINGS); applySettings(); updatePayBox(); }
     });
     FB.db.ref("vouchers").on("value", snap=>{
       const v = snap.val();
+      if(!fbChanged("vouchers", v)) return;
       FB_VOUCHERS = v ? (Array.isArray(v) ? v : Object.values(v)).filter(x=>x && x.code) : [];
       renderProducts(); renderPromoStatus(); restorePromo();
       if(currentDetailId!=null && !$("view-product").classList.contains("hidden")) showProduct(currentDetailId);
     });
     FB.db.ref("cats").on("value", snap=>{
       const v = snap.val();
-      if(v){ const list = Array.isArray(v) ? v : Object.values(v); if(list.length){ CATS = list; DATA.cats.saveLocal(CATS); renderCatCircles(); } }
+      if(v && fbChanged("cats", v)){ const list = Array.isArray(v) ? v : Object.values(v); if(list.length){ CATS = list; DATA.cats.saveLocal(CATS); renderCatCircles(); } }
     });
     FB.db.ref("reviews").on("value", snap=>{
+      if(!fbChanged("reviews", snap.val())) return;
       REMOTE_REVIEWS = snap.val() || {};
       if(currentDetailId!=null && !$("view-product").classList.contains("hidden")) renderReviews(currentDetailId);
     });
@@ -1340,6 +1358,28 @@ const DEFAULT_CATS = [
   {id:"battery", bn:"ব্যাটারি ও আইপিএস",en:"Battery & IPS",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8"><rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3M6 11v3M10 11v3"/></svg>', bg:"#fef3c7", img:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995594/mr-electric-shop/photo-mr-battery-1.jpg",imgbb:"https://i.ibb.co/MyxGS5bv/ebup.jpg",cloudinary:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995594/mr-electric-shop/photo-mr-battery-1.jpg"},
   {id:"tools",   bn:"টুলস",        en:"Tools",          icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>', bg:"#f0f0f0", img:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995613/mr-electric-shop/photo-mr-tools-2.jpg",imgbb:"https://i.ibb.co/v6Fmj00c/ebup.jpg",cloudinary:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995613/mr-electric-shop/photo-mr-tools-2.jpg"}
 ];
+/* v24 (Addition E): every category circle gets its own ring colour — "All"
+   keeps gold; each other category gets one distinct premium colour, used
+   everywhere its circle appears (home row, Categories page, drawer list).
+   A category the admin adds later gets a colour by a stable hash of its id. */
+const CAT_RING = { all:"#f8b603", fan:"#3b82f6", light:"#f97316", switch:"#16a34a", wire:"#9333ea", breaker:"#dc2626", motor:"#0891b2", battery:"#db2777", tools:"#65a30d" };
+const CAT_RING_KEYS = ["#3b82f6","#f97316","#16a34a","#9333ea","#dc2626","#0891b2","#db2777","#65a30d"];
+function catRing(id){
+  if(CAT_RING[id]) return CAT_RING[id];
+  let h = 0; const s = String(id || "");
+  for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0;
+  return CAT_RING_KEYS[h % CAT_RING_KEYS.length];
+}
+function catRingHalo(hex){
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || "");
+  if(!m) return "rgba(248,182,3,.38)";
+  const n = parseInt(m[1], 16);
+  return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+",.38)";
+}
+function catRingStyle(id){
+  const c = catRing(id);
+  return ' style="--cc:'+c+';--cch:'+catRingHalo(c)+'"';
+}
 const catName = id => (CATS.find(c=>c.id===id)||{}).bn || id;
 
 /* ---------- Seed products (realistic BD electrical items) ---------- */
@@ -1558,7 +1598,7 @@ wishlist:"উইশলিস্ট", wishEmpty:"আপনার উইশলি�
 exploreCats:"আমাদের ক্যাটাগরি দেখুন", exploreCatsSub:"সেরা মানের ইলেকট্রিক পণ্যের সব ক্যাটাগরি এক জায়গায়", genuineBanner:"১০০% আসল পণ্য",
 adLabel:"বিজ্ঞাপন", shopNow:"এখনই কিনুন", freeDeliveryOver:"৳{n} টাকার উপরে অর্ডারে ফ্রি ডেলিভারি", secureOrder:"আপনার অর্ডার নিরাপদ ও সুরক্ষিত",
 changeAddr:"পরিবর্তন করুন", deliveryAddressCard:"ডেলিভারি ঠিকানা", notifTitle:"নোটিফিকেশন", noNotif:"এখনো কোনো নোটিফিকেশন নেই।",
-wishAdded:"উইশলিস্টে যোগ হয়েছে", wishRemoved:"উইশলিস্ট থেকে সরানো হয়েছে", trustShop:"১০০%|বিশ্বস্ত শপ", trustDelivery:"দ্রুত ও নিরাপদ|ডেলিভারি", trustCod:"ক্যাশ অন|ডেলিভারি", trustSupport:"বন্ধুত্বপূর্ণ|সাপোর্ট", itemsCount:"টি পণ্য",
+wishAdded:"উইশলিস্টে যোগ হয়েছে", wishRemoved:"উইশলিস্ট থেকে সরানো হয়েছে", trustShop:"১০০%|বিশ্বস্ত শপ", trustDelivery:"দ্রুত ও নিরাপদ|ডেলিভারি", trustCod:"ক্যাশ অন|ডেলিভারি", trustSupport:"বন্ধুত্বপূর্ণ|সাপোর্ট", itemsCount:"টি পণ্য", backExitAgain:"আবার ব্যাক চাপলে বের হয়ে যাবে",
 },
 en: {
 shopTagline:"Electrical Products Online",
@@ -1709,7 +1749,7 @@ wishlist:"Wishlist", wishEmpty:"Your wishlist is empty.", wishEmptySub:"Tap the 
 exploreCats:"Explore Our Categories", exploreCatsSub:"All categories of quality electrical products in one place", genuineBanner:"100% Genuine Products",
 adLabel:"Advertisement", shopNow:"Shop Now", freeDeliveryOver:"Free Delivery On Orders Over ৳{n}", secureOrder:"Your order is safe & secure",
 changeAddr:"Change", deliveryAddressCard:"Delivery Address", notifTitle:"Notifications", noNotif:"No notifications yet.",
-wishAdded:"Added to wishlist", wishRemoved:"Removed from wishlist", trustShop:"100%|Trusted Shop", trustDelivery:"Fast & Safe|Delivery", trustCod:"Cash On|Delivery", trustSupport:"Friendly|Support", itemsCount:"items",
+wishAdded:"Added to wishlist", wishRemoved:"Removed from wishlist", trustShop:"100%|Trusted Shop", trustDelivery:"Fast & Safe|Delivery", trustCod:"Cash On|Delivery", trustSupport:"Friendly|Support", itemsCount:"items", backExitAgain:"Press back again to exit",
 }
 };
 function t(k){ const d = I18N[lang] || I18N.en; return (d[k]!=null ? d[k] : (I18N.bn[k]!=null ? I18N.bn[k] : k)); }
@@ -1895,28 +1935,43 @@ function showView(name, back, opts){
   document.body.classList.toggle("detail-mode", name==="product");
   document.body.classList.toggle("no-home-chrome", name!=="home");
   document.body.classList.toggle("hide-wa", ["cart","checkout","confirm"].indexOf(name)>=0);
-  /* AAAA v20: push a history entry per view change (not when coming from popstate). */
+  /* AAAA v20: push a history entry per view change (not when coming from popstate).
+     v24: {replace:true} (Home tab) replaces the current entry instead — going
+     home is a reset, not a step, so back from home must not return to the
+     view the Home tab just left. */
   if(!opts || !opts.fromPop){
-    if(name!==CURRENT_VIEW){ try{ history.pushState({ebView:name}, ""); }catch(e){} }
+    if(name!==CURRENT_VIEW){ try{ if(opts && opts.replace){ history.replaceState({ebView:name, d:curDepth()}, ""); } else { history.pushState({ebView:name, d:curDepth()+1}, ""); } }catch(e){} }
   }
   CURRENT_VIEW = name;
+  if(!opts || !opts.fromPop) disarmExit(); /* v24: forward navigation cancels a pending double-back arm */
+  if(name==="home") ensureExitGuard(); /* v24: keep a guard entry above home so back from home can toast instead of leaving at once */
   updateScrollLock(); /* ZZZ v20: re-evaluate the lock on every view change */
   /* v23 (FIX 2): phone-back to home (popstate) returns to the exact spot home
-     was left at; every other view change (incl. goHome taps) starts at the top. */
+     was left at; every other view change (incl. goHome taps) starts at the top.
+     v24: every scroll here is instant (behavior:"instant") and the page CSS
+     is scroll-behavior:auto — a smooth glide to the top is exactly the
+     bottom-to-top "rise" customers saw when tapping an item. {skipScroll}
+     lets setFilter/scrollToEl do their own single jump instead of scrolling
+     to the top first and then to the target (the up-down double jump). */
   if(name === "home" && back && !wasHome && opts && opts.fromPop){
-    /* instant: the page must land exactly on the spot, not glide there
-       (html has scroll-behavior:smooth, which would animate the restore). */
+    /* instant: the page must land exactly on the spot, not glide there. */
     /* FIX 2b: the collapsing header is ~50px taller at the top; pre-compact
        it when the saved spot is scrolled, or the compaction after the
        restore clamps the scroll short of the saved position. */
     if(HOME_SCROLL_Y > 60) document.body.classList.add("scrolled");
     window.scrollTo({top: HOME_SCROLL_Y, behavior:"instant"});
     requestAnimationFrame(function(){ window.scrollTo({top: HOME_SCROLL_Y, behavior:"instant"}); });
-  } else {
-    window.scrollTo({top:0});
+  } else if(!(opts && opts.skipScroll)){
+    window.scrollTo({top:0, behavior:"instant"});
   }
 }
-function goHome(){ showView("home", true); renderProducts(); }
+function goHome(){
+  /* v24: already on home — keep the single home entry (and its exit guard)
+     instead of adding a duplicate; coming from an inner view, replace the
+     current entry so back from home never returns to the view just left. */
+  if(CURRENT_VIEW === "home"){ try{ const st = history.state; history.replaceState({ebView:"home", guard:(st && st.guard) ? 1 : 0, d:curDepth()}, ""); }catch(e){} }
+  showView("home", true, {replace:true}); renderProducts();
+}
 
 /* ============ AAAA v20: phone back button — History API ============
    Every view change pushes a history entry; the phone's system back button
@@ -1925,6 +1980,52 @@ function goHome(){ showView("home", true); renderProducts(); }
 let CURRENT_VIEW = "home";
 let HOME_SCROLL_Y = 0; /* v23 (FIX 2): home scroll position, restored on phone-back to home */
 const EB_VIEWS = ["home","categories","wishlist","product","cart","account","orders","checkout","confirm","track"];
+/* v24: is this load a back/forward traversal (an earlier load of the site
+   in the same tab)? The intro must never show on such a load. */
+function isBackForwardNav(){
+  try{
+    const nt = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+    if(nt && nt.type) return nt.type === "back_forward";
+    if(performance.navigation) return performance.navigation.type === 2;
+  }catch(e){}
+  return false;
+}
+try{ history.scrollRestoration = "manual"; }catch(e){}
+/* v24 (Addition B): double-back-to-exit on home — the first back from home
+   only shows a toast and arms the exit (~2s); the second back inside the
+   window exits the site completely. An accidental single back never exits. */
+let EXIT_ARMED = false, EXIT_TIMER = null, EXITING = false, EXIT_DEPTH = 0;
+function disarmExit(){ EXIT_ARMED = false; if(EXIT_TIMER){ clearTimeout(EXIT_TIMER); EXIT_TIMER = null; } }
+function armExit(){
+  EXIT_ARMED = true;
+  EXIT_DEPTH = curDepth();
+  toast(t("backExitAgain"));
+  if(EXIT_TIMER) clearTimeout(EXIT_TIMER);
+  EXIT_TIMER = setTimeout(function(){ EXIT_TIMER = null; disarmExit(); ensureExitGuard(); }, 2000);
+}
+/* v24: depth of the current entry in the site's own stack (boot entry = 0). */
+function curDepth(){
+  try{ const st = history.state; if(st && typeof st.d === "number") return st.d; }catch(e){}
+  return 0;
+}
+function exitSiteNow(){
+  /* v24: leave the site completely at once — jump past every site entry
+     still below home (a plain back() would only pop one and could land
+     on an older view instead of exiting). If the site is the tab's very
+     first entry the jump clamps to the boot entry and the next system
+     back exits natively. */
+  EXITING = true;
+  try{ history.go(-(curDepth()+1)); }catch(e){}
+  setTimeout(function(){ EXITING = false; }, 800);
+}
+/* v24: the entry below the current one must be outside the site, so a back
+   from home leaves instead of landing on the intro or an older load. The
+   guard is a home state pushed on top of the boot entry; it is re-created
+   whenever we land on home. */
+function ensureExitGuard(){
+  if(CURRENT_VIEW !== "home") return;
+  try{ const st = history.state; if(st && st.guard) return; history.pushState({ebView:"home", guard:1, d:curDepth()+1}, ""); }catch(e){}
+}
 /* ZZZ v20: scroll lock — while any overlay (modal / welcome popup / drawer /
    intro) is open, ONLY that overlay scrolls; the page behind stays fixed. */
 function updateScrollLock(){
@@ -1950,19 +2051,60 @@ function closeTopOverlay(){
   return false;
 }
 window.addEventListener("popstate", function(ev){
-  /* Back with an overlay open: close the overlay only (one press = one close),
-     and restore the consumed history entry so the next press goes back a view. */
-  if(closeTopOverlay()){
-    try{ history.pushState({ebView:CURRENT_VIEW}, ""); }catch(e){}
+  const st = ev.state;
+  /* v24: while the exit sequence is running, keep stepping back only while
+     we keep landing on site entries — a null state means the browser is
+     already leaving the site, so never step past it. */
+  if(EXITING){
+    /* Only step back while still on a site entry above the boot entry
+       (d>0). Landing on the boot entry (d===0) or leaving the site
+       (null) ends the sequence — the next system back exits natively. */
+    if(st && st.ebView && st.d !== 0){ try{ history.back(); }catch(e){} }
+    else { EXITING = false; }
     return;
   }
-  const st = ev.state;
+  /* Back with an overlay open: close the overlay only (one press = one
+     close). v24: replace the current entry with the current view's state
+     instead of pushing — the old push added a phantom entry, so the next
+     back press was a no-op and the press after it could exit the site
+     (the "one back exits" bug). The guard flag is preserved. */
+  if(closeTopOverlay()){
+    disarmExit(); /* v24: the back was spent closing the overlay, not exiting */
+    try{ const __g = (st && st.guard) ? 1 : 0; history.replaceState({ebView:CURRENT_VIEW, guard:__g, d:curDepth()}, ""); }catch(e){}
+    /* v24: that back consumed the guard above home — re-push it, or the
+       next back would exit at once with no toast (the drawer-close bug). */
+    ensureExitGuard();
+    return;
+  }
+  /* v24 (Addition B): a back press within ~2s of arming exits the site
+     completely at once — the entry below home may be an older view, not
+     the outside, so the exit cannot wait for a home state. A forward
+     press (landed deeper than where we armed) only cancels the arm. */
+  if(EXIT_ARMED){
+    const __d = (st && typeof st.d === "number") ? st.d : -1;
+    if(!st){ disarmExit(); return; } /* already leaving: nothing to do */
+    if(__d >= 0 && __d >= EXIT_DEPTH){ disarmExit(); /* forward: cancel the arm, normal view logic below runs */ }
+    else { disarmExit(); exitSiteNow(); return; }
+  }
+  /* v24 (Addition B): on home, the first back only arms the exit (toast).
+     A single accidental back never exits, and the intro never appears here. */
+  if(CURRENT_VIEW === "home" && st && st.ebView === "home"){
+    if(st.guard){ disarmExit(); return; } /* forward onto the guard: stay home, cancel any arm */
+    if($("introOv")) hideIntroOv();
+    /* Armed presses are handled by the check above; here we only arm. */
+    if(!EXIT_ARMED) armExit();
+    return;
+  }
   if(st && st.ebView && EB_VIEWS.indexOf(st.ebView)>=0 && st.ebView!==CURRENT_VIEW){
+    disarmExit();
     showView(st.ebView, true, {fromPop:true});
   }
-  /* state null = root entry: the browser leaves the site normally. */
+  /* state null = root entry (or leaving the site): the browser leaves
+     the site normally — never show the intro, never reload. */
 });
-try{ history.replaceState({ebView:"home"}, ""); }catch(e){}
+try{ history.replaceState({ebView:"home", d:0}, ""); }catch(e){}
+/* v24: push the exit guard on top of the boot entry (see ensureExitGuard). */
+ensureExitGuard();
 /* VVV-2 v20: collapsing header (see CSS) — search row folds away once scrolled. */
 function updateHeaderCompact(){ document.body.classList.toggle("scrolled", window.scrollY>60); }
 window.addEventListener("scroll", updateHeaderCompact, {passive:true});
@@ -1971,8 +2113,8 @@ function getProduct(id){ return PRODUCTS.find(p=>p.id===Number(id)); }
 
 /* ---------- Header / categories ---------- */
 function renderCatCircles(){
-  const all = '<button class="cat-circle'+(currentFilter==="all"?" active":"")+'" onclick="setFilter(\'all\')"><span class="cc-img all">'+IC.grid+'</span><span class="cc-name">'+esc(t("all"))+'</span></button>';
-  $("catCircles").innerHTML = all + CATS.map(c=>'<button class="cat-circle'+(currentFilter===c.id?" active":"")+'" onclick="setFilter(\''+c.id+'\')"><span class="cc-img">'+imgTag(c)+'</span><span class="cc-name">'+esc(L(c))+'</span></button>').join("");
+  const all = '<button class="cat-circle'+(currentFilter==="all"?" active":"")+'" onclick="setFilter(\'all\')"><span class="cc-img all"'+catRingStyle("all")+'>'+IC.grid+'</span><span class="cc-name">'+esc(t("all"))+'</span></button>';
+  $("catCircles").innerHTML = all + CATS.map(c=>'<button class="cat-circle'+(currentFilter===c.id?" active":"")+'" onclick="setFilter(\''+c.id+'\')"><span class="cc-img"'+catRingStyle(c.id)+'>'+imgTag(c)+'</span><span class="cc-name">'+esc(L(c))+'</span></button>').join("");
   renderDrawerCats();
 }
 /* ---------- Categories page (mockup screen 3) ---------- */
@@ -1980,7 +2122,7 @@ function renderCatPage(){
   const box = $("catPageGrid"); if(!box) return;
   box.innerHTML = CATS.map(c=>{
     const n = PRODUCTS.filter(p=>p.cat===c.id).length;
-    return '<button class="cat-card'+(currentFilter===c.id?" active":"")+'" onclick="setFilter(\''+c.id+'\')"><span class="ccard-img">'+imgTag(c)+'</span><span class="ccard-name">'+esc(L(c))+'</span><span class="ccard-count">'+n+' '+esc(t("itemsCount"))+'</span></button>';
+    return '<button class="cat-card'+(currentFilter===c.id?" active":"")+'"'+catRingStyle(c.id)+' onclick="setFilter(\''+c.id+'\')"><span class="ccard-img">'+imgTag(c)+'</span><span class="ccard-name">'+esc(L(c))+'</span><span class="ccard-count">'+n+' '+esc(t("itemsCount"))+'</span></button>';
   }).join("");
 }
 /* ---------- Wishlist (heart to save, simple saved-products list) ---------- */
@@ -2086,9 +2228,12 @@ function renderAnnounce(){
   tr.innerHTML = half + half;
 }
 function setFilter(cat){
-  showView("home");
+  /* v24: skip showView's own scroll-to-top when we are about to jump to the
+     products — scrolling to the top first and then down to the products was
+     the up-down double jump. One instant jump only. */
+  showView("home", false, (cat!=="all") ? {skipScroll:true} : null);
   currentFilter = cat; renderCatCircles(); renderProducts();
-  if(cat!=="all"){ const el=$("allProducts"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }
+  if(cat!=="all"){ const el=$("allProducts"); if(el) el.scrollIntoView({behavior:"instant", block:"start"}); }
 }
 
 /* ---------- Hero slider ---------- */
@@ -2096,7 +2241,7 @@ function renderHero(){
   const box = $("heroBox");
   const slides = (BANNERS.hero && BANNERS.hero.length) ? BANNERS.hero : DEFAULT_BANNERS;
   box.innerHTML = '<div class="hero-track" id="heroTrack">' + slides.map(b=>'<div class="hero-slide">'+imgTag({bn:b.title, titleEn:b.titleEn, imgbb:b.imgbb, cloudinary:b.cloudinary, fbimg:b.fbimg, img:b.img})+'</div>').join("") + '</div>' + '<div class="hero-dots">'+slides.map((b,i)=>'<span class="'+(i===0?"active":"")+'" onclick="heroGo('+i+',event)"></span>').join("")+'</div>';
-  box.onclick = ()=>{ document.getElementById("allProducts").scrollIntoView({behavior:"smooth"}); };
+  box.onclick = ()=>{ document.getElementById("allProducts").scrollIntoView({behavior:"instant"}); };
   heroIdx = 0;
   let hSx = null;
   box.ontouchstart = e=>{ hSx = e.changedTouches[0].clientX; };
@@ -2194,7 +2339,17 @@ function filteredProducts(){
   else list.sort((a,b)=>b.sold-a.sold);
   return list;
 }
+let __rpSig = "";
 function renderProducts(){
+  /* v24 (Problem 4): the banners/vouchers listeners also call this — skip
+     rebuilding the grids when the products, filter, query, sort and
+     language are all unchanged, or every Firebase re-fire flashes the
+     photos again. */
+  try{
+    const __sig = JSON.stringify(PRODUCTS)+"|"+currentFilter+"|"+currentQuery+"|"+currentSort+"|"+lang;
+    if(__sig === __rpSig && $("prodGrid") && $("prodGrid").innerHTML) return;
+    __rpSig = __sig;
+  }catch(e){}
   const list = filteredProducts();
   $("prodGrid").innerHTML = list.length ? list.map(cardHTML).join("") : '<div class="empty" style="grid-column:1/-1"><div class="big">' + IC.search + '</div>'+esc(t("emptySearch"))+'<br>'+esc(t("emptySearchSub"))+'</div>';
   $("prodCount").textContent = prodCountText(list.length);
@@ -2202,7 +2357,7 @@ function renderProducts(){
   $("newGrid").innerHTML = PRODUCTS.filter(p=>p.isNew).concat(PRODUCTS.slice().sort((a,b)=>b.id-a.id).slice(0,4)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).map(cardHTML).join("");
 }
 function onSearch(v){ currentQuery = v.trim(); renderProducts(); }
-function applySearch(){ const el=$("allProducts"); if(el) el.scrollIntoView({behavior:"smooth"}); }
+function applySearch(){ const el=$("allProducts"); if(el) el.scrollIntoView({behavior:"instant"}); }
 
 /* ---------- Product detail ---------- */
 function showProduct(id){
@@ -2778,7 +2933,7 @@ function updateCheckout(){
     const nm = ($("fName") ? $("fName").value.trim() : ""), ds = ($("fDistrict") ? $("fDistrict").value.trim() : ""), ad = ($("fAddress") ? $("fAddress").value.trim() : "");
     if(nm || ds || ad){
       ac.classList.remove("hidden");
-      ac.innerHTML = '<div class="ac-head"><b>'+esc(t("deliveryAddressCard"))+'</b><button class="ac-change" onclick="document.getElementById(\'fDistrict\').scrollIntoView({behavior:\'smooth\',block:\'center\'});document.getElementById(\'fDistrict\').focus()">'+esc(t("changeAddr"))+'</button></div>'
+      ac.innerHTML = '<div class="ac-head"><b>'+esc(t("deliveryAddressCard"))+'</b><button class="ac-change" onclick="document.getElementById(\'fDistrict\').scrollIntoView({behavior:\'instant\',block:\'center\'});document.getElementById(\'fDistrict\').focus()">'+esc(t("changeAddr"))+'</button></div>'
         + '<div class="ac-body">'+esc([nm, ds, ad].filter(Boolean).join(" · ") || "—")+'</div>';
     } else { ac.classList.add("hidden"); ac.innerHTML = ""; }
   }
@@ -3172,8 +3327,10 @@ function updateThemeLabel(){
 function scrollToEl(id){
   const el = document.getElementById(id);
   if(!el) return;
-  showView("home");
-  el.scrollIntoView({behavior:"smooth", block:"start"});
+  /* v24: one instant jump to the target — no scroll-to-top first (that was
+     the up-down double jump) and no smooth glide. */
+  showView("home", false, {skipScroll:true});
+  el.scrollIntoView({behavior:"instant", block:"start"});
 }
 
 /* ---------- Custom sort dropdown (site theme, no native select) ---------- */
@@ -3215,8 +3372,8 @@ function closeMenuDrawer(){
 }
 function renderDrawerCats(){
   const box = $("mdCats"); if(!box) return;
-  box.innerHTML = '<button class="md-link" onclick="closeMenuDrawer();setFilter(\'all\')"><span class="md-cat-img" style="display:flex;align-items:center;justify-content:center;background:var(--brand);color:#fff">' + IC.grid + '</span>'+esc(t("all"))+'</button>'
-    + CATS.map(c=>'<button class="md-link" onclick="closeMenuDrawer();setFilter(\''+c.id+'\')"><span class="md-cat-img">'+imgTag(c)+'</span>'+esc(L(c))+'</button>').join("");
+  box.innerHTML = '<button class="md-link" onclick="closeMenuDrawer();setFilter(\'all\')"><span class="md-cat-img" style="display:flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;--cc:#f8b603;--cch:rgba(248,182,3,.38)">' + IC.grid + '</span>'+esc(t("all"))+'</button>'
+    + CATS.map(c=>'<button class="md-link" onclick="closeMenuDrawer();setFilter(\''+c.id+'\')"><span class="md-cat-img"'+catRingStyle(c.id)+'>'+imgTag(c)+'</span>'+esc(L(c))+'</button>').join("");
 }
 
 
@@ -3499,6 +3656,13 @@ function closeModal(){ $("modalWrap").classList.add("hidden"); updateScrollLock(
 let introStarted = false;
 function maybeShowIntro(){
   if(introStarted) return; introStarted = true;
+  /* v24: a back/forward load must never show the intro — the user is
+     returning through history, not entering. Remove the static shell
+     (the head script already hides it from the first paint). */
+  if(isBackForwardNav()){
+    const __ov = $("introOv"); if(__ov && __ov.parentNode) __ov.parentNode.removeChild(__ov);
+    return;
+  }
   let closed = false;
   const close = ()=>{ if(closed) return; closed = true; hideIntroOv(); };
   buildFallbackIntroOv();
@@ -3518,19 +3682,31 @@ const IC_TRUST_CASH='<svg viewBox="0 0 24 24" fill="none"><g transform="rotate(-
 const IC_TRUST_HEADSET='<svg viewBox="0 0 24 24" fill="none"><path d="M4.8 12.5a7.2 7.2 0 0 1 14.4 0" stroke="url(#gTs)" stroke-width="2.1" stroke-linecap="round"/><rect x="3.6" y="11.6" width="2.9" height="5" rx="1.45" fill="url(#gTs)"/><rect x="17.5" y="11.6" width="2.9" height="5" rx="1.45" fill="url(#gTs)"/><circle cx="12" cy="12.4" r="3" fill="url(#gTs)"/><path d="M4.6 21.8c.7-3.9 3.7-6.1 7.4-6.1s6.7 2.2 7.4 6.1z" fill="url(#gTs)"/><path d="M19 16.6v1.6c0 1.3-1 2.3-2.3 2.3h-1.9" stroke="url(#gTs)" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.3" cy="20.5" r="1.15" fill="url(#gTs)"/></svg>';
 const TRUST4=[{k:"trustShop",ic:IC_TRUST_SHIELD},{k:"trustDelivery",ic:IC_TRUST_TRUCK},{k:"trustCod",ic:IC_TRUST_CASH},{k:"trustSupport",ic:IC_TRUST_HEADSET}];
 function buildFallbackIntroOv(){
-  const ov = document.createElement("div");
-  ov.className = "intro-ov intro-ov--fallback"; ov.id = "introOv";
+  /* v24: the shell is already in the static HTML (visible from the first
+     paint, so the home can never flash before the intro) — just fill it.
+     Only create it if the static shell is somehow missing. */
+  let ov = $("introOv");
+  if(!ov){
+    ov = document.createElement("div");
+    ov.className = "intro-ov intro-ov--fallback"; ov.id = "introOv";
+    document.body.appendChild(ov);
+  }
+  ov.classList.add("show");
   const logoEl = document.querySelector(".logo-img");
   const logoSrc = logoEl ? (logoEl.getAttribute("src") || "") : "";
   /* FFFF v20 */
-  ov.innerHTML = '<div class="intro-ov-inner">'
+  ov.innerHTML = '<div class="intro-ov-inner" id="introOvInner">'
     + (logoSrc ? '<span class="intro-fb-logo-wrap"><img class="intro-fb-logo" src="'+esc(logoSrc)+'" alt=""></span>' : '') /* EEEE v20: shine wrap */
     + '<div class="intro-fb-trust">'+TRUST4.map(function(tr){var pp=t(tr.k).split("|");return '<span class="fb-trust">'+tr.ic+'<span class="ft-t">'+esc(pp[0]||"")+'<br>'+esc(pp[1]||"")+'</span></span>';}).join("")+'</div>'
     + '</div>'
     + '<div class="intro-ov-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>';
   ov.onclick = ()=>hideIntroOv();
-  document.body.appendChild(ov);
   requestAnimationFrame(()=>ov.classList.add("show"));
+  /* v24: the static shell painted before this script ran, so its first
+     rise-in already passed on the empty shell — restart it on the filled
+     content so the logo and trust chips rise in as before. */
+  const __in = $("introOvInner");
+  if(__in){ __in.style.animation = "none"; void __in.offsetWidth; __in.style.animation = ""; }
 }
 /* DDD v16: warm the home's photos while the intro is on screen — hero posters,
    ad banners, category photos, first product cards (first/best URL of each chain
@@ -3681,6 +3857,7 @@ window.addEventListener('resize', function(){ safe(fitCodBadge); });
 safe(populateDistricts);
 safe(loadBangladeshLocations);
 safe(function(){ FB.init(); });
+safe(function(){ maybeShowIntro(); }); /* v24 (Problem 2): the intro timing must start at boot, not after the Firebase settings round-trip — otherwise the home paints first and the intro pops in late. */
 document.addEventListener("click", function(e){
   const m = $("sortMenu");
   if(m && !m.classList.contains("hidden") && !e.target.closest(".sort-drop")) hideSortMenu();
