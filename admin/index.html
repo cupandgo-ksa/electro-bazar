@@ -266,6 +266,9 @@ section.view.on{display:block}
 .abtn{display:flex;align-items:center;justify-content:center;width:100%;padding:14px 16px;border:none;border-radius:14px;background:linear-gradient(135deg,#ffd34d,#f8b603 55%,#e09a00);color:#141414;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(248,182,3,.35),0 1px 0 rgba(255,255,255,.55) inset;transition:transform .15s,box-shadow .15s}
 .abtn:active{transform:scale(.98)}
 .abtn:disabled{opacity:.65;cursor:wait}
+.abtn-google{gap:10px} /* v7.3: Google বোতাম — G লোগো আর লেখার মাঝে ফাঁক */
+.auth-or{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.55);font-size:13px} /* v7.3 */
+.auth-or span{flex:1;height:1px;background:rgba(255,255,255,.2)}
 /* v7: ইমেইল/পাসওয়ার্ড লগইন ফর্ম — গেট সবসময় গাঢ়, তাই ইনপুটও গাঢ় */
 .auth-form{display:flex;flex-direction:column;gap:10px;text-align:left}
 .ainp{width:100%;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:12px 14px;background:rgba(255,255,255,.08);color:#fff;font-size:15px;outline:none}
@@ -323,6 +326,8 @@ table.tbl th{color:var(--muted);font-size:12.5px}
     <span class="gate-pill">অ্যাডমিন প্যানেল</span>
     <p class="sub">শুধুমাত্র দোকানের অ্যাডমিনের জন্য।</p>
     <div id="authModeSignin" class="auth-form">
+      <button class="abtn abtn-google" id="authGoogleBtn" onclick="authGoogleSignIn()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>Google দিয়ে সাইন ইন</button>
+      <div class="auth-or"><span></span>অথবা<span></span></div>
       <input class="ainp" id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="জিমেইল (ইমেইল)" onkeydown="if(event.key==='Enter')authEmailSignIn()">
       <input class="ainp" id="authPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" onkeydown="if(event.key==='Enter')authEmailSignIn()">
       <button class="abtn" id="authSignInBtn" onclick="authEmailSignIn()">সাইন ইন</button>
@@ -487,7 +492,10 @@ function fbInit(){
   try{
     FB.app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     FB.db = firebase.database(); FB.auth = firebase.auth(); FB.ready = true;
+    try{ FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){} /* v7.3: সেশন লোকালি সেভ থাকে — রিফ্রেশে লগইন হারায় না */
+    try{ FB.auth.getRedirectResult().then(function(){}).catch(function(e){ if(e && e.code) authErrShow(authErrText(e)); }); }catch(e){} /* v7.3: Google রিডিরেক্ট থেকে ফিরলে সাইন-ইন সম্পূর্ণ হয় */
     FB.auth.onAuthStateChanged(u=>{ FB.user = u; if(u){ handleAuthedUser(u); } });
+    attachListeners(); /* v7.3: সব লিসেনার পেজ লোডেই চালু — সেটিংস দেরিতে এলেও আটকে থাকা সাইন-ইন আবার চেষ্টা হয় */
     setSync("Firebase প্রস্তুত — সাইন ইন করুন");
   }catch(e){ setSync("Firebase চালু হয়নি"); console.warn(e); }
 }
@@ -534,7 +542,9 @@ function authErrText(e){
 /* অ্যাডমিনের সাইন-ইন Firebase-এ সংরক্ষণ — /admins/<uid> (rules-এ না থাকলে চুপচাপ এড়িয়ে যায়, সাইন-ইন আটকায় না) */
 function recordAdminSignIn(u){
   if(!FB.db || !u || !u.uid) return;
-  try{ FB.db.ref("admins/"+u.uid).set({email:u.email||"", lastSignIn:Date.now(), provider:"password"}).catch(()=>{}); }catch(e){}
+  var prov = "password"; /* v7.3: Google দিয়ে সাইন-ইন হলে provider "google" */
+  try{ var pd = (u.providerData && u.providerData[0]) || null; if(pd && pd.providerId === "google.com") prov = "google"; }catch(e){}
+  try{ FB.db.ref("admins/"+u.uid).set({email:u.email||"", lastSignIn:Date.now(), provider:prov}).catch(()=>{}); }catch(e){}
 }
 /* v7: নতুন অ্যাকাউন্ট তৈরির রেকর্ড — /admins/<uid> (ব্যর্থ হলে চুপচাপ এড়িয়ে যায়, সাইন-ইন আটকায় না) */
 function recordAdminCreated(u){
@@ -578,6 +588,17 @@ function showAuthMode(mode){
   authMsgClear();
   const focusId = mode==="create" ? "authNewEmail" : mode==="forgot" ? "authForgotEmail" : "authEmail";
   const f = $(focusId); if(f) f.focus();
+}
+/* v7.3: Google দিয়ে সাইন-ইন — রিডিরেক্ট দিয়েই (পপআপ নয়; মোবাইল Chrome-এ পপআপ হারিয়ে যেত) */
+function authGoogleSignIn(){
+  if(!FB.auth){ authErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
+  authMsgClear();
+  try{
+    var provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    var p = FB.auth.signInWithRedirect(provider);
+    if(p && p.catch) p.catch(function(e){ authErrShow(authErrText(e)); });
+  }catch(e){ authErrShow(authErrText(e)); }
 }
 async function authEmailSignIn(){
   if(!FB.auth){ authErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
@@ -641,7 +662,6 @@ function afterAuth(){
   $("app").classList.remove("hidden");
   setSync("সংযুক্ত", true);
   buildNav();
-  attachListeners();
   showView("dash", {replace:true});
   if(_freshSignIn){
     /* v7: এইমাত্র সাইন-ইন — এন্ট্রি ইন্ট্রো সরিয়ে শুধু থ্রি-ডট (~১.২s), তারপর ড্যাশবোর্ড — ডেটা নিচেই লোড হচ্ছে */
@@ -764,7 +784,9 @@ let CURRENT = "dash";
 const STATUS_BN = {checking:"পেমেন্ট যাচাই চলছে", placed:"অর্ডার গৃহীত হয়েছে", paid:"পেমেন্ট নিশ্চিত", shipped:"পাঠানো হয়েছে", delivered:"ডেলিভারি হয়েছে", cancelled:"বাতিল"};
 const STATUS_CLS = {checking:"", placed:"green", paid:"green", shipped:"blue", delivered:"green", cancelled:"red"};
 
+let listenersAttached = false; /* v7.3: লিসেনার একবারই লাগবে — fbInit() থেকে পেজ লোডে চালু হয় */
 function attachListeners(){
+  if(listenersAttached) return; listenersAttached = true;
   const db = FB.db;
   db.ref("settings").on("value", s=>{ const v = s.val(); if(v){ S = v; settingsKnown = true; settingsLoaded = true; } renderCurrent(); if(FB.user && !authed) handleAuthedUser(FB.user); /* v5.1: সেটিংস এলেই আটকে থাকা সাইন-ইন আবার চেষ্টা হয় */ });
   db.ref("products").on("value", s=>{ PRODUCTS = s.val() || {}; renderCurrent(); });
