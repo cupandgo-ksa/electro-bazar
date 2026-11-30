@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);if(__ty==="back_forward"||__ty===2)document.documentElement.classList.add("eb-no-intro");}catch(e){}</script>
+<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");else{try{var __s=JSON.parse(localStorage.getItem("eb_settings_v1")||"{}");if(__s&&__s.defaultLang==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}}}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);if(__ty==="back_forward"||__ty===2)document.documentElement.classList.add("eb-no-intro");}catch(e){}</script>
 <style>
 /* ============ MR Electric Shop — single-file marketplace (v1) ============ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1182,6 +1182,10 @@ const DEFAULT_SETTINGS = {
   deliveryOutsideDhaka: 120,
   freeDeliveryOver: 1000,
   freeDeliveryEnabled: true,  // অ্যাডমিন টগল — false হলে ফ্রি ডেলিভারি বন্ধ, চার্জ সবসময় প্রযোজ্য
+  defaultLang: "en",   // v25: অ্যাডমিনের ডিফল্ট ভাষা ("en"/"bn") — কাস্টমারের সেভ করা eb_lang_v1 থাকলে সেটাই জিতবে
+  introMinMs: 3000, introCapMs: 5000,   // v25: ইন্ট্রো সময় (মিলিসেকেন্ড) — অ্যাডমিন /settings থেকে বদলাতে পারে
+  exitToast: "", exitToastEn: "",   // v25: ডাবল-ব্যাক এক্সিট টোস্টের অ্যাডমিন লেখা (বাংলা/English) — খালি থাকলে বিল্ট-ইন লেখা
+  payBkash: true, payNagad: true, payRocket: true, payCod: true,  // v25: চেকআউট পেমেন্ট টগল — COD কখনো বন্ধ হয় না
   welcomePopup: null, // CCCC v20: ADMIN-ONLY — no demo content; null = no popup until the admin sets /settings/welcomePopup
   devFacebook: "https://www.facebook.com/share/1KmqhJBwW6/",   // RRR v19: developer Facebook — About Us line + footer FB icon
   instagram: "",   // Instagram প্রোফাইল লিংক — ফুটারের সোশ্যাল আইকনের জন্য (খালি থাকলে instagram.com খুলবে)
@@ -1270,7 +1274,7 @@ const FB = {
     });
     FB.db.ref("cats").on("value", snap=>{
       const v = snap.val();
-      if(v && fbChanged("cats", v)){ const list = Array.isArray(v) ? v : Object.values(v); if(list.length){ CATS = list; DATA.cats.saveLocal(CATS); renderCatCircles(); } }
+      if(v && fbChanged("cats", v)){ const list = Array.isArray(v) ? v : Object.values(v); if(list.length){ CATS = list; /* v25: cat অবজেক্ট (ringColor সহ) যেমন আছে তেমনই থাকে */ DATA.cats.saveLocal(CATS); renderCatCircles(); } }
     });
     FB.db.ref("reviews").on("value", snap=>{
       if(!fbChanged("reviews", snap.val())) return;
@@ -1297,6 +1301,13 @@ function sanitizeSettings(s){
   if(typeof s.freeDeliveryEnabled !== "boolean") s.freeDeliveryEnabled = true;
   const th = Number(s.freeDeliveryOver);
   s.freeDeliveryOver = (Number.isFinite(th) && th > 0) ? Math.floor(th) : 1000;
+  if(s.defaultLang!=="en" && s.defaultLang!=="bn") s.defaultLang = "en";  // v25
+  const __im = Number(s.introMinMs); s.introMinMs = (Number.isFinite(__im) && __im>=0 && __im<=30000) ? Math.floor(__im) : 3000;  // v25
+  const __ic = Number(s.introCapMs); s.introCapMs = (Number.isFinite(__ic) && __ic>=0 && __ic<=30000) ? Math.floor(__ic) : 5000;  // v25
+  if(s.introCapMs < s.introMinMs) s.introCapMs = s.introMinMs;  // v25: cap কখনো min-এর নিচে নয়
+  if(typeof s.exitToast!=="string") s.exitToast = "";  // v25
+  if(typeof s.exitToastEn!=="string") s.exitToastEn = "";  // v25
+  ["payBkash","payNagad","payRocket","payCod"].forEach(k=>{ if(typeof s[k]!=="boolean") s[k] = true; });  // v25: missing = ON
   if(typeof s.cloudinaryCloud !== "string" || !s.cloudinaryCloud.trim()) s.cloudinaryCloud = "zrqabfjb";
   if(typeof s.cloudinaryPreset !== "string" || !s.cloudinaryPreset.trim()) s.cloudinaryPreset = "mr-electric-shop";
   if(!s.announce || typeof s.announce !== "object") s.announce = {};
@@ -1364,7 +1375,17 @@ const DEFAULT_CATS = [
    A category the admin adds later gets a colour by a stable hash of its id. */
 const CAT_RING = { all:"#f8b603", fan:"#3b82f6", light:"#f97316", switch:"#16a34a", wire:"#9333ea", breaker:"#dc2626", motor:"#0891b2", battery:"#db2777", tools:"#65a30d" };
 const CAT_RING_KEYS = ["#3b82f6","#f97316","#16a34a","#9333ea","#dc2626","#0891b2","#db2777","#65a30d"];
+/* v25: অ্যাডমিনের ringColor (/cats/<id>/ringColor) সবার আগে — সেটা বৈধ hex
+   (#rgb বা #rrggbb) হলেই ব্যবহার হবে; না হলে বিল্ট-ইন CAT_RING, তারপর hash ফলব্যাক। */
 function catRing(id){
+  try{
+    const c = (typeof CATS!=="undefined" && CATS) ? CATS.find(x=>x && x.id===id) : null;
+    const rc = c && c.ringColor;
+    if(typeof rc==="string"){
+      const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(rc.trim());
+      if(m) return m[1].length===3 ? "#"+m[1].split("").map(ch=>ch+ch).join("") : "#"+m[1];
+    }
+  }catch(e){}
   if(CAT_RING[id]) return CAT_RING[id];
   let h = 0; const s = String(id || "");
   for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0;
@@ -1447,7 +1468,11 @@ let adIdx = 0, adTimer = null;
    ============================================================ */
 const LANG_KEY = "eb_lang_v1";
 let lang = "en";
-try{ const __l = localStorage.getItem(LANG_KEY); if(__l==="en"||__l==="bn") lang = __l; }catch(e){}
+let langSaved = false; /* v25: true শুধু যখন কাস্টমার নিজে ভাষা বেছেছে — সেভ করা পছন্দ অ্যাডমিন ডিফল্টকে হারায় */
+try{ const __l = localStorage.getItem(LANG_KEY); if(__l==="en"||__l==="bn"){ lang = __l; langSaved = true; } }catch(e){}
+/* v25: সেভ করা পছন্দ নেই — অ্যাডমিন ডিফল্ট (/settings/defaultLang) দিয়ে শুরু,
+   আগের Firebase সিঙ্ক থেকে ক্যাশ করা মানসহ, যাতে প্রথম পেইন্টেই সেই ভাষা আসে। */
+if(!langSaved && SETTINGS && (SETTINGS.defaultLang==="en" || SETTINGS.defaultLang==="bn")) lang = SETTINGS.defaultLang;
 const I18N = {
 bn: {
 shopTagline:"ইলেকট্রিক মালামাল অনলাইন",
@@ -1570,7 +1595,7 @@ tOrderOk:"অর্ডার সফল হয়েছে!", tOrderFail:"অর�
 tNotFound:"এই আইডির কোনো অর্ডার পাওয়া যায়নি। আইডিটি ঠিক করে আবার চেষ্টা করুন।",
 orderId:"অর্ডার আইডি", date:"তারিখ", status:"স্ট্যাটাস", paymentLbl:"পেমেন্ট",
 orderName:"নাম", orderMobile:"মোবাইল", orderTrx:"TrxID",
-statusChecking:"পেমেন্ট যাচাই চলছে", statusPaid:"পেমেন্ট নিশ্চিত", statusPlaced:"অর্ডার গৃহীত হয়েছে", codFreeTitle:"ক্যাশ অন ডেলিভারি (ডেলিভারি ফ্রি)", codFreeNow:"এখন কিছু দিতে হবে না — ডেলিভারি ফ্রি।", codAmtFree:"এখন কিছু দিতে হবে না", codDescFree:"ডেলিভারি ফ্রি — পণ্যের টাকা ডেলিভারির সময় ক্যাশে দেবেন", orderSuccessSubFree:"আপনার অর্ডারটি পেয়েছি। আমরা দ্রুত ডেলিভারি করবো।", welcomeBtn:"কেনাকাটা শুরু করুন", waTotal:"মোট:", statusShipped:"পাঠানো হয়েছে",
+statusChecking:"পেমেন্ট যাচাই চলছে", statusPaid:"পেমেন্ট নিশ্চিত", statusPlaced:"অর্ডার গৃহীত হয়েছে", codFreeTitle:"ক্যাশ অন ডেলিভারি (ডেলিভারি ফ্রি)", codFreeNow:"এখন কিছু দিতে হবে না — ডেলিভারি ফ্রি।", codAmtFree:"এখন কিছু দিতে হবে না", codDescFree:"ডেলিভারি ফ্রি — পণ্যের টাকা ডেলিভারির সময় ক্যাশে দেবেন", codNoAdvDesc:"আগে কিছু দিতে হবে না — পুরো টাকা ডেলিভারির সময় ক্যাশে দেবেন", codNoAdvNow:"এখন কিছু দিতে হবে না — পুরো টাকা ডেলিভারির সময় দেবেন।", orderSuccessSubFree:"আপনার অর্ডারটি পেয়েছি। আমরা দ্রুত ডেলিভারি করবো।", welcomeBtn:"কেনাকাটা শুরু করুন", waTotal:"মোট:", statusShipped:"পাঠানো হয়েছে",
 statusDelivered:"ডেলিভারি সম্পন্ন", statusCancelled:"বাতিল",
 payBkashMethod:"বিকাশ (পুরো পেমেন্ট)", payFullOnly:"পুরো পেমেন্ট", payCodMethod:"ক্যাশ অন ডেলিভারি (চার্জ আগে)",
 areaInside:"ঢাকার ভিতরে", areaOutside:"ঢাকার বাইরে",
@@ -1721,7 +1746,7 @@ tOrderOk:"Order placed successfully!", tOrderFail:"Order could not be placed —
 tNotFound:"No order found with this ID. Please check the ID and try again.",
 orderId:"Order ID", date:"Date", status:"Status", paymentLbl:"Payment",
 orderName:"Name", orderMobile:"Mobile", orderTrx:"TrxID",
-statusChecking:"Payment verification in progress", statusPaid:"Payment confirmed", statusPlaced:"Order received", codFreeTitle:"Cash on Delivery (Free Delivery)", codFreeNow:"Nothing to pay now — delivery is free.", codAmtFree:"Nothing to pay now", codDescFree:"Free delivery — pay for the product in cash on delivery", orderSuccessSubFree:"We received your order. We will deliver it soon.", welcomeBtn:"Start Shopping", statusShipped:"Shipped",
+statusChecking:"Payment verification in progress", statusPaid:"Payment confirmed", statusPlaced:"Order received", codFreeTitle:"Cash on Delivery (Free Delivery)", codFreeNow:"Nothing to pay now — delivery is free.", codAmtFree:"Nothing to pay now", codDescFree:"Free delivery — pay for the product in cash on delivery", codNoAdvDesc:"Nothing to pay in advance — pay the full amount in cash on delivery", codNoAdvNow:"Nothing to pay now — pay the full amount on delivery.", orderSuccessSubFree:"We received your order. We will deliver it soon.", welcomeBtn:"Start Shopping", statusShipped:"Shipped",
 statusDelivered:"Delivered", statusCancelled:"Cancelled",
 payBkashMethod:"bKash (full payment)", payFullOnly:"Full payment", payCodMethod:"Cash on Delivery (charge in advance)",
 areaInside:"Inside Dhaka", areaOutside:"Outside Dhaka",
@@ -1783,10 +1808,14 @@ function updateSortLabel(){
   document.querySelectorAll("#sortMenu button").forEach(b=>b.classList.toggle("active", b.dataset.sort===currentSort));
 }
 /* Switch language everywhere, instantly. Persists as eb_lang_v1. */
-function setLang(l){
+/* v25: persist=false হলে ভাষা বদলায় কিন্তু সেভ হয় না — অ্যাডমিন ডিফল্ট
+   এভাবেই লাগে, যাতে অ্যাডমিন পরে বদলালে সেটাও কাজ করে। কাস্টমারের নিজের
+   সুইচ সবসময় সেভ হয়, আর তারপর সেটাই অ্যাডমিন ডিফল্টকে হারায়। */
+function setLang(l, persist){
   if(l!=="bn" && l!=="en") l = "en";
+  const __langChanged = (l !== lang); /* v25: ইন্ট্রোর লেখা বদলাতে লাগবে */
   lang = l;
-  try{ localStorage.setItem(LANG_KEY, l); }catch(e){}
+  if(persist!==false){ try{ localStorage.setItem(LANG_KEY, l); langSaved = true; }catch(e){} }
   document.documentElement.setAttribute("lang", l==="bn" ? "bn" : "en");
   document.querySelectorAll(".lang-opt").forEach(el=>el.classList.toggle("active", el.dataset.lang===l));
   updateThemeLabel();
@@ -1802,6 +1831,16 @@ function setLang(l){
   if(ti && ti.value.trim()) trackOrder();
   if(lastOrder && !$("view-confirm").classList.contains("hidden")) renderConfirm(lastOrder);
   fitCodBadge();
+  /* v25: ভাষা বদলে গেলে খোলা ইন্ট্রোর লেখাও নতুন ভাষায় বসাও। */
+  if(__langChanged){ try{ const ov = $("introOv"); if(ov && !ov.dataset.gone && !ov.classList.contains("hide") && introStarted && !introClosed) buildFallbackIntroOv(); }catch(e){} }
+}
+/* v25: কাস্টমার কখনো ভাষা না বাছলে /settings/defaultLang মেনে চলো।
+   applySettings() থেকে ডাকা হয়, তাই Firebase সেটিংস এলেই ভাষা বদলায় —
+   ইন্ট্রোর আড়ালে, তাই চোখে পড়ে না। */
+function applyAdminDefaultLang(){
+  if(langSaved) return;
+  const d = SETTINGS && SETTINGS.defaultLang;
+  if((d==="en"||d==="bn") && d!==lang) setLang(d, false);
 }
 /* TTT v19: drawer-header language toggle — one tap flips BN <-> EN (keeps eb_lang_v1). */
 function toggleLang(){
@@ -1996,10 +2035,18 @@ try{ history.scrollRestoration = "manual"; }catch(e){}
    window exits the site completely. An accidental single back never exits. */
 let EXIT_ARMED = false, EXIT_TIMER = null, EXITING = false, EXIT_DEPTH = 0;
 function disarmExit(){ EXIT_ARMED = false; if(EXIT_TIMER){ clearTimeout(EXIT_TIMER); EXIT_TIMER = null; } }
+/* v25: ডাবল-ব্যাক এক্সিট টোস্ট — অ্যাডমিনের /settings লেখা আগে
+   (BN-এ exitToast, EN-এ exitToastEn; মিলেরটা খালি থাকলে অন্যটা), তারপর বিল্ট-ইন ভাষার লেখা। */
+function exitToastText(){
+  const s = SETTINGS || {};
+  const pick = v => (typeof v==="string" && v.trim()) ? v.trim() : "";
+  if(lang==="bn") return pick(s.exitToast) || pick(s.exitToastEn) || t("backExitAgain");
+  return pick(s.exitToastEn) || pick(s.exitToast) || t("backExitAgain");
+}
 function armExit(){
   EXIT_ARMED = true;
   EXIT_DEPTH = curDepth();
-  toast(t("backExitAgain"));
+  toast(exitToastText());
   if(EXIT_TIMER) clearTimeout(EXIT_TIMER);
   EXIT_TIMER = setTimeout(function(){ EXIT_TIMER = null; disarmExit(); ensureExitGuard(); }, 2000);
 }
@@ -2481,7 +2528,10 @@ function loadUserReviews(){ try{ return JSON.parse(localStorage.getItem(LS.revie
 function userReviews(pid){
   const local = loadUserReviews()[pid] || [];
   const remote = REMOTE_REVIEWS[pid] ? Object.values(REMOTE_REVIEWS[pid]) : [];
-  return local.concat(remote);
+  /* v25: শুধু অনুমোদিত রিভিউ দেখাবে — approved===false (অ্যাডমিন "লুকান") লুকানো;
+     ফ্ল্যাগ না থাকলে দেখাবে, তাই পুরনো রিভিউ হারায় না। renderReviews,
+     reviewCount ও reviewRating — সবাই এই ফিল্টার করা তালিকাই পায়। */
+  return local.concat(remote).filter(r=>r && r.approved !== false);
 }
 function saveUserReview(pid, rev){
   const all = loadUserReviews(); (all[pid] = all[pid]||[]).push(rev);
@@ -2631,6 +2681,12 @@ function submitQuestion(){
   const inp = $("qaInput"); const q = (inp.value||"").trim(); if(!q) return;
   const all = loadUserQA(); (all[currentDetailId] = all[currentDetailId]||[]).push({q:q, a:""});
   try{ localStorage.setItem(LS.qa, JSON.stringify(all)); }catch(e){}
+  /* v25: প্রশ্নটা Firebase /qa/<productId>-তেও পাঠাও, যাতে অ্যাডমিন দেখে উত্তর
+     দিতে পারে (অ্যাডমিন qa/<pid>/<key>/a-তে উত্তর লেখে)। রিভিউর মতোই লেখা —
+     Firebase না চললে ওপরের localStorage কপিটাই প্রশ্নটা দেখিয়ে রাখে। */
+  let qname = "";
+  try{ if(currentUser){ const u = JSON.parse(localStorage.getItem("mr_account_"+currentUser)||"{}"); qname = u.name || ""; } }catch(e){}
+  if(FB.ready && FB.db){ try{ FB.db.ref("qa/"+currentDetailId).push({q:q, a:"", name:qname, createdAt:Date.now()}); }catch(e){} }
   inp.value = ""; qaExpanded = true; renderQA(currentDetailId); toast(t("qaThanks"));
 }
 
@@ -2954,7 +3010,23 @@ function openCheckout(){
   updateCheckout();
   selectPay(currentPay);
 }
+/* v25: চেকআউট পেমেন্ট টগল (/settings payBkash/payNagad/payRocket/payCod;
+   না থাকলে ON)। COD কখনো বন্ধ হয় না — সেটা সবসময় থাকে। */
+function payEnabled(m){
+  if(m==="cod") return true;
+  if(m==="bkash") return SETTINGS.payBkash !== false;
+  if(m==="nagad") return SETTINGS.payNagad !== false;
+  if(m==="rocket") return SETTINGS.payRocket !== false;
+  return true;
+}
+function firstEPay(){ const ms=["bkash","nagad","rocket"]; for(let i=0;i<ms.length;i++) if(payEnabled(ms[i])) return ms[i]; return ""; }
+function firstEnabledPay(){ return firstEPay() || "cod"; }
+function anyEPayEnabled(){ return !!firstEPay(); }
+/* v25: তিন e-পেমেন্ট বন্ধ থাকলে COD অর্ডারে আগাম পেমেন্ট দেওয়ার উপায় নেই —
+   তাই পুরো টাকাই ডেলিভারির সময়, TrxID লাগে না। */
+function needPayNowFor(tot){ return (currentPay!=="cod" || tot.dc>0) && !(currentPay==="cod" && !anyEPayEnabled()); }
 function selectPay(method){
+  if(!payEnabled(method)) method = firstEnabledPay(); /* v25: বন্ধ মেথড বাছলে চালু একটায় যাও */
   currentPay = method;
   ["bkash","nagad","rocket","cod"].forEach(m=>{ const el=$("payCard"+m.charAt(0).toUpperCase()+m.slice(1)); if(el) el.classList.toggle("sel", m===method); });
   const infoMap = {bkash:"payInfoBkash", nagad:"payInfoNagad", rocket:"payInfoRocket", cod:"payInfoCod"};
@@ -2965,28 +3037,36 @@ function selectPay(method){
    Full payment -> currentPay; COD -> the fee method picked in the dropdown.
    (Before, the label/hint were hardcoded to bKash even for Nagad/Rocket.) */
 function trxMethod(){
-  if(currentPay==="cod"){ const s=$("codFeeMethod"); return (s && s.value) || "bkash"; }
+  if(currentPay==="cod"){ const s=$("codFeeMethod"); const v=(s && s.value) || "bkash"; return payEnabled(v) ? v : (firstEPay() || "bkash"); /* v25: বন্ধ মেথড ফি-মেথড হতে পারে না */ }
   return currentPay;
 }
 function trxMethodCap(){ const m=trxMethod(); return m.charAt(0).toUpperCase()+m.slice(1); }
 function updatePayBox(){
   revalidateApplied();
   renderFreeStrip();
+  /* v25: বাছা মেথড অ্যাডমিন বন্ধ করে দিলে চালু একটায় যাও (selectPay আবার updatePayBox ডাকে — এক ধাপেই থামে)। */
+  if(!payEnabled(currentPay)){ selectPay(firstEnabledPay()); return; }
   const tot = checkoutTotals();
+  /* v25: বন্ধ মেথডের কার্ড লুকাও — COD কার্ড সবসময় থাকে। ফুটারের পেমেন্ট টাইল ছোঁয়া হয় না। */
+  [["bkash","payCardBkash"],["nagad","payCardNagad"],["rocket","payCardRocket"]].forEach(function(pr){ const el=$(pr[1]); if(el) el.style.display = payEnabled(pr[0]) ? "" : "none"; });
+  const __codCard = $("payCardCod"); if(__codCard) __codCard.style.display = "";
+  syncCodFeeOptions(); /* v25: ফি-মেথড ড্রপডাউনেও শুধু চালু মেথড */
   const freeDc = tot.dc===0;
+  const noAdvance = currentPay==="cod" && !anyEPayEnabled(); /* v25: তিন e-পেমেন্ট বন্ধ — COD-তে আগাম কিছু দেওয়ার নেই */
   const pfn = $("payFirstNotice");
   if(pfn){
-    if(tot.dc>0){
+    /* v25: COD + কোনো e-পেমেন্ট চালু নেই = আগাম দেওয়ার কিছু নেই, তাই নোটিস নয়। */
+    if(tot.dc>0 && !(currentPay==="cod" && !anyEPayEnabled())){
       pfn.classList.remove("hidden");
       pfn.innerHTML = '<b>'+esc(t("payFirstTitle"))+'</b><br>'+esc(t("payFirstIn"))+' '+fmt(SETTINGS.deliveryInsideDhaka)+' · '+esc(t("payFirstOut"))+' '+fmt(SETTINGS.deliveryOutsideDhaka)+'<br>'+esc(t("payFirstYours"))+': <b>'+fmt(tot.dc)+'</b> — '+esc(t("payMethod"+trxMethodCap()))+': <b class="num">'+esc(SETTINGS.bkashNumber)+'</b>';
     } else pfn.classList.add("hidden");
   }
-  const needPayNow = currentPay!=="cod" || !freeDc;
-  const cfm = $("codFeeMethodWrap"); if(cfm) cfm.style.display = (currentPay==="cod" && !freeDc) ? "block" : "none";
+  const needPayNow = needPayNowFor(tot); /* v25: তিন e-পেমেন্ট বন্ধ + COD হলে আগাম পেমেন্ট নেই */
+  const cfm = $("codFeeMethodWrap"); if(cfm) cfm.style.display = (currentPay==="cod" && !freeDc && anyEPayEnabled()) ? "block" : "none";
   const trxF = $("trxField"); if(trxF) trxF.style.display = needPayNow ? "" : "none";
   const sndF = $("senderField"); if(sndF) sndF.style.display = needPayNow ? "" : "none";
   const feeM = (($("codFeeMethod")||{}).value)||"bkash"; const feeCap = feeM.charAt(0).toUpperCase()+feeM.slice(1);
-  const codDescEl = $("codDescEl") || document.querySelector("#payCardCod p"); if(codDescEl) codDescEl.textContent = freeDc ? t("codDescFree") : t("codDesc"+feeCap);
+  const codDescEl = $("codDescEl") || document.querySelector("#payCardCod p"); if(codDescEl) codDescEl.textContent = freeDc ? t("codDescFree") : noAdvance ? t("codNoAdvDesc") : t("codDesc"+feeCap);
   /* MMM v18: TrxID label + hint follow the method actually used. */
   const trxLbl = $("trxLabelEl"); if(trxLbl) trxLbl.textContent = t("trxLabel"+trxMethodCap());
   const trxHnt = $("trxHintEl"); if(trxHnt) trxHnt.textContent = t("trxHint"+trxMethodCap());
@@ -2994,7 +3074,7 @@ function updatePayBox(){
   set("bkashAmt", t("payNow")+fmt(tot.total));
   set("nagadAmt", t("payNow")+fmt(tot.total));
   set("rocketAmt", t("payNow")+fmt(tot.total));
-  set("codAmt", freeDc ? t("codAmtFree") : t("payNow")+fmt(tot.dc)+" ("+t("codOnly")+")");
+  set("codAmt", (freeDc||noAdvance) ? t("codAmtFree") : t("payNow")+fmt(tot.dc)+" ("+t("codOnly")+")");
   const s = SETTINGS;
   const info = (id, html)=>{ const el=$(id); if(el) el.innerHTML=html; };
   info("payInfoBkash", payLogoImg('bkash','pay-info-logo')+'<b>'+esc(t("bkashSend"))+' <span class="num">'+esc(s.bkashNumber)+'</span></b> ('+esc(s.bkashName)+')<br>'
@@ -3010,6 +3090,10 @@ function updatePayBox(){
     info("payInfoCod", payLogoImg('cod','pay-info-logo')+'<b>'+esc(t("codFreeTitle"))+'</b><br>'
       + esc(t("codFreeNow"))+'<br>'
       + esc(t("codRest"))+' <b>'+fmt(tot.sub)+'</b> '+esc(t("codRest2")));
+  } else if(noAdvance){
+    info("payInfoCod", payLogoImg('cod','pay-info-logo')+'<b>'+esc(t("codTitle"))+'</b><br>'
+      + esc(t("codNoAdvNow"))+'<br>'
+      + esc(t("codRest"))+' <b>'+fmt(tot.total)+'</b> '+esc(t("codRest2")));
   } else {
     info("payInfoCod", payLogoImg('cod','pay-info-logo')+'<b>'+esc(t("codTitle"))+'</b><br>'
       + esc(t("codNow"))+' <b>'+fmt(tot.dc)+'</b> '+esc(t("codVia"))+' '+payLogoImg(feeM,'pay-info-logo')+' <b>'+esc(s.bkashNumber)+'</b><br>'
@@ -3077,7 +3161,7 @@ function refreshPlaceBtn(){
   const b = $("placeOrderBtn"); if(!b) return;
   if(orderPlacing){ b.disabled = true; return; }
   const tot = checkoutTotals();
-  const needPayNow = currentPay!=="cod" || tot.dc>0;
+  const needPayNow = needPayNowFor(tot); /* v25 */
   if(!needPayNow){ b.disabled = false; return; }
   const trx = ($("fTrx") ? $("fTrx").value.trim() : "");
   const sender = ($("fSender") ? $("fSender").value.trim() : "");
@@ -3099,7 +3183,7 @@ async function placeOrder(){
   if(!upazila){ toast(t("tUpazila")); return; }
   if(!address){ toast(t("tAddress")); $("fAddress").focus(); return; }
   const tot0 = checkoutTotals();
-  const needPayNow = currentPay!=="cod" || tot0.dc>0;
+  const needPayNow = needPayNowFor(tot0); /* v25: তিন e-পেমেন্ট বন্ধ + COD হলে TrxID লাগে না */
   if(needPayNow){
     if(!trx){ toast(t("tTrx"+trxMethodCap())); $("fTrx").focus(); return; }
     if(!/^01[3-9]\d{8}$/.test(sender.replace(/[\s-]/g,""))){ toast(t("tSender")); $("fSender").focus(); return; }
@@ -3114,8 +3198,9 @@ async function placeOrder(){
   const tot = checkoutTotals();
   const area = currentArea;
   const codFree = currentPay==="cod" && tot.dc===0;
-  const payText = currentPay==="bkash" ? t("payBkashMethod") : currentPay==="nagad" ? t("payNagadMethod") : currentPay==="rocket" ? t("payRocketMethod") : codFree ? t("codFreeTitle") : t("payCodMethod");
-  const feeMethod = currentPay==="cod" ? (codFree ? "" : $("codFeeMethod").value) : currentPay;
+  const noAdvance = currentPay==="cod" && !anyEPayEnabled(); /* v25: তিন e-পেমেন্ট বন্ধ — আগাম কিছু দেওয়ার নেই */
+  const payText = currentPay==="bkash" ? t("payBkashMethod") : currentPay==="nagad" ? t("payNagadMethod") : currentPay==="rocket" ? t("payRocketMethod") : codFree ? t("codFreeTitle") : noAdvance ? t("cod") : t("payCodMethod"); /* v25: noAdvance-এ "(চার্জ আগে)" লেখা ভুল হতো */
+  const feeMethod = currentPay==="cod" ? ((codFree||noAdvance) ? "" : $("codFeeMethod").value) : currentPay;
   const order = {
     id: newOrderId(),
     date: new Date().toISOString(),
@@ -3126,9 +3211,9 @@ async function placeOrder(){
     payMethodCode: currentPay,
     discount: tot.discount, promoCode: appliedCode||"", promoType: appliedVoucher?appliedVoucher.type:"",
     feeMethod: feeMethod,
-    paidNow: codFree ? 0 : (currentPay==="cod" ? tot.dc : tot.total),
+    paidNow: (codFree||noAdvance) ? 0 : (currentPay==="cod" ? tot.dc : tot.total),
     trxId: needPayNow ? trx : "", sender: needPayNow ? sender : "",
-    status: codFree ? "placed" : "checking"
+    status: (codFree||noAdvance) ? "placed" : "checking"
   };
   ORDERS.unshift(order);
   /* LLL v17: the cart clears ONLY after the order is actually recorded. If the cloud
@@ -3268,8 +3353,18 @@ function refreshDDLabels(){
 }
 /* JJJ v17: the delivery-charge method dropdown shows the ORIGINAL bKash/Nagad/Rocket
    logos (logo-only — same JJ rule as the payment cards; the artwork contains the name). */
-function setCodFeeLbl(val){ const l=$("ddCodFeeLbl"); if(!l) return; const v=["bkash","nagad","rocket"].indexOf(val)>=0?val:"bkash"; l.innerHTML = payLogoImg(v,"dd-logo"); }
-function buildCodFeeDD(){ buildDD("codFee", [{v:"bkash",t:"",icon:payLogoImg("bkash","dd-logo")},{v:"nagad",t:"",icon:payLogoImg("nagad","dd-logo")},{v:"rocket",t:"",icon:payLogoImg("rocket","dd-logo")}], ($("codFeeMethod")||{}).value || "bkash"); setCodFeeLbl(($("codFeeMethod")||{}).value || "bkash"); }
+function setCodFeeLbl(val){ const l=$("ddCodFeeLbl"); if(!l) return; const v=(["bkash","nagad","rocket"].indexOf(val)>=0 && payEnabled(val))?val:(firstEPay()||"bkash"); l.innerHTML = payLogoImg(v,"dd-logo"); }
+/* v25: ফি-মেথডের নেটিভ select-এ শুধু চালু মেথড রাখো; বাছা মান বন্ধ হয়ে
+   গেলে প্রথম চালু মেথডে যাও। */
+function syncCodFeeOptions(){
+  const sel = $("codFeeMethod"); if(!sel) return;
+  const cur = sel.value;
+  const opts = [["bkash","bKash"],["nagad","Nagad"],["rocket","Rocket"]].filter(o=>payEnabled(o[0]));
+  sel.innerHTML = opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("");
+  sel.value = (opts.some(o=>o[0]===cur)) ? cur : (opts.length ? opts[0][0] : "bkash");
+  buildCodFeeDD();
+}
+function buildCodFeeDD(){ const items=[{v:"bkash",t:"",icon:payLogoImg("bkash","dd-logo")},{v:"nagad",t:"",icon:payLogoImg("nagad","dd-logo")},{v:"rocket",t:"",icon:payLogoImg("rocket","dd-logo")}].filter(it=>payEnabled(it.v)); const cur=(($("codFeeMethod")||{}).value || "bkash"); const curOk = payEnabled(cur) ? cur : (items[0] ? items[0].v : "bkash"); buildDD("codFee", items, curOk); setCodFeeLbl(curOk); }
 
 async function trackOrder(){
   const id = $("trackInput").value.trim().toUpperCase();
@@ -3653,6 +3748,22 @@ function closeModal(){ $("modalWrap").classList.add("hidden"); updateScrollLock(
    /settings/intro is kept for the admin's intro editor, but the intro
    display no longer uses its img/video. No big tagline text, no loading
    text at all — only the three-dot loader at the very bottom. */
+/* v25: a settings timing value, sanitised to a 0–30s number (default d). */
+function introMs(v, d){ const n = Number(v); return (Number.isFinite(n) && n>=0 && n<=30000) ? Math.floor(n) : d; }
+let introClosed = false, introTShow = 0, introPreloadDone = false, introTimers = [];
+function introDoClose(){ if(introClosed) return; introClosed = true; hideIntroOv(); }
+/* v25: arm (or re-arm) the intro close from the CURRENT /settings timing.
+   Deadlines stay absolute (tShow+introMin / tShow+introCap), so re-arming
+   never extends the intro — it only follows newer settings values. */
+function introArmClose(){
+  if(introClosed || !introTShow) return; /* ইন্ট্রো চলছে না — কিছু করার নেই */
+  introTimers.forEach(t=>clearTimeout(t)); introTimers = [];
+  const introMin = introMs(SETTINGS.introMinMs, 3000);
+  const introCap = Math.max(introMin, introMs(SETTINGS.introCapMs, 5000));
+  const elapsed = Date.now() - introTShow;
+  if(introPreloadDone) introTimers.push(setTimeout(introDoClose, Math.max(0, introMin - elapsed)));
+  introTimers.push(setTimeout(introDoClose, Math.max(0, introCap - elapsed))); /* PPP-2 v20: hard cap */
+}
 let introStarted = false;
 function maybeShowIntro(){
   if(introStarted) return; introStarted = true;
@@ -3663,15 +3774,11 @@ function maybeShowIntro(){
     const __ov = $("introOv"); if(__ov && __ov.parentNode) __ov.parentNode.removeChild(__ov);
     return;
   }
-  let closed = false;
-  const close = ()=>{ if(closed) return; closed = true; hideIntroOv(); };
   buildFallbackIntroOv();
-  const tShow = Date.now();
-  preloadHomePhotos(()=>{
-    const wait = Math.max(0, 3000 - (Date.now() - tShow));
-    setTimeout(close, wait);
-  });
-  setTimeout(close, 5000); /* PPP-2 v20: hard cap ~5s */
+  introTShow = Date.now();
+  introPreloadDone = false;
+  preloadHomePhotos(()=>{ introPreloadDone = true; introArmClose(); });
+  introArmClose();
 }
 /* v21: the intro — embedded logo only, no remote image, so the intro
    always appears exactly the same, online or offline (e.g. a local viewer). */
@@ -3751,6 +3858,8 @@ function applyIntro(){ maybeShowIntro(); }
 const shopAddressL = () => lang==="bn" ? SETTINGS.shopAddress : (SETTINGS.shopAddressEn || SETTINGS.shopAddress);
 function renderShopAddress(){ const el = $("footAddress"); if(el) el.textContent = shopAddressL(); }
 function applySettings(){
+  applyAdminDefaultLang(); /* v25: Firebase সেটিংসের defaultLang মেনে চলো (সেভ করা পছন্দ থাকলে নয়) */
+  introArmClose(); /* v25: ইন্ট্রো চললে সেটিংসের নতুন introMinMs/introCapMs-এ টাইমার বসাও */
   document.title = shopNameL() + " — " + t("shopTagline");
   const md = document.querySelector('meta[name="description"]');
   if(md) md.setAttribute("content", lang==="bn"
@@ -3849,7 +3958,7 @@ safe(buildCodFeeDD);
 safe(initWaFloatGuard);
 safe(initWaScrollHide);
 safe(updateCartBadge);
-safe(function(){ setLang(lang); });
+safe(function(){ setLang(lang, langSaved); }); /* v25: অ্যাডমিন ডিফল্ট সেভ কোরো না — পরে অ্যাডমিন বদলালে সেটা কাজ করবে */
 safe(payLogos);
 safe(fitCodBadge);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ safe(fitCodBadge); });
