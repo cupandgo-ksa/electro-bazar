@@ -4,6 +4,10 @@
       ".read": true,
       ".write": "auth != null"
     },
+    "cats": {
+      ".read": true,
+      ".write": "auth != null"
+    },
     "orders": {
       "$orderId": {
         ".read": true,
@@ -18,7 +22,41 @@
       ".read": true,
       ".write": "auth != null"
     },
+    "qa": {
+      ".read": true,
+      "$pid": {
+        "$qid": {
+          ".write": "auth != null || (!data.exists() && newData.exists())"
+        }
+      }
+    },
+    "reviews": {
+      ".read": true,
+      "$pid": {
+        "$rid": {
+          ".write": "auth != null || (!data.exists() && newData.exists())"
+        }
+      }
+    },
     "settings": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "usedTrxIds": {
+      "$trxId": {
+        ".read": true,
+        ".write": "!data.exists() && newData.exists()"
+      }
+    },
+    "voucherUsage": {
+      "$code": {
+        "$deviceId": {
+          ".read": true,
+          ".write": "!data.exists() && newData.exists()"
+        }
+      }
+    },
+    "vouchers": {
       ".read": true,
       ".write": "auth != null"
     }

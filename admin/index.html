@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MR Electric Shop — অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#141414; --gold:#f8b603; --gold2:#f0a500; --bg:#f4f4f5; --card:#ffffff;
+  --line:#e5e5e5; --muted:#71717a; --red:#dc2626; --green:#16a34a; --blue:#2563eb;
+  --r:12px;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+img{max-width:100%;display:block}
+.hidden{display:none !important}
+h1,h2,h3{font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.gold{color:var(--gold2)}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;transition:transform .12s ease, box-shadow .12s ease, background .12s ease}
+.btn:active{transform:scale(.97)}
+.btn-brand{background:linear-gradient(135deg,#ffd34d,#f8b603 55%,#f0a500);border-color:#e5a800;color:#141414;box-shadow:0 2px 10px rgba(248,182,3,.35)}
+.btn-dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-danger{background:#fff1f2;border-color:#fecdd3;color:var(--red)}
+.btn-green{background:#f0fdf4;border-color:#bbf7d0;color:var(--green)}
+.btn-sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-block{width:100%}
+/* ---------- inputs ---------- */
+.inp,select.inp,textarea.inp{width:100%;border:1px solid #d4d4d8;border-radius:10px;padding:10px 12px;background:#fff;outline:none;transition:border-color .15s, box-shadow .15s}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(248,182,3,.25)}
+textarea.inp{resize:none;min-height:74px;overflow-y:auto}
+label.lbl{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+label.lbl:first-child{margin-top:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.row3{grid-template-columns:1fr 1fr}}
+/* ---------- toggle switch ---------- */
+.tgl{position:relative;display:inline-block;width:46px;height:26px;flex:none}
+.tgl input{opacity:0;width:0;height:0}
+.tgl i{position:absolute;inset:0;background:#d4d4d8;border-radius:13px;transition:.2s;cursor:pointer}
+.tgl i:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tgl input:checked + i{background:var(--gold)}
+.tgl input:checked + i:before{transform:translateX(20px)}
+.tgl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.tgl-row:last-child{border-bottom:0}
+.tgl-row b{font-size:14px;font-weight:600}
+.tgl-row p{font-size:12.5px;color:var(--muted)}
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.card + .card{margin-top:12px}
+.card h3{font-size:16px;margin-bottom:4px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.sec-head h2{font-size:19px}
+.sec-head p{font-size:13px;color:var(--muted)}
+/* ---------- header / nav ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--ink);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.topbar .logo-t{font-family:"Noto Serif Bengali",serif;font-weight:700;font-size:17px;line-height:1.2}
+.topbar .logo-t span{color:var(--gold)}
+.topbar .logo-s{font-size:11.5px;color:#a1a1aa}
+.topbar .sp{flex:1}
+.sync-dot{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d4d4d8}
+.sync-dot i{width:9px;height:9px;border-radius:50%;background:#f59e0b;display:inline-block}
+.sync-dot.on i{background:#22c55e}
+.sync-dot.on{color:#bbf7d0}
+.navwrap{position:sticky;top:53px;z-index:40;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600;color:#3f3f46}
+.nav button svg{width:16px;height:16px}
+.nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nav button.on svg{stroke:var(--gold)}
+.nav button .bdg{background:var(--red);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+main{max-width:980px;margin:0 auto;padding:14px 12px 90px}
+section.view{display:none;animation:viewIn .25s ease}
+section.view.on{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* ---------- stat cards ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:linear-gradient(160deg,#fff,#fffbe8);border:1px solid #fde68a;border-radius:var(--r);padding:13px}
+.stat .n{font-size:24px;font-weight:800;line-height:1.1}
+.stat .l{font-size:13px;color:var(--muted);margin-top:2px}
+/* ---------- dashboard order boxes (3) ---------- */
+.ord3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.ord-box{border:1px solid var(--line);border-radius:var(--r);padding:13px 8px;text-align:center;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.05);transition:transform .12s ease}
+.ord-box:active{transform:scale(.97)}
+.ord-box .n{font-size:26px;font-weight:800;line-height:1.1}
+.ord-box .l{font-size:13.5px;font-weight:700;margin-top:3px}
+.ord-box .a{font-size:12.5px;color:var(--muted);margin-top:1px}
+.ord-box.nb-new{background:linear-gradient(160deg,#fff,#fffbe8);border-color:#fde68a}
+.ord-box.nb-new .n{color:#92400e}
+.ord-box.nb-act{background:linear-gradient(160deg,#fff,#eff6ff);border-color:#bfdbfe}
+.ord-box.nb-act .n{color:#1e40af}
+.ord-box.nb-del{background:linear-gradient(160deg,#fff,#f0fdf4);border-color:#bbf7d0}
+.ord-box.nb-del .n{color:#166534}
+.step-pill{display:inline-block;background:#fef3c7;color:#92400e;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 10px;margin:0 auto 12px}
+.sec-save{display:flex;justify-content:flex-end;margin-top:12px}
+/* ---------- lists ---------- */
+.item{display:flex;gap:11px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item img.thumb{width:62px;height:62px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fafafa;flex:none}
+.item .body{flex:1;min-width:0}
+.item .t{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .acts{display:flex;gap:6px;flex:none}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn.danger{color:var(--red);border-color:#fecdd3;background:#fff1f2}
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#fef3c7;color:#92400e;white-space:nowrap}
+.badge.green{background:#dcfce7;color:#166534}
+.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.grey{background:#f4f4f5;color:#52525b}
+.badge.red{background:#fee2e2;color:#991b1b}
+.badge.gold{background:var(--gold);color:#141414}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* ---------- photo slots ---------- */
+.slots{display:flex;gap:10px;flex-wrap:wrap}
+.slot{width:104px}
+.slot .ph{width:104px;height:104px;border:2px dashed #d4d4d8;border-radius:12px;overflow:hidden;position:relative;background:#fafafa;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.slot .ph img{width:100%;height:100%;object-fit:cover}
+.slot .ph .add{color:var(--muted);text-align:center;font-size:12px;padding:6px}
+.slot .ph .add svg{width:26px;height:26px;margin:0 auto 3px;display:block}
+.slot .ph .up{position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.slot .cap{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+.slot .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+/* ---------- modal ---------- */
+.mback{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.mback{align-items:center;padding:20px}}
+.modal{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px;animation:viewIn .22s ease}
+@media(min-width:640px){.modal{border-radius:16px}}
+.modal h3{font-size:17px;margin-bottom:2px}
+.modal .mclose{float:right}
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:#7f1d1d}
+/* ---------- gates ---------- */
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(1000px 500px at 50% -10%,#2a2a2a,#141414)}
+.gate-card{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.gate-card h1{font-family:"Noto Serif Bengali",serif;font-size:21px;text-align:center}
+.gate-card h1 span{color:var(--gold2)}
+.gate-card .sub{text-align:center;color:var(--muted);font-size:13.5px;margin:4px 0 16px}
+.pin-boxes{display:flex;gap:9px;justify-content:center;margin:6px 0 14px}
+.pin-boxes input{width:52px;height:56px;text-align:center;font-size:26px;font-weight:800;border:1.5px solid #d4d4d8;border-radius:12px;outline:none}
+.pin-boxes input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(248,182,3,.25)}
+.pin-boxes input.bad{border-color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:260px;margin:0 auto}
+.pad button{height:52px;font-size:20px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:#fafafa}
+.pad button:active{background:#fef3c7}
+.err-text{color:var(--red);font-size:13.5px;text-align:center;min-height:20px;margin-top:8px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{font-weight:600;word-break:break-word}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.tbl td,table.tbl th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.tbl th{color:var(--muted);font-size:12.5px}
+.progress{height:8px;background:#f4f4f5;border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#f8b603)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.note b{color:#92400e}
+.searchbar{display:flex;gap:8px;margin-bottom:10px}
+.searchbar .inp{flex:1}
+.ord-status-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.footer-note{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 0 4px}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<!-- ================= PIN GATE ================= -->
+<div id="pinGate" class="gate">
+  <div class="gate-card">
+    <h1>MR <span>Electric Shop</span></h1>
+    <p class="sub">অ্যাডমিন প্যানেল — পিন দিন</p>
+    <p style="text-align:center"><span class="step-pill">ধাপ ১ / ২ — ডিভাইস পিন</span></p>
+    <div class="pin-boxes">
+      <input id="pin0" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input id="pin1" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input id="pin2" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input id="pin3" inputmode="numeric" maxlength="1" autocomplete="off">
+    </div>
+    <div class="pad" id="pinPad">
+      <button type="button" data-d="1">১</button><button type="button" data-d="2">২</button><button type="button" data-d="3">৩</button>
+      <button type="button" data-d="4">৪</button><button type="button" data-d="5">৫</button><button type="button" data-d="6">৬</button>
+      <button type="button" data-d="7">৭</button><button type="button" data-d="8">৮</button><button type="button" data-d="9">৯</button>
+      <button type="button" data-d="C" aria-label="মুছুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;margin:0 auto"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button><button type="button" data-d="0">০</button><button type="button" data-d="OK" aria-label="ঠিক আছে"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;margin:0 auto"><path d="M20 6L9 17l-5-5"/></svg></button>
+    </div>
+    <p class="err-text" id="pinErr"></p>
+    <p class="small muted" style="text-align:center">পিন শুধু এই ডিভাইসে অ্যাডমিন খোলার তালা। আসল সুরক্ষা আপনার অ্যাকাউন্ট (ইমেইল + পাসওয়ার্ড)।</p>
+  </div>
+</div>
+
+<!-- ================= AUTH GATE ================= -->
+<div id="authGate" class="gate hidden">
+  <div class="gate-card">
+    <h1>MR <span>Electric Shop</span></h1>
+    <p class="sub">অ্যাডমিন অ্যাকাউন্টে সাইন ইন করুন</p>
+    <p style="text-align:center"><span class="step-pill">ধাপ ২ / ২ — অ্যাকাউন্টে সাইন ইন</span></p>
+    <p class="small" style="text-align:center;color:var(--green);font-weight:700;margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:-2px"><path d="M20 6L9 17l-5-5"/></svg> পিন ঠিক আছে</p>
+    <label class="lbl">ইমেইল</label>
+    <input class="inp" id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+    <label class="lbl">পাসওয়ার্ড</label>
+    <input class="inp" id="authPass" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password">
+    <div style="height:14px"></div>
+    <button class="btn btn-brand btn-block" id="authSignInBtn" onclick="authSignIn()">সাইন ইন</button>
+    <div style="height:9px"></div>
+    <button class="btn btn-block" id="authCreateBtn" onclick="authCreate()">নতুন অ্যাডমিন অ্যাকাউন্ট তৈরি করুন</button>
+    <p class="err-text" id="authErr"></p>
+    <p class="small muted" style="text-align:center">প্রথমবার খুললে "নতুন অ্যাডমিন অ্যাকাউন্ট তৈরি করুন" চাপুন — নিজের ইমেইল ও পাসওয়ার্ড দিন। এরপর থেকে শুধু সাইন ইন।</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div>
+      <div class="logo-t">MR <span>Electric Shop</span></div>
+      <div class="logo-s">অ্যাডমিন প্যানেল</div>
+    </div>
+    <div class="sp"></div>
+    <span class="sync-dot" id="syncDot"><i></i><span id="syncTxt">সংযোগ হচ্ছে…</span></span>
+    <button class="btn btn-sm" style="background:#262626;color:#fff;border-color:#3f3f46" onclick="signOutAdmin()">সাইন আউট</button>
+  </header>
+  <div class="navwrap"><nav class="nav" id="mainNav"></nav></div>
+  <main>
+    <section class="view" id="view-dash"></section>
+    <section class="view" id="view-products"></section>
+    <section class="view" id="view-cats"></section>
+    <section class="view" id="view-banners"></section>
+    <section class="view" id="view-ads"></section>
+    <section class="view" id="view-announce"></section>
+    <section class="view" id="view-intro"></section>
+    <section class="view" id="view-popup"></section>
+    <section class="view" id="view-vouchers"></section>
+    <section class="view" id="view-orders"></section>
+    <section class="view" id="view-reviews"></section>
+    <section class="view" id="view-qa"></section>
+    <section class="view" id="view-settings"></section>
+    <p class="footer-note">MR Electric Shop — অ্যাডমিন • সব পরিবর্তন সরাসরি পাবলিক সাইটে দেখা যাবে</p>
+  </main>
+</div>
+
+<div id="toast"></div>
+<div id="mback" class="mback hidden"><div class="modal" id="modalBox"></div></div>
+<input type="file" id="filePick" accept="image/*" class="hidden">
+<input type="file" id="filePickMulti" accept="image/*" multiple class="hidden">
+<script>
+/* SEED — v20-এর ডেমো ক্যাটালগ (২৫ পণ্য, ৮ ক্যাটাগরি, ৩ হিরো, 3 বিজ্ঞাপন, সেটিংস, ডেমো ভাউচার)। শুধু সিড বাটন চাপলে Firebase-এ যায় — ফাইলে কোনো ছবি এমবেড নেই, শুধু হোস্ট করা ছবির URL। */
+const SEED={"products":[{"id":1,"name":"Walton 56 inch Ceiling Fan","bn":"ওয়ালটন সিলিং ফ্যান ৫৬ ইঞ্চি","cat":"fan","price":3450,"old":3950,"stock":25,"rating":4.8,"sold":320,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg","imgbb":"https://i.ibb.co/qFDsk20M/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg","desc":"৫৬ ইঞ্চি ব্লেড, কপার মোটর, নীরব ও বিদ্যুৎ সাশ্রয়ী সিলিং ফ্যান।","specs":"ব্লেড: ৫৬ ইঞ্চি • মোটর: ১০০% কপার • স্পিড: ৩৫০ RPM • ওয়ারেন্টি: ২ বছর","descEn":"56-inch blades, copper motor — silent and energy-saving ceiling fan.","specsEn":"Blades: 56 inch • Motor: 100% copper • Speed: 350 RPM • Warranty: 2 years"},{"id":2,"name":"GFC Table Fan 16 inch","bn":"জিএফসি টেবিল ফ্যান ১৬ ইঞ্চি","cat":"fan","price":1850,"old":2200,"stock":40,"rating":4.6,"sold":210,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995603/mr-electric-shop/photo-mr-fan-table-1.jpg","imgbb":"https://i.ibb.co/NgV7qVVR/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995603/mr-electric-shop/photo-mr-fan-table-1.jpg","desc":"শক্তিশালী বাতাস, ৩ স্পিড কন্ট্রোল, টেবিল ও পড়ার ঘরের জন্য আদর্শ।","specs":"সাইজ: ১৬ ইঞ্চি • স্পিড: ৩ ধাপ • পাওয়ার: ৫৫W • ওয়ারেন্টি: ১ বছর","descEn":"Powerful airflow, 3-speed control — ideal for tables and study rooms.","specsEn":"Size: 16 inch • Speed: 3 steps • Power: 55W • Warranty: 1 year"},{"id":3,"name":"Rechargeable Fan with Light","bn":"রিচার্জেবল চার্জার ফ্যান (লাইট সহ)","cat":"fan","price":2450,"old":2900,"stock":15,"rating":4.7,"sold":150,"isNew":1,"flash":2150,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995602/mr-electric-shop/photo-mr-fan-rech-1.jpg","imgbb":"https://i.ibb.co/N6F0k3Vr/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995602/mr-electric-shop/photo-mr-fan-rech-1.jpg","desc":"লোডশেডিংয়ে ৬-৮ ঘণ্টা ব্যাকআপ, LED লাইট ও মোবাইল চার্জিং সুবিধা।","specs":"ব্যাকআপ: ৬-৮ ঘণ্টা • ব্যাটারি: ৬V • LED লাইট সহ • ওয়ারেন্টি: ১ বছর","descEn":"6–8 hours backup during load-shedding, with LED light and mobile charging.","specsEn":"Backup: 6–8 hours • Battery: 6V • With LED light • Warranty: 1 year"},{"id":4,"name":"Philips LED Bulb 12W","bn":"ফিলিপস LED বাল্ব ১২ ওয়াট","cat":"light","price":180,"old":240,"stock":200,"rating":4.9,"sold":1200,"isNew":0,"flash":150,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995596/mr-electric-shop/photo-mr-bulb-1.jpg","imgbb":"https://i.ibb.co/dsN97b1h/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995596/mr-electric-shop/photo-mr-bulb-1.jpg","desc":"উজ্জ্বল সাদা আলো, ৮০% বিদ্যুৎ সাশ্রয়, দীর্ঘস্থায়ী LED বাল্ব।","specs":"পাওয়ার: ১২W • আলো: ১১০০ লুমেন • লাইফ: ১৫,০০০ ঘণ্টা • ওয়ারেন্টি: ১ বছর","descEn":"Bright white light, 80% energy saving, long-lasting LED bulb.","specsEn":"Power: 12W • Light: 1100 lumen • Life: 15,000 hours • Warranty: 1 year"},{"id":5,"name":"LED Bulb 15W - Pack of 4","bn":"LED বাল্ব ১৫ ওয়াট (৪ পিস প্যাক)","cat":"light","price":520,"old":680,"stock":120,"rating":4.8,"sold":850,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995597/mr-electric-shop/photo-mr-bulb-4.jpg","imgbb":"https://i.ibb.co/3547kYvS/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995597/mr-electric-shop/photo-mr-bulb-4.jpg","desc":"৪ পিসের কম্বো প্যাক — পুরো বাড়ির জন্য সাশ্রয়ী সমাধান।","specs":"পাওয়ার: ১৫W প্রতিটি • প্যাক: ৪ পিস • ওয়ারেন্টি: ১ বছর","descEn":"Combo pack of 4 — an affordable solution for the whole house.","specsEn":"Power: 15W each • Pack: 4 pcs • Warranty: 1 year"},{"id":6,"name":"LED Panel Light 18W Round","bn":"LED প্যানেল লাইট ১৮ ওয়াট (গোল)","cat":"light","price":450,"old":600,"stock":60,"rating":4.7,"sold":430,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995607/mr-electric-shop/photo-mr-panel-1.jpg","imgbb":"https://i.ibb.co/M5MqFCJH/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995607/mr-electric-shop/photo-mr-panel-1.jpg","desc":"সিলিংয়ে লাগানো যায়, চোখের জন্য আরামদায়ক নরম আলো।","specs":"পাওয়ার: ১৮W • সাইজ: ৮ ইঞ্চি • রঙ: ডে-লাইট • ওয়ারেন্টি: ১ বছর","descEn":"Fits on the ceiling, soft light that is easy on the eyes.","specsEn":"Power: 18W • Size: 8 inch • Colour: Day-light • Warranty: 1 year"},{"id":7,"name":"Decorative Chandelier 5-Light","bn":"ডেকোরেটিভ ঝাড়বাতি ৫ লাইট","cat":"light","price":6850,"old":8200,"stock":8,"rating":4.9,"sold":45,"isNew":1,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995598/mr-electric-shop/photo-mr-chand-1.jpg","imgbb":"https://i.ibb.co/zhjWpcb1/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995598/mr-electric-shop/photo-mr-chand-1.jpg","desc":"ড্রয়িং রুমের জন্য প্রিমিয়াম ক্রিস্টাল ঝাড়বাতি — ঘরের সৌন্দর্য বাড়ায়।","specs":"লাইট: ৫টি E14 হোল্ডার • মেটেরিয়াল: ক্রিস্টাল + মেটাল • ওয়ারেন্টি: ৬ মাস","descEn":"Premium crystal chandelier for the drawing room — adds beauty to your home.","specsEn":"Lights: 5 x E14 holders • Material: Crystal + metal • Warranty: 6 months"},{"id":8,"name":"LED Tube Light 4ft","bn":"LED টিউব লাইট ৪ ফুট","cat":"light","price":380,"old":480,"stock":90,"rating":4.6,"sold":640,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995613/mr-electric-shop/photo-mr-tube-1.jpg","imgbb":"https://i.ibb.co/jvjSs9Cc/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995613/mr-electric-shop/photo-mr-tube-1.jpg","desc":"অফিস, দোকান ও বাসার জন্য উজ্জ্বল ৪ ফুট LED টিউব।","specs":"পাওয়ার: ২০W • দৈর্ঘ্য: ৪ ফুট • লাইফ: ২০,০০০ ঘণ্টা","descEn":"Bright 4ft LED tube for offices, shops and homes.","specsEn":"Power: 20W • Length: 4 ft • Life: 20,000 hours"},{"id":9,"name":"Modern Table Lamp","bn":"মডার্ন টেবিল ল্যাম্প","cat":"light","price":1250,"old":1600,"stock":30,"rating":4.5,"sold":180,"isNew":1,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995605/mr-electric-shop/photo-mr-lamp-1.jpg","imgbb":"https://i.ibb.co/ycBXRPJs/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995605/mr-electric-shop/photo-mr-lamp-1.jpg","desc":"পড়ার টেবিল ও বেডসাইডের জন্য স্টাইলিশ টেবিল ল্যাম্প।","specs":"হোল্ডার: E27 • ডিমার সুবিধা • বাল্ব আলাদা কিনতে হবে","descEn":"Stylish table lamp for study tables and bedside.","specsEn":"Holder: E27 • Dimmer facility • Bulb sold separately"},{"id":10,"name":"5-Pin Socket with Switch","bn":"৫ পিন সকেট সুইচ সহ","cat":"switch","price":320,"old":420,"stock":150,"rating":4.7,"sold":900,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995611/mr-electric-shop/photo-mr-switch-1.jpg","imgbb":"https://i.ibb.co/k60R62Rx/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995611/mr-electric-shop/photo-mr-switch-1.jpg","desc":"নিরাপদ ও টেকসই ৫ পিন সকেট — ফ্রিজ, টিভি, মোটরের জন্য।","specs":"রেটিং: ১৩A • ফায়ারপ্রুফ বডি • ওয়ারেন্টি: ১ বছর","descEn":"Safe and durable 5-pin socket — for fridge, TV and motor.","specsEn":"Rating: 13A • Fireproof body • Warranty: 1 year"},{"id":11,"name":"4-Gang Switch Board","bn":"৪ গ্যাং সুইচ বোর্ড","cat":"switch","price":540,"old":700,"stock":80,"rating":4.8,"sold":520,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995603/mr-electric-shop/photo-mr-gang-1.jpg","imgbb":"https://i.ibb.co/JwHjSDhj/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995603/mr-electric-shop/photo-mr-gang-1.jpg","desc":"৪টি সুইচের প্রিমিয়াম গ্যাং বোর্ড — বেডরুম ও ড্রয়িং রুমের জন্য।","specs":"৪ গ্যাং • পিয়ানো টাইপ • ওয়ারেন্টি: ১ বছর","descEn":"Premium 4-switch gang board — for bedroom and drawing room.","specsEn":"4 gang • Piano type • Warranty: 1 year"},{"id":12,"name":"Extension Board 5m, 4 Sockets","bn":"এক্সটেনশন বোর্ড ৫ মিটার (৪ সকেট)","cat":"switch","price":650,"old":850,"stock":70,"rating":4.6,"sold":610,"isNew":0,"flash":550,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995609/mr-electric-shop/photo-mr-strip-1.jpg","imgbb":"https://i.ibb.co/1YG4jg1S/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995609/mr-electric-shop/photo-mr-strip-1.jpg","desc":"৫ মিটার লম্বা তার, ৪ সকেট, সার্জ প্রটেকশন ও সুইচ সহ।","specs":"তারের দৈর্ঘ্য: ৫ মিটার • সকেট: ৪টি • সার্জ প্রটেকশন সহ","descEn":"5-metre long cord, 4 sockets, with surge protection and switch.","specsEn":"Cord length: 5 metres • Sockets: 4 • With surge protection"},{"id":13,"name":"BRB Cable 1.5mm (100m Coil)","bn":"BRB কেবল ১.৫ মিমি (১০০ মিটার কয়েল)","cat":"wire","price":2850,"old":3300,"stock":45,"rating":4.8,"sold":380,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995616/mr-electric-shop/photo-mr-wire-1.jpg","imgbb":"https://i.ibb.co/Q3n90Hfp/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995616/mr-electric-shop/photo-mr-wire-1.jpg","desc":"বাড়ির ওয়্যারিংয়ের জন্য অরিজিনাল BRB ১০০% কপার কেবল।","specs":"সাইজ: ১.৫ মিমি • দৈর্ঘ্য: ১০০ মিটার • ১০০% কপার","descEn":"Original BRB 100% copper cable for home wiring.","specsEn":"Size: 1.5mm • Length: 100 metres • 100% copper"},{"id":14,"name":"Polycab Wire 2.5mm (90m)","bn":"পলিক্যাব তার ২.৫ মিমি (৯০ মিটার)","cat":"wire","price":3400,"old":3900,"stock":35,"rating":4.7,"sold":290,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995617/mr-electric-shop/photo-mr-wire-2.jpg","imgbb":"https://i.ibb.co/Hpx4N3TS/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995617/mr-electric-shop/photo-mr-wire-2.jpg","desc":"এসি, ফ্রিজ ও মোটরের লাইনের জন্য হেভি ডিউটি ২.৫ মিমি তার।","specs":"সাইজ: ২.৫ মিমি • দৈর্ঘ্য: ৯০ মিটার • ফায়ার রিটার্ড্যান্ট","descEn":"Heavy-duty 2.5mm wire for AC, fridge and motor lines.","specsEn":"Size: 2.5mm • Length: 90 metres • Fire retardant"},{"id":15,"name":"Cable Clips and Ties Combo Pack","bn":"কেবল ক্লিপ ও টাই কম্বো প্যাক","cat":"wire","price":150,"old":220,"stock":300,"rating":4.5,"sold":700,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995618/mr-electric-shop/photo-mr-wire-3.jpg","imgbb":"https://i.ibb.co/wh1FJpGx/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995618/mr-electric-shop/photo-mr-wire-3.jpg","desc":"ওয়্যারিং গোছাতে ক্লিপ ও কেবল টাইয়ের কম্বো প্যাক।","specs":"ক্লিপ: ৫০ পিস • টাই: ১০০ পিস • বিভিন্ন সাইজ","descEn":"Combo pack of clips and cable ties to tidy up wiring.","specsEn":"Clips: 50 pcs • Ties: 100 pcs • Various sizes"},{"id":16,"name":"MCB 32A Single Pole","bn":"MCB সার্কিট ব্রেকার ৩২ অ্যাম্পিয়ার","cat":"breaker","price":280,"old":360,"stock":120,"rating":4.8,"sold":780,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995595/mr-electric-shop/photo-mr-breaker-1.jpg","imgbb":"https://i.ibb.co/Y7JGCGkc/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995595/mr-electric-shop/photo-mr-breaker-1.jpg","desc":"শর্ট সার্কিট ও ওভারলোড থেকে বাড়ি রক্ষা করে।","specs":"রেটিং: ৩২A • সিঙ্গেল পোল • ৬kA ব্রেকিং ক্ষমতা","descEn":"Protects your home from short circuits and overload.","specsEn":"Rating: 32A • Single pole • 6kA breaking capacity"},{"id":17,"name":"RCCB 63A 2-Pole","bn":"RCCB ৬৩ অ্যাম্পিয়ার (২ পোল)","cat":"breaker","price":1450,"old":1800,"stock":40,"rating":4.9,"sold":210,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995595/mr-electric-shop/photo-mr-breaker-2.jpg","imgbb":"https://i.ibb.co/Q7WzwWbF/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995595/mr-electric-shop/photo-mr-breaker-2.jpg","desc":"বিদ্যুৎ শক থেকে পরিবারকে সুরক্ষা দেয় — মেইন লাইনের জন্য।","specs":"রেটিং: ৬৩A • ৩০mA সেনসিটিভিটি • ২ পোল","descEn":"Protects your family from electric shock — for the main line.","specsEn":"Rating: 63A • 30mA sensitivity • 2 pole"},{"id":18,"name":"Distribution Board 8-Way","bn":"ডিস্ট্রিবিউশন বোর্ড ৮ ওয়ে","cat":"breaker","price":1650,"old":2100,"stock":25,"rating":4.7,"sold":140,"isNew":1,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995599/mr-electric-shop/photo-mr-db-1.jpg","imgbb":"https://i.ibb.co/C3TgtWsR/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995599/mr-electric-shop/photo-mr-db-1.jpg","desc":"পুরো বাড়ির লাইন সাজাতে ৮ ওয়ে ডিস্ট্রিবিউশন বোর্ড।","specs":"৮ ওয়ে • মেটাল বডি • MCB সহ বসানো যায়","descEn":"8-way distribution board to organise the whole house wiring.","specsEn":"8 way • Metal body • MCB can be fitted"},{"id":19,"name":"Gazi Water Pump 1HP","bn":"গাজী পানির মোটর ১ এইচপি","cat":"motor","price":6850,"old":7900,"stock":12,"rating":4.8,"sold":165,"isNew":0,"flash":6200,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-1.jpg","imgbb":"https://i.ibb.co/mfgw4Zh/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-1.jpg","desc":"টিউবওয়েল ও ট্যাংকির পানি তোলার জন্য শক্তিশালী ১ HP মোটর।","specs":"পাওয়ার: ১ HP • কপার ওয়াইন্ডিং • হেড: ৩০ মিটার • ওয়ারেন্টি: ১ বছর","descEn":"Powerful 1HP motor for lifting water from tube-well and tank.","specsEn":"Power: 1 HP • Copper winding • Head: 30 metres • Warranty: 1 year"},{"id":20,"name":"RFL Submersible Pump 1.5HP","bn":"আরএফএল সাবমারসিবল পাম্প ১.৫ এইচপি","cat":"motor","price":12500,"old":14200,"stock":6,"rating":4.9,"sold":58,"isNew":1,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995610/mr-electric-shop/photo-mr-subpump-1.jpg","imgbb":"https://i.ibb.co/fz1C4GsY/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995610/mr-electric-shop/photo-mr-subpump-1.jpg","desc":"গভীর নলকূপের জন্য সাবমারসিবল পাম্প — কম বিদ্যুতে বেশি পানি।","specs":"পাওয়ার: ১.৫ HP • স্টেইনলেস স্টিল • ওয়ারেন্টি: ১ বছর","descEn":"Submersible pump for deep tube-wells — more water with less power.","specsEn":"Power: 1.5 HP • Stainless steel • Warranty: 1 year"},{"id":21,"name":"IPS 1000VA with Battery","bn":"আইপিএস ১০০০ ভিএ (ব্যাটারি সহ)","cat":"battery","price":18500,"old":21500,"stock":10,"rating":4.8,"sold":92,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995614/mr-electric-shop/photo-mr-ups-1.jpg","imgbb":"https://i.ibb.co/BK4B6ssR/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995614/mr-electric-shop/photo-mr-ups-1.jpg","desc":"লোডশেডিংয়ে ফ্যান-লাইট চালানোর সম্পূর্ণ IPS সেট (ব্যাটারি সহ)।","specs":"ক্ষমতা: ১০০০VA • ব্যাটারি: ১২V • ব্যাকআপ: ৪-৬ ঘণ্টা • ওয়ারেন্টি: ১ বছর","descEn":"Complete IPS set with battery to run fans and lights during load-shedding.","specsEn":"Capacity: 1000VA • Battery: 12V • Backup: 4–6 hours • Warranty: 1 year"},{"id":22,"name":"UPS 650VA for Computer","bn":"ইউপিএস ৬৫০ ভিএ (কম্পিউটারের জন্য)","cat":"battery","price":4200,"old":4900,"stock":22,"rating":4.7,"sold":240,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995615/mr-electric-shop/photo-mr-ups-4.jpg","imgbb":"https://i.ibb.co/RG7xzmSQ/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995615/mr-electric-shop/photo-mr-ups-4.jpg","desc":"কম্পিউটার ও রাউটারের জন্য — বিদ্যুৎ গেলে ২০-৩০ মিনিট ব্যাকআপ।","specs":"ক্ষমতা: ৬৫০VA • ব্যাকআপ: ২০-৩০ মিনিট • AVR সহ","descEn":"For computer and router — 20–30 minutes backup when power goes out.","specsEn":"Capacity: 650VA • Backup: 20–30 minutes • With AVR"},{"id":23,"name":"Rahimafrooz Battery 12V 100Ah","bn":"রহিমআফরোজ ব্যাটারি ১২V ১০০Ah","cat":"battery","price":9500,"old":10800,"stock":9,"rating":4.9,"sold":74,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995594/mr-electric-shop/photo-mr-battery-1.jpg","imgbb":"https://i.ibb.co/MyxGS5bv/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995594/mr-electric-shop/photo-mr-battery-1.jpg","desc":"IPS ও সোলারের জন্য অরিজিনাল রহিমআফরোজ টিউবুলার ব্যাটারি।","specs":"১২V ১০০Ah • টিউবুলার • ওয়ারেন্টি: ১৮ মাস","descEn":"Original Rahimafrooz tubular battery for IPS and solar.","specsEn":"12V 100Ah • Tubular • Warranty: 18 months"},{"id":24,"name":"Electrician Tool Kit (12 pcs)","bn":"ইলেকট্রিশিয়ান টুলস সেট (১২ পিস)","cat":"tools","price":1450,"old":1900,"stock":55,"rating":4.6,"sold":410,"isNew":0,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995612/mr-electric-shop/photo-mr-tools-1.jpg","imgbb":"https://i.ibb.co/JjQWgdBR/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995612/mr-electric-shop/photo-mr-tools-1.jpg","desc":"স্ক্রু ড্রাইভার, প্লায়ার্স, টেস্টারসহ ১২ পিসের টুলস কিট।","specs":"১২ পিস • ক্রোম ভ্যানাডিয়াম স্টিল • ক্যারি ব্যাগ সহ","descEn":"12-piece tool kit with screwdrivers, pliers and tester.","specsEn":"12 pcs • Chrome vanadium steel • With carry bag"},{"id":25,"name":"Digital Multimeter","bn":"ডিজিটাল মাল্টিমিটার","cat":"tools","price":850,"old":1100,"stock":65,"rating":4.7,"sold":380,"isNew":1,"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995606/mr-electric-shop/photo-mr-meter-1.jpg","imgbb":"https://i.ibb.co/9kg9LtHM/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995606/mr-electric-shop/photo-mr-meter-1.jpg","desc":"ভোল্টেজ, কারেন্ট ও রেজিস্ট্যান্স মাপার ডিজিটাল মিটার।","specs":"AC/DC ভোল্টেজ • অটো রেঞ্জ • ব্যাটারি সহ","descEn":"Digital meter to measure voltage, current and resistance.","specsEn":"AC/DC voltage • Auto range • Battery included"}],"cats":[{"id":"fan","bn":"ফ্যান","en":"Fan","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"2.2\" fill=\"#141414\"/><path d=\"M12 9.8C12 5 15 3 18 4.5 20 6 18.5 9 14.5 10.5M14.2 12.8C18.5 14 20.5 17.5 18.5 20 16.5 21.5 13.5 19 12.6 15M9.8 12.8C5.5 14 3.5 17.5 5.5 20 7.5 21.5 10.5 19 11.4 15M12 9.8C12 5 9 3 6 4.5 4 6 5.5 9 9.5 10.5\"/></svg>","bg":"#f0f0f0","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg","imgbb":"https://i.ibb.co/qFDsk20M/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg"},{"id":"light","bn":"লাইট / বাল্ব","en":"Light & Bulb","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f8b603\" stroke-width=\"1.8\"><path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/></svg>","bg":"#fef3c7","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995596/mr-electric-shop/photo-mr-bulb-1.jpg","imgbb":"https://i.ibb.co/dsN97b1h/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995596/mr-electric-shop/photo-mr-bulb-1.jpg"},{"id":"switch","bn":"সুইচ ও সকেট","en":"Switch & Socket","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.8\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"16\" rx=\"2\"/><circle cx=\"12\" cy=\"11\" r=\"2.4\"/><path d=\"M12 13.5V17\"/></svg>","bg":"#fef3c7","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995611/mr-electric-shop/photo-mr-switch-1.jpg","imgbb":"https://i.ibb.co/k60R62Rx/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995611/mr-electric-shop/photo-mr-switch-1.jpg"},{"id":"wire","bn":"তার ও কেবল","en":"Wire & Cable","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#71717a\" stroke-width=\"1.8\"><path d=\"M4 17c4-1 4-9 8-9s4 6 8 4M4 7c4 1 4 9 8 9s4-6 8-4\"/></svg>","bg":"#f4f4f5","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995618/mr-electric-shop/photo-mr-wire-3.jpg","imgbb":"https://i.ibb.co/wh1FJpGx/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995618/mr-electric-shop/photo-mr-wire-3.jpg"},{"id":"breaker","bn":"সার্কিট ব্রেকার","en":"Circuit Breaker","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f0a500\" stroke-width=\"1.8\"><rect x=\"6\" y=\"3\" width=\"12\" height=\"18\" rx=\"2\"/><path d=\"M12 7v6M9 21h6\"/></svg>","bg":"#fef3c7","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995595/mr-electric-shop/photo-mr-breaker-1.jpg","imgbb":"https://i.ibb.co/Y7JGCGkc/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995595/mr-electric-shop/photo-mr-breaker-1.jpg"},{"id":"motor","bn":"মোটর ও পাম্প","en":"Motor & Pump","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#71717a\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M12 4v3M12 17v3M4 12h3M17 12h3\"/></svg>","bg":"#f4f4f5","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-2.jpg","imgbb":"https://i.ibb.co/JWDw7MSm/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-2.jpg"},{"id":"battery","bn":"ব্যাটারি ও আইপিএস","en":"Battery & IPS","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.8\"><rect x=\"2\" y=\"8\" width=\"17\" height=\"9\" rx=\"2\"/><path d=\"M22 11v3M6 11v3M10 11v3\"/></svg>","bg":"#fef3c7","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995594/mr-electric-shop/photo-mr-battery-1.jpg","imgbb":"https://i.ibb.co/MyxGS5bv/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995594/mr-electric-shop/photo-mr-battery-1.jpg"},{"id":"tools","bn":"টুলস","en":"Tools","icon":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.8\"><path d=\"M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z\"/></svg>","bg":"#f0f0f0","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995613/mr-electric-shop/photo-mr-tools-2.jpg","imgbb":"https://i.ibb.co/v6Fmj00c/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995613/mr-electric-shop/photo-mr-tools-2.jpg"}],"hero":[{"title":"স্মার্ট চয়েস, বেটার লাইফ","titleEn":"Smart Choice, Better Life","sub":"প্রিমিয়াম মানের ইলেকট্রিক পণ্য — সেরা দামে","subEn":"Premium Quality Electrical Products at the best prices","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg","imgbb":"https://i.ibb.co/qFDsk20M/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg"},{"title":"পানির মোটর ও আইপিএস","titleEn":"Water Pumps & IPS","sub":"সেরা দামে আসল পণ্য — সারাদেশে হোম ডেলিভারি","subEn":"Genuine products at the best prices — home delivery across Bangladesh","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-1.jpg","imgbb":"https://i.ibb.co/mfgw4Zh/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-1.jpg"},{"title":"সারাদেশে হোম ডেলিভারি","titleEn":"Home delivery across Bangladesh","sub":"১০০০ টাকার উপরে অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি। ক্যাশ অন ডেলিভারি সুবিধা।","subEn":"Free delivery on orders over ৳1,000. Cash on Delivery available.","img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995596/mr-electric-shop/photo-mr-bulb-1.jpg","imgbb":"https://i.ibb.co/dsN97b1h/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995596/mr-electric-shop/photo-mr-bulb-1.jpg"}],"ads":[{"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995607/mr-electric-shop/photo-mr-panel-1.jpg","imgbb":"https://i.ibb.co/M5MqFCJH/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995607/mr-electric-shop/photo-mr-panel-1.jpg","title":"সেরা দামে আসল পণ্য","titleEn":"Genuine products at the best price"},{"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg","imgbb":"https://i.ibb.co/qFDsk20M/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg","title":"ফ্যান — সেরা দামে","titleEn":"Fans at the best price"},{"img":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-1.jpg","imgbb":"https://i.ibb.co/mfgw4Zh/ebup.jpg","cloudinary":"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995608/mr-electric-shop/photo-mr-pump-1.jpg","title":"পানির মোটর ও আইপিএস","titleEn":"Water pumps & IPS"}],"settings":{"shopName":"এমআর ইলেকট্রিক শপ","shopNameEn":"MR Electric Shop","shopAddress":"আমাদের ঠিকানা এখানে বসবে","shopAddressEn":"Our address goes here","intro":{"tag":"","tagEn":"","img":"https://i.ibb.co/210rJDq2/ebup.jpg","video":""},"announce":{"pay":true,"dc":true,"freeOver":true,"cover":true,"contact":true},"whatsapp":"8801XXXXXXXXX","bkashNumber":"01XXXXXXXXX","bkashName":"MR Electric Shop","imgbbApiKey":"fb63e57b63a7650919249c1767f70d1a","cloudinaryCloud":"zrqabfjb","cloudinaryPreset":"mr-electric-shop","deliveryInsideDhaka":60,"deliveryOutsideDhaka":120,"freeDeliveryOver":1000,"freeDeliveryEnabled":true,"welcomePopup":null,"devFacebook":"https://www.facebook.com/share/1KmqhJBwW6/","instagram":"","youtube":"","tiktok":""}};
+const DEMO_VOUCHERS=[{code:"MR10",title:"১০% ছাড়",titleEn:"10% OFF",type:"percent",value:10,minOrder:500,appliesTo:"all",expiresAt:0,enabled:true},{code:"FREESHIP",title:"ডেলিভারি চার্জ ফ্রি",titleEn:"FREE DELIVERY",type:"freedelivery",value:0,minOrder:1000,appliesTo:"all",expiresAt:0,enabled:true}];
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   MR Electric Shop — অ্যাডমিন প্যানেল (আলাদা ফাইল)
+   পাবলিক সাইটের সবকিছু এখান থেকে নিয়ন্ত্রণ করা যায় — পণ্য, ক্যাটাগরি,
+   ব্যানার, বিজ্ঞাপন, হেডলাইন, ইন্ট্রো, পপআপ, ভাউচার, অর্ডার, রিভিউ,
+   সেটিংস। লেখা শুধু Firebase Auth দিয়ে হয় (rules: auth != null)।
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => "৳" + Number(n||0).toLocaleString("en-US");
+const fmtNum = n => Number(n||0).toLocaleString("en-US");
+const dstr = iso => { try{ const d=new Date(iso); return d.toLocaleDateString("bn-BD",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; } };
+const dstrFull = iso => { try{ const d=new Date(iso); return d.toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"})+" "+d.toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; } };
+
+/* ---------- SVG icons (0 emoji) ---------- */
+const IC = {
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5-9 9"/></svg>',
+  mega:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l14-5v12L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-4M17 8a4 4 0 0 1 0 8"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>',
+  cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.5 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>'
+};
+
+/* ---------- toast / modal ---------- */
+let toastTimer = null;
+function toast(msg, err){
+  const t = $("toast"); t.textContent = msg; t.classList.toggle("err", !!err); t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
+}
+function openModal(html){ $("modalBox").innerHTML = html; $("mback").classList.remove("hidden"); }
+function closeModal(){ $("mback").classList.add("hidden"); $("modalBox").innerHTML = ""; }
+$("mback").addEventListener("click", e=>{ if(e.target === $("mback")) closeModal(); });
+function confirmDlg(title, text, okLabel, cb){
+  openModal('<h3>'+esc(title)+'</h3><p class="muted" style="margin:8px 0 16px">'+esc(text)+'</p>'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end"><button class="btn" onclick="closeModal()">বাতিল</button>'
+    + '<button class="btn btn-danger" id="cfOk">'+esc(okLabel||"হ্যাঁ")+'</button></div>');
+  $("cfOk").onclick = ()=>{ closeModal(); cb(); };
+}
+
+/* ---------- Firebase config (project electro-bazar-beb4e) ---------- */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDj71SFVxs1h4S3AxlEhdRttLYzayfq3cM",
+  authDomain: "electro-bazar-beb4e.firebaseapp.com",
+  databaseURL: "https://electro-bazar-beb4e-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "electro-bazar-beb4e",
+  storageBucket: "electro-bazar-beb4e.firebasestorage.app",
+  messagingSenderId: "10433910546",
+  appId: "1:10433910546:web:2ce389c84c66466776c5cb"
+};
+const FB = { ready:false, app:null, db:null, auth:null, user:null, _retry:0 };
+function fbInit(){
+  if(typeof firebase === "undefined"){ if(FB._retry < 12){ FB._retry++; setTimeout(fbInit, 500); } return; }
+  try{
+    FB.app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    FB.db = firebase.database(); FB.auth = firebase.auth(); FB.ready = true;
+    FB.auth.onAuthStateChanged(u=>{ FB.user = u; if(u){ afterAuth(); } });
+    setSync("Firebase প্রস্তুত — সাইন ইন করুন");
+  }catch(e){ setSync("Firebase চালু হয়নি"); console.warn(e); }
+}
+function setSync(txt, on){ $("syncTxt").textContent = txt; $("syncDot").classList.toggle("on", !!on); }
+
+/* ---------- PIN gate (device lock; default 1234) ---------- */
+const PIN_KEY = "eb_admin_pin_v1";
+function getPin(){ try{ return localStorage.getItem(PIN_KEY) || "1234"; }catch(e){ return "1234"; } }
+function setPin(p){ try{ localStorage.setItem(PIN_KEY, p); }catch(e){} }
+let pinVal = "";
+function pinRender(){
+  for(let i=0;i<4;i++){ const el = $("pin"+i); el.value = pinVal[i] || ""; el.classList.remove("bad"); }
+  if(pinVal.length === 4) pinCheck();
+}
+function pinCheck(){
+  if(pinVal === getPin()){
+    $("pinGate").classList.add("hidden");
+    if(FB.user){ afterAuth(); } else { $("authGate").classList.remove("hidden"); }
+  } else {
+    $("pinErr").textContent = "ভুল পিন — আবার চেষ্টা করুন";
+    for(let i=0;i<4;i++) $("pin"+i).classList.add("bad");
+    pinVal = "";
+    setTimeout(pinRender, 350);
+  }
+}
+$("pinPad").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  const d = b.dataset.d;
+  if(d === "C"){ pinVal = pinVal.slice(0,-1); }
+  else if(d === "OK"){ if(pinVal.length === 4) pinCheck(); }
+  else if(pinVal.length < 4 && /[0-9]/.test(d)){ pinVal += d; }
+  pinRender();
+});
+for(let i=0;i<4;i++){
+  $("pin"+i).addEventListener("input", e=>{
+    const v = e.target.value.replace(/\D/g,"").slice(0,1);
+    e.target.value = v;
+    pinVal = [0,1,2,3].map(j=>$("pin"+j).value||"").join("");
+    if(v && i < 3) $("pin"+(i+1)).focus();
+    if(pinVal.length === 4) pinCheck();
+  });
+  $("pin"+i).addEventListener("keydown", e=>{ if(e.key === "Backspace" && !e.target.value && i > 0) $("pin"+(i-1)).focus(); });
+}
+
+/* ---------- Firebase Auth ---------- */
+function authErrShow(msg){ $("authErr").textContent = msg; }
+async function authSignIn(){
+  const em = $("authEmail").value.trim(), pw = $("authPass").value;
+  if(!em || !pw){ authErrShow("ইমেইল ও পাসওয়ার্ড দিন"); return; }
+  $("authSignInBtn").disabled = true;
+  try{ await FB.auth.signInWithEmailAndPassword(em, pw); }
+  catch(e){
+    $("authSignInBtn").disabled = false;
+    authErrShow(e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" ? "ইমেইল বা পাসওয়ার্ড ভুল" :
+      e.code === "auth/user-not-found" ? "এই ইমেইলে অ্যাকাউন্ট নেই — নিচের বোতামে নতুন অ্যাকাউন্ট তৈরি করুন" :
+      e.code === "auth/too-many-requests" ? "অনেকবার ভুল হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন" :
+      "সাইন ইন হয়নি: " + (e.message || e.code));
+  }
+}
+async function authCreate(){
+  const em = $("authEmail").value.trim(), pw = $("authPass").value;
+  if(!em || !pw){ authErrShow("ইমেইল ও পাসওয়ার্ড দিন"); return; }
+  if(pw.length < 6){ authErrShow("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"); return; }
+  $("authCreateBtn").disabled = true;
+  try{
+    await FB.auth.createUserWithEmailAndPassword(em, pw);
+    toast("অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম!");
+  }catch(e){
+    $("authCreateBtn").disabled = false;
+    authErrShow(e.code === "auth/email-already-in-use" ? "এই ইমেইলে অ্যাকাউন্ট আছেই — উপরের বোতামে সাইন ইন করুন" :
+      e.code === "auth/invalid-email" ? "সঠিক ইমেইল দিন" :
+      e.code === "auth/weak-password" ? "পাসওয়ার্ড আরও শক্ত করুন (কমপক্ষে ৬ অক্ষর)" :
+      "অ্যাকাউন্ট তৈরি হয়নি: " + (e.message || e.code));
+  }
+}
+function signOutAdmin(){
+  if(FB.auth) FB.auth.signOut();
+  location.reload();
+}
+let authed = false;
+function afterAuth(){
+  if(authed) return; authed = true;
+  $("authGate").classList.add("hidden");
+  $("pinGate").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  setSync("সংযুক্ত — " + (FB.user ? FB.user.email : ""), true);
+  buildNav();
+  attachListeners();
+  showView("dash");
+}
+
+/* ---------- Image upload chain: ImgBB -> Cloudinary -> Firebase Storage ---------- */
+function downscaleImage(dataUrl, max, cb, q){
+  const im = new Image();
+  im.onload = ()=>{ try{ const sc = Math.min(1, max/Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width*sc)); c.height = Math.max(1, Math.round(im.height*sc)); c.getContext("2d").drawImage(im,0,0,c.width,c.height); cb(c.toDataURL("image/jpeg", q||0.78)); }catch(e){ cb(dataUrl); } };
+  im.onerror = ()=>cb(dataUrl);
+  im.src = dataUrl;
+}
+function dataUrlToBlob(dataUrl){
+  const parts = (dataUrl||"").split(",");
+  const mime = ((parts[0]||"").match(/:(.*?);/)||[])[1] || "image/jpeg";
+  const bin = atob(parts[1]||"");
+  const arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type:mime});
+}
+function uploadToImgBB(dataUrl, key){
+  const b64 = (dataUrl.split(",")[1]||"");
+  const fd = new FormData(); fd.append("image", b64);
+  return fetch("https://api.imgbb.com/1/upload?key="+encodeURIComponent(key), {method:"POST", body:fd})
+    .then(r=>r.json()).then(j=>(j && j.data && j.data.url) || null).catch(()=>null);
+}
+function uploadToCloudinary(dataUrl){
+  const cloud = (S.cloudinaryCloud||"zrqabfjb").trim();
+  const preset = (S.cloudinaryPreset||"mr-electric-shop").trim();
+  if(!cloud || !preset) return Promise.resolve(null);
+  const fd = new FormData();
+  fd.append("file", dataUrlToBlob(dataUrl), "photo.jpg");
+  fd.append("upload_preset", preset);
+  return fetch("https://api.cloudinary.com/v1_1/"+encodeURIComponent(cloud)+"/image/upload", {method:"POST", body:fd})
+    .then(r=>r.json()).then(j=>(j && j.secure_url) || null).catch(()=>null);
+}
+/* একটা ছবি আপলোড করে {img, imgbb, cloudinary} ফেরায় — দুই হোস্টেই চেষ্টা করে,
+   যাতে কাস্টমার সাইটের fallback চেইন (imgbb -> cloudinary -> img) পুরো থাকে। */
+async function uploadPhoto(dataUrl){
+  const key = (S.imgbbApiKey||"").trim();
+  const [ib, cl] = await Promise.all([
+    key ? uploadToImgBB(dataUrl, key) : Promise.resolve(null),
+    uploadToCloudinary(dataUrl)
+  ]);
+  const img = ib || cl || null;
+  return img ? {img:img, imgbb:ib||"", cloudinary:cl||"", fbimg:""} : null;
+}
+/* ফাইল পিকার থেকে ছবি নিয়ে (গ্যালারি থেকে সরাসরি) আপলোড করে।
+   onDone({img,imgbb,cloudinary} | null) — null মানে আপলোড ব্যর্থ, পুরনো ছবিই থাকবে। */
+function pickAndUpload(slotEl, onDone){
+  const inp = $("filePick");
+  inp.value = "";
+  inp.onchange = ()=>{
+    const f = inp.files && inp.files[0]; if(!f) return;
+    if(!/^image\//.test(f.type)){ toast("শুধু ছবির ফাইল দিন", true); return; }
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      if(slotEl) slotEl.innerHTML = '<div class="up">আপলোড হচ্ছে…</div>';
+      downscaleImage(rd.result, 1200, durl=>{
+        uploadPhoto(durl).then(res=>{
+          if(!res){ toast("ছবি আপলোড হয়নি — ইন্টারনেট দেখুন, পুরনো ছবিই থাকবে", true); onDone(null); return; }
+          toast("ছবি আপলোড হয়েছে");
+          onDone(res);
+        });
+      }, 0.85);
+    };
+    rd.readAsDataURL(f);
+  };
+  inp.click();
+}
+</script>
+<script>
+/* ---------- State + Firebase listeners ---------- */
+let S = {};            // settings (Firebase /settings)
+let PRODUCTS = {};     // /products keyed by id
+let CATS = {};         // /cats keyed by id
+let BANNERS = {};      // /banners {hero:[], ad:[], heroOff:[], adOff:[]}
+let VOUCHERS = {};     // /vouchers keyed by code
+let ORDERS = {};       // /orders keyed by id
+let REVIEWS = {};      // /reviews {pid: {key: review}}
+let QA = {};           // /qa (future node; v20 questions stay on-device)
+let CURRENT = "dash";
+const STATUS_BN = {checking:"পেমেন্ট যাচাই চলছে", placed:"অর্ডার গৃহীত হয়েছে", paid:"পেমেন্ট নিশ্চিত", shipped:"পাঠানো হয়েছে", delivered:"ডেলিভারি হয়েছে", cancelled:"বাতিল"};
+const STATUS_CLS = {checking:"", placed:"green", paid:"green", shipped:"blue", delivered:"green", cancelled:"red"};
+
+function attachListeners(){
+  const db = FB.db;
+  db.ref("settings").on("value", s=>{ const v = s.val(); if(v){ S = v; } renderCurrent(); });
+  db.ref("products").on("value", s=>{ PRODUCTS = s.val() || {}; renderCurrent(); });
+  db.ref("cats").on("value", s=>{ CATS = s.val() || {}; renderCurrent(); }, ()=>{});
+  db.ref("banners").on("value", s=>{ BANNERS = s.val() || {}; renderCurrent(); });
+  db.ref("vouchers").on("value", s=>{ VOUCHERS = s.val() || {}; renderCurrent(); });
+  db.ref("orders").on("value", s=>{ ORDERS = s.val() || {}; renderCurrent(); });
+  db.ref("reviews").on("value", s=>{ REVIEWS = s.val() || {}; renderCurrent(); }, ()=>{});
+  db.ref("qa").on("value", s=>{ QA = s.val() || {}; renderCurrent(); }, ()=>{});
+  setSync("সংযুক্ত — " + (FB.user ? FB.user.email : ""), true);
+}
+function dbSet(path, val){
+  return FB.db.ref(path).set(val).then(()=>{ toast("সেভ হয়েছে"); }).catch(e=>{ toast("সেভ হয়নি: " + (e.message||e.code), true); throw e; });
+}
+function dbUpdate(path, val){
+  return FB.db.ref(path).update(val).then(()=>{ toast("সেভ হয়েছে"); }).catch(e=>{ toast("সেভ হয়নি: " + (e.message||e.code), true); throw e; });
+}
+function dbRemove(path){
+  return FB.db.ref(path).remove().then(()=>{ toast("মুছে ফেলা হয়েছে"); }).catch(e=>{ toast("মোছা যায়নি: " + (e.message||e.code), true); throw e; });
+}
+function productList(){ return Object.values(PRODUCTS).filter(p=>p && p.id).sort((a,b)=>(+a.id||0)-(+b.id||0)); }
+function catList(){ return Object.values(CATS).filter(c=>c && c.id).sort((a,b)=>(a.bn||"").localeCompare(b.bn||"", "bn")); }
+function orderList(){ return Object.values(ORDERS).filter(o=>o && o.id).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)); }
+function photoOf(p){ return (p && (p.imgbb || p.cloudinary || p.img)) || ""; }
+function catName(id){ const c = CATS[id]; return c ? (c.bn || c.en || id) : id; }
+function prodName(p){ return (p && (p.bn || p.name)) || ""; }
+
+/* ---------- Navigation ---------- */
+const NAV = [
+  ["dash","ড্যাশবোর্ড","dash"],["products","পণ্য","box"],["cats","ক্যাটাগরি","grid"],
+  ["banners","হিরো ব্যানার","img"],["ads","বিজ্ঞাপন","mega"],["announce","হেডলাইন","mega"],
+  ["intro","ইন্ট্রো","play"],["popup","পপআপ","bell"],["vouchers","ভাউচার","ticket"],
+  ["orders","অর্ডার","cart"],["reviews","রিভিউ","star"],["qa","প্রশ্নোত্তর","chat"],
+  ["settings","সেটিংস","gear"]
+];
+function buildNav(){
+  const checking = orderList().filter(o=>o.status === "checking").length;
+  $("mainNav").innerHTML = NAV.map(n=>{
+    const bdg = (n[0]==="orders" && checking) ? '<span class="bdg">'+checking+'</span>' : "";
+    return '<button data-v="'+n[0]+'" class="'+(CURRENT===n[0]?"on":"")+'" onclick="showView(\''+n[0]+'\')">'+IC[n[2]]+esc(n[1])+bdg+'</button>';
+  }).join("");
+}
+function showView(v){
+  CURRENT = v;
+  document.querySelectorAll("section.view").forEach(s=>s.classList.remove("on"));
+  $("view-"+v).classList.add("on");
+  buildNav();
+  renderCurrent();
+  window.scrollTo({top:0});
+}
+function renderCurrent(){
+  if(!authed) return;
+  buildNav(); /* নেভের অর্ডার ব্যাজ (যাচাই বাকি সংখ্যা) লাইভ আপডেটের জন্য */
+  ({dash:renderDash, products:renderProducts, cats:renderCats, banners:renderBanners, ads:renderAds,
+    announce:renderAnnounce, intro:renderIntro, popup:renderPopup, vouchers:renderVouchers,
+    orders:renderOrders, reviews:renderReviews, qa:renderQA, settings:renderSettings})[CURRENT]();
+}
+
+/* ---------- Dashboard ---------- */
+function renderDash(){
+  const orders = orderList();
+  const today = new Date().toDateString();
+  const todayOrders = orders.filter(o=>new Date(o.date||0).toDateString() === today);
+  const revenue = orders.filter(o=>o.status !== "cancelled").reduce((a,o)=>a+(+o.total||0), 0);
+  const checking = orders.filter(o=>o.status === "checking").length;
+  const lowStock = productList().filter(p=>(+p.stock||0) <= 5).length;
+  const recent = orders.slice(0,5);
+  /* তিনটি ঘর: নতুন / একটিভ / ডেলিভারি — বাতিল অর্ডার এই তিন ঘরে আসে না */
+  const gNew = orders.filter(o=>o.status === "checking");
+  const gAct = orders.filter(o=>["placed","paid","shipped"].includes(o.status));
+  const gDel = orders.filter(o=>o.status === "delivered");
+  const gSum = arr => arr.reduce((a,o)=>a+(+o.total||0), 0);
+  $("view-dash").innerHTML =
+    '<div class="sec-head"><div><h2>ড্যাশবোর্ড</h2><p>আজকের হিসাব ও দোকানের অবস্থা</p></div></div>'
+    + '<p class="small" style="margin-bottom:12px">সাইন ইন: <b>'+esc(FB.user?FB.user.email:"")+'</b> &nbsp;<button class="btn btn-sm" onclick="signOutAdmin()">সাইন আউট</button></p>'
+    + '<div class="ord3">'
+    + '<button class="ord-box nb-new" onclick="openOrdersGroup(\'new\')"><div class="n">'+gNew.length+'</div><div class="l">নতুন অর্ডার</div><div class="a">'+fmt(gSum(gNew))+'</div></button>'
+    + '<button class="ord-box nb-act" onclick="openOrdersGroup(\'active\')"><div class="n">'+gAct.length+'</div><div class="l">একটিভ অর্ডার</div><div class="a">'+fmt(gSum(gAct))+'</div></button>'
+    + '<button class="ord-box nb-del" onclick="openOrdersGroup(\'delivered\')"><div class="n">'+gDel.length+'</div><div class="l">ডেলিভারি হয়েছে</div><div class="a">'+fmt(gSum(gDel))+'</div></button>'
+    + '</div>'
+    + '<div class="stats">'
+    + '<div class="stat"><div class="n">'+todayOrders.length+'</div><div class="l">আজকের অর্ডার</div></div>'
+    + '<div class="stat"><div class="n">'+fmt(revenue)+'</div><div class="l">মোট আয় (বাতিল ছাড়া)</div></div>'
+    + '<div class="stat"><div class="n">'+checking+'</div><div class="l">পেমেন্ট যাচাই বাকি</div></div>'
+    + '<div class="stat"><div class="n">'+lowStock+'</div><div class="l">কম স্টক (৫ বা কম)</div></div>'
+    + '</div>'
+    + '<div class="card"><h3>সাম্প্রতিক অর্ডার</h3>'
+    + (recent.length ? recent.map(o=>'<div class="item"><div class="body"><div class="t">'+esc(o.id)+' — '+esc(o.customer?o.customer.name:"")+'</div><div class="s">'+dstr(o.date)+' • '+fmt(o.total)+'</div></div><span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></div>').join("") : '<p class="empty">এখনো কোনো অর্ডার আসেনি</p>')
+    + '<div style="margin-top:10px"><button class="btn" onclick="showView(\'orders\')">সব অর্ডার দেখুন</button></div></div>'
+    + '<div class="card"><h3>দ্রুত কাজ</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'
+    + '<button class="btn btn-brand" onclick="openProductEditor()">+ নতুন পণ্য</button>'
+    + '<button class="btn" onclick="showView(\'vouchers\')">ভাউচার বানান</button>'
+    + '<button class="btn" onclick="showView(\'popup\')">পপআপ সেট করুন</button>'
+    + '<button class="btn" onclick="showView(\'settings\')">সেটিংস</button></div>'
+    + '<p class="small muted" style="margin-top:10px">পাবলিক সাইট: <a href="https://cupandgo-ksa.github.io/electro-bazar/" target="_blank" rel="noopener">cupandgo-ksa.github.io/electro-bazar</a></p></div>';
+}
+
+/* ---------- Products ---------- */
+let prodFilter = "", prodCatFilter = "all";
+function renderProducts(){
+  const list = productList().filter(p=>{
+    const q = prodFilter.trim().toLowerCase();
+    if(prodCatFilter !== "all" && p.cat !== prodCatFilter) return false;
+    if(q && !((p.bn||"")+(p.name||"")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $("view-products").innerHTML =
+    '<div class="sec-head"><div><h2>পণ্য ('+productList().length+')</h2><p>ছবি, দাম, স্টক — সব এখান থেকে</p></div><button class="btn btn-brand" onclick="openProductEditor()">'+IC.plus+' নতুন পণ্য</button></div>'
+    + '<div class="searchbar"><input class="inp" placeholder="পণ্য খুঁজুন…" value="'+esc(prodFilter)+'" oninput="prodFilter=this.value;renderProducts()"></div>'
+    + '<div class="chips"><button class="'+(prodCatFilter==="all"?"on":"")+'" onclick="prodCatFilter=\'all\';renderProducts()">সবগুলো</button>'
+    + catList().map(c=>'<button class="'+(prodCatFilter===c.id?"on":"")+'" onclick="prodCatFilter=\''+esc(c.id)+'\';renderProducts()">'+esc(c.bn||c.en)+'</button>').join("") + '</div>'
+    + '<div class="card">' + (list.length ? list.map(p=>{
+      const ph = photoOf(p);
+      return '<div class="item">'
+        + (ph ? '<img class="thumb" src="'+esc(ph)+'" onerror="this.style.display=\'none\'">' : '<img class="thumb" src="" style="visibility:hidden">')
+        + '<div class="body"><div class="t">'+esc(prodName(p))+'</div><div class="s">'+esc(p.name||"")+' • '+esc(catName(p.cat))+' • স্টক: '+fmtNum(p.stock)+'</div><div class="s"><b>'+fmt(p.price)+'</b>'+(p.old? ' <s class="muted">'+fmt(p.old)+'</s>':'')+' • বিক্রি: '+fmtNum(p.sold||0)+'</div></div>'
+        + '<div class="acts"><button class="icon-btn" title="এডিট" onclick="openProductEditor('+p.id+')">'+IC.edit+'</button>'
+        + '<button class="icon-btn danger" title="মুছুন" onclick="deleteProduct('+p.id+')">'+IC.trash+'</button></div></div>';
+    }).join("") : '<p class="empty">কোনো পণ্য নেই — "নতুন পণ্য" চাপুন, বা সেটিংস থেকে সিড ডেটা পাঠান</p>') + '</div>';
+}
+let PE = null; // product editor state {id?, main:{...}, gal:[{...}|null x3]}
+function openProductEditor(id){
+  const p = id!=null ? PRODUCTS[id] : null;
+  const gal = p ? (Array.isArray(p.imgs) ? p.imgs.slice(0,3) : []) : [];
+  while(gal.length < 3) gal.push(null);
+  PE = {
+    id: p ? p.id : null,
+    main: p ? {img:photoOf(p), imgbb:p.imgbb||"", cloudinary:p.cloudinary||"", fbimg:p.fbimg||""} : null,
+    gal: gal.map(u=>u ? {img:u, imgbb:"", cloudinary:"", fbimg:""} : null)
+  };
+  const cats = catList();
+  openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button>'
+    + '<h3>'+(p ? 'পণ্য এডিট করুন' : 'নতুন পণ্য')+'</h3><p class="muted small">ছবি গ্যালারি থেকে বাছুন — ফোনের গ্যালারি সরাসরি খুলবে</p>'
+    + '<label class="lbl">মূল ছবি</label><div class="slots" id="peMainSlot"></div>'
+    + '<label class="lbl">গ্যালারি ছবি — ঠিক ৩টি</label><div class="slots" id="peGalSlots"></div>'
+    + '<div style="margin-top:8px"><button class="btn btn-sm" onclick="pickGalMulti()">৩টি ছবি একসাথে বাছুন</button></div>'
+    + '<label class="lbl">পণ্যের নাম (বাংলা)</label><input class="inp" id="peBn" value="'+esc(p?p.bn:"")+'" placeholder="যেমন: ওয়ালটন সিলিং ফ্যান ৫৬ ইঞ্চি">'
+    + '<label class="lbl">পণ্যের নাম (English)</label><input class="inp" id="peName" value="'+esc(p?p.name:"")+'" placeholder="Walton Ceiling Fan 56 inch">'
+    + '<div class="row2"><div><label class="lbl">ক্যাটাগরি</label><select class="inp" id="peCat">'+cats.map(c=>'<option value="'+esc(c.id)+'"'+(p&&p.cat===c.id?" selected":"")+'>'+esc(c.bn||c.en)+'</option>').join("")+'</select></div>'
+    + '<div><label class="lbl">স্টক</label><input class="inp" id="peStock" type="number" min="0" value="'+(p?p.stock:10)+'"></div></div>'
+    + '<div class="row2"><div><label class="lbl">দাম (৳)</label><input class="inp" id="pePrice" type="number" min="0" value="'+(p?p.price:"")+'" placeholder="0"></div>'
+    + '<div><label class="lbl">পুরনো দাম (৳, থাকলে)</label><input class="inp" id="peOld" type="number" min="0" value="'+(p&&p.old?p.old:"")+'" placeholder="খালি রাখা যায়"></div></div>'
+    + '<label class="lbl"><input type="checkbox" id="peNew" '+(p&&p.isNew?"checked":"")+'> নতুন পণ্য (NEW ব্যাজ)</label>'
+    + '<label class="lbl">বিবরণ (বাংলা)</label><textarea class="inp" id="peDesc">'+esc(p?p.desc:"")+'</textarea>'
+    + '<label class="lbl">বিবরণ (English)</label><textarea class="inp" id="peDescEn">'+esc(p?p.descEn:"")+'</textarea>'
+    + '<label class="lbl">স্পেসিফিকেশন (বাংলা)</label><textarea class="inp" id="peSpecs">'+esc(p?p.specs:"")+'</textarea>'
+    + '<label class="lbl">স্পেসিফিকেশন (English)</label><textarea class="inp" id="peSpecsEn">'+esc(p?p.specsEn:"")+'</textarea>'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" id="peSave" onclick="saveProduct()">সেভ করুন</button></div>');
+  renderPeSlots();
+}
+function slotHtml(ph, label, onclick){
+  return '<div class="slot"><div class="ph" onclick="'+onclick+'">'
+    + (ph && ph.img ? '<img src="'+esc(ph.img)+'">' : '<div class="add">'+IC.upload+'<br>ছবি বাছুন</div>')
+    + '</div><div class="cap">'+esc(label)+'</div></div>';
+}
+function renderPeSlots(){
+  $("peMainSlot").innerHTML = slotHtml(PE.main, "মূল ছবি", "pickPeMain()");
+  $("peGalSlots").innerHTML = PE.gal.map((g,i)=>slotHtml(g, "ছবি "+(i+1), "pickPeGal("+i+")")).join("");
+}
+function pickPeMain(){
+  pickAndUpload(null, res=>{ if(res){ PE.main = res; renderPeSlots(); } });
+}
+function pickPeGal(i){
+  pickAndUpload(null, res=>{ if(res){ PE.gal[i] = res; renderPeSlots(); } });
+}
+function pickGalMulti(){
+  const inp = $("filePickMulti"); inp.value = "";
+  inp.onchange = ()=>{
+    const files = Array.prototype.slice.call(inp.files||[]).slice(0,3);
+    if(!files.length) return;
+    toast("৩টি ছবি আপলোড হচ্ছে…");
+    let done = 0;
+    files.forEach((f, idx)=>{
+      const rd = new FileReader();
+      rd.onload = ()=>downscaleImage(rd.result, 1200, durl=>{
+        uploadPhoto(durl).then(res=>{
+          if(res) PE.gal[idx] = res;
+          done++;
+          if(done === files.length){ renderPeSlots(); toast("গ্যালারি ছবি আপলোড হয়েছে"); }
+        });
+      }, 0.85);
+      rd.readAsDataURL(f);
+    });
+  };
+  inp.click();
+}
+async function saveProduct(){
+  const bn = $("peBn").value.trim(), name = $("peName").value.trim();
+  const price = +$("pePrice").value || 0;
+  if(!bn){ toast("পণ্যের বাংলা নাম দিন", true); return; }
+  if(!name){ toast("পণ্যের English নাম দিন", true); return; }
+  if(price <= 0){ toast("সঠিক দাম দিন", true); return; }
+  if(!PE.main || !PE.main.img){ toast("মূল ছবি বাছুন (গ্যালারি থেকে)", true); return; }
+  $("peSave").disabled = true;
+  const id = PE.id != null ? PE.id : (Math.max(0, ...productList().map(p=>+p.id||0)) + 1);
+  const old = PRODUCTS[id] || {};
+  const galUrls = PE.gal.filter(Boolean).map(g=>g.img);
+  const obj = {
+    id:id, name:name, bn:bn, cat:$("peCat").value,
+    price:price, old:+$("peOld").value || 0,
+    stock:Math.max(0, +$("peStock").value || 0),
+    rating: old.rating || 5, sold: old.sold || 0, isNew: $("peNew").checked ? 1 : 0,
+    img: PE.main.img, imgbb: PE.main.imgbb||"", cloudinary: PE.main.cloudinary||"", fbimg: PE.main.fbimg||"",
+    imgs: galUrls,
+    desc:$("peDesc").value.trim(), descEn:$("peDescEn").value.trim(),
+    specs:$("peSpecs").value.trim(), specsEn:$("peSpecsEn").value.trim()
+  };
+  try{ await dbSet("products/"+id, obj); closeModal(); }
+  catch(e){ $("peSave").disabled = false; }
+}
+function deleteProduct(id){
+  const p = PRODUCTS[id];
+  confirmDlg("পণ্য মুছবেন?", "“"+prodName(p)+"” পণ্যটি মুছে যাবে — কাস্টমার সাইট থেকেও চলে যাবে।", "মুছে ফেলুন", ()=>dbRemove("products/"+id));
+}
+</script>
+<script>
+/* ---------- Categories ---------- */
+function renderCats(){
+  const list = catList();
+  $("view-cats").innerHTML =
+    '<div class="sec-head"><div><h2>ক্যাটাগরি ('+list.length+')</h2><p>গোল আইকনের ছবি ও নাম — হোম পেজ ও ড্রয়ারে দেখা যায়</p></div><button class="btn btn-brand" onclick="openCatEditor()">'+IC.plus+' নতুন ক্যাটাগরি</button></div>'
+    + '<div class="card">' + (list.length ? list.map(c=>{
+      const ph = photoOf(c);
+      return '<div class="item">'
+        + (ph ? '<img class="thumb" style="border-radius:50%" src="'+esc(ph)+'" onerror="this.style.display=\'none\'">' : '<img class="thumb" style="border-radius:50%;visibility:hidden">')
+        + '<div class="body"><div class="t">'+esc(c.bn||c.en)+'</div><div class="s">'+esc(c.en||"")+' • id: '+esc(c.id)+'</div></div>'
+        + '<div class="acts"><button class="icon-btn" onclick="openCatEditor(\''+esc(c.id)+'\')">'+IC.edit+'</button>'
+        + '<button class="icon-btn danger" onclick="deleteCat(\''+esc(c.id)+'\')">'+IC.trash+'</button></div></div>';
+    }).join("") : '<p class="empty">কোনো ক্যাটাগরি নেই</p>') + '</div>'
+    + '<div class="note"><b>মনে রাখবেন:</b> ক্যাটাগরি মুছলে ওই ক্যাটাগরির পণ্যগুলো হোম পেজে "সবগুলো"-তেই থাকবে, কিন্তু ক্যাটাগরি বৃত্তে আর দেখা যাবে না।</div>';
+}
+let CE = null;
+function openCatEditor(id){
+  const c = id ? CATS[id] : null;
+  CE = { id: c ? c.id : null, photo: c ? {img:photoOf(c), imgbb:c.imgbb||"", cloudinary:c.cloudinary||"", fbimg:c.fbimg||""} : null };
+  openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button>'
+    + '<h3>'+(c ? 'ক্যাটাগরি এডিট করুন' : 'নতুন ক্যাটাগরি')+'</h3>'
+    + '<label class="lbl">ক্যাটাগরির ছবি (গোল বৃত্তে দেখা যাবে)</label><div class="slots" id="ceSlot"></div>'
+    + '<label class="lbl">নাম (বাংলা)</label><input class="inp" id="ceBn" value="'+esc(c?c.bn:"")+'" placeholder="যেমন: ফ্যান">'
+    + '<label class="lbl">নাম (English)</label><input class="inp" id="ceEn" value="'+esc(c?c.en:"")+'" placeholder="যেমন: Fan">'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" id="ceSave" onclick="saveCat()">সেভ করুন</button></div>');
+  $("ceSlot").innerHTML = slotHtml(CE.photo, "ক্যাটাগরির ছবি", "pickCePhoto()");
+}
+function pickCePhoto(){ pickAndUpload(null, res=>{ if(res){ CE.photo = res; $("ceSlot").innerHTML = slotHtml(CE.photo, "ক্যাটাগরির ছবি", "pickCePhoto()"); } }); }
+async function saveCat(){
+  const bn = $("ceBn").value.trim(), en = $("ceEn").value.trim();
+  if(!bn || !en){ toast("বাংলা ও English নাম দুটোই দিন", true); return; }
+  const id = CE.id || en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("cat"+Date.now());
+  if(!CE.id && CATS[id]){ toast("এই নামের ক্যাটাগরি আছেই", true); return; }
+  $("ceSave").disabled = true;
+  const obj = { id:id, bn:bn, en:en,
+    img: CE.photo?CE.photo.img:"", imgbb: CE.photo?CE.photo.imgbb:"", cloudinary: CE.photo?CE.photo.cloudinary:"", fbimg: CE.photo?CE.photo.fbimg:"",
+    icon: (CATS[id] && CATS[id].icon) || "" };
+  try{ await dbSet("cats/"+id, obj); closeModal(); }
+  catch(e){ $("ceSave").disabled = false; }
+}
+function deleteCat(id){
+  confirmDlg("ক্যাটাগরি মুছবেন?", "“"+esc(catName(id))+"” ক্যাটাগরিটি মুছে যাবে।", "মুছে ফেলুন", ()=>dbRemove("cats/"+id));
+}
+
+/* ---------- Hero banners + Ad banners ---------- */
+function bannerSlides(kind){
+  const raw = BANNERS[kind];
+  if(Array.isArray(raw)) return raw.filter(b=>b);
+  if(raw && typeof raw === "object") return Object.values(raw).filter(b=>b);
+  return [];
+}
+function bannerOff(kind){
+  const raw = BANNERS[kind+"Off"];
+  if(Array.isArray(raw)) return raw.filter(b=>b);
+  if(raw && typeof raw === "object") return Object.values(raw).filter(b=>b);
+  return [];
+}
+function renderBannerSection(kind, title, sub){
+  const slides = bannerSlides(kind), off = bannerOff(kind);
+  const secId = kind === "hero" ? "banners" : "ads";
+  return '<div class="sec-head"><div><h2>'+esc(title)+'</h2><p>'+esc(sub)+'</p></div><button class="btn btn-brand" onclick="openBannerEditor(\''+kind+'\')">'+IC.plus+' নতুন স্লাইড</button></div>'
+    + '<div class="card"><h3>চালু স্লাইড ('+slides.length+')</h3>'
+    + (slides.length ? slides.map((b,i)=>{
+      const ph = photoOf(b);
+      return '<div class="item">'
+        + (ph ? '<img class="thumb" style="width:92px;height:52px" src="'+esc(ph)+'" onerror="this.style.display=\'none\'">' : '<img class="thumb" style="width:92px;height:52px;visibility:hidden">')
+        + '<div class="body"><div class="t">'+esc(b.title||b.titleEn||("স্লাইড "+(i+1)))+'</div><div class="s">'+esc(b.titleEn||"")+'</div></div>'
+        + '<div class="acts"><button class="icon-btn" title="উপরে" onclick="moveBanner(\''+kind+'\','+i+',-1)" '+(i===0?"disabled":"")+'>'+IC.up+'</button>'
+        + '<button class="icon-btn" title="নিচে" onclick="moveBanner(\''+kind+'\','+i+',1)" '+(i===slides.length-1?"disabled":"")+'>'+IC.down+'</button>'
+        + '<button class="icon-btn" title="এডিট" onclick="openBannerEditor(\''+kind+'\','+i+')">'+IC.edit+'</button>'
+        + '<button class="icon-btn" title="বন্ধ করুন" onclick="disableBanner(\''+kind+'\','+i+')">'+IC.eye+'</button>'
+        + '<button class="icon-btn danger" title="মুছুন" onclick="deleteBanner(\''+kind+'\','+i+')">'+IC.trash+'</button></div></div>';
+    }).join("") : '<p class="empty">কোনো স্লাইড নেই — ডেমো ব্যানার দেখা যাবে</p>') + '</div>'
+    + (off.length ? '<div class="card"><h3>বন্ধ আছে ('+off.length+')</h3>' + off.map((b,i)=>{
+      return '<div class="item"><div class="body"><div class="t">'+esc(b.title||b.titleEn||("স্লাইড "+(i+1)))+'</div><div class="s">'+esc(b.titleEn||"")+'</div></div>'
+        + '<div class="acts"><button class="btn btn-sm btn-green" onclick="enableBanner(\''+kind+'\','+i+')">চালু করুন</button>'
+        + '<button class="icon-btn danger" onclick="deleteBannerOff(\''+kind+'\','+i+')">'+IC.trash+'</button></div></div>';
+    }).join("") + '</div>' : "");
+}
+function renderBanners(){ $("view-banners").innerHTML = renderBannerSection("hero", "হিরো ব্যানার", "হোম পেজের উপরের বড় স্লাইডার — শুধু পোস্টার ছবি"); }
+function renderAds(){ $("view-ads").innerHTML = renderBannerSection("ad", "বিজ্ঞাপন ব্যানার", "ক্যাটাগরির নিচের ৩-ছবির বিজ্ঞাপন স্লাইডার (১৬:৬)"); }
+let BE = null;
+function openBannerEditor(kind, idx){
+  const slides = bannerSlides(kind);
+  const b = (idx!=null) ? slides[idx] : null;
+  BE = { kind:kind, idx:(idx!=null?idx:-1), photo: b ? {img:photoOf(b), imgbb:b.imgbb||"", cloudinary:b.cloudinary||"", fbimg:b.fbimg||""} : null };
+  openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button>'
+    + '<h3>'+(b ? 'স্লাইড এডিট করুন' : 'নতুন স্লাইড')+' ('+(kind==="hero"?"হিরো":"বিজ্ঞাপন")+')</h3>'
+    + '<label class="lbl">পোস্টার ছবি (গ্যালারি থেকে বাছুন)</label><div class="slots" id="beSlot"></div>'
+    + '<label class="lbl">শিরোনাম (বাংলা)</label><input class="inp" id="beTitle" value="'+esc(b?b.title:"")+'" placeholder="যেমন: স্মার্ট চয়েস, বেটার লাইফ">'
+    + '<label class="lbl">শিরোনাম (English)</label><input class="inp" id="beTitleEn" value="'+esc(b?b.titleEn:"")+'" placeholder="Smart Choice, Better Life">'
+    + '<label class="lbl">সাব-টাইটেল (বাংলা, থাকলে)</label><input class="inp" id="beSub" value="'+esc(b?b.sub:"")+'">'
+    + '<label class="lbl">সাব-টাইটেল (English, থাকলে)</label><input class="inp" id="beSubEn" value="'+esc(b?b.subEn:"")+'">'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" id="beSave" onclick="saveBanner()">সেভ করুন</button></div>');
+  $("beSlot").innerHTML = slotHtml(BE.photo, "পোস্টার ছবি", "pickBePhoto()");
+}
+function pickBePhoto(){ pickAndUpload(null, res=>{ if(res){ BE.photo = res; $("beSlot").innerHTML = slotHtml(BE.photo, "পোস্টার ছবি", "pickBePhoto()"); } }); }
+async function saveBanner(){
+  if(!BE.photo || !BE.photo.img){ toast("পোস্টার ছবি বাছুন (গ্যালারি থেকে)", true); return; }
+  $("beSave").disabled = true;
+  const slides = bannerSlides(BE.kind);
+  const obj = { title:$("beTitle").value.trim(), titleEn:$("beTitleEn").value.trim(),
+    sub:$("beSub").value.trim(), subEn:$("beSubEn").value.trim(),
+    img:BE.photo.img, imgbb:BE.photo.imgbb||"", cloudinary:BE.photo.cloudinary||"", fbimg:BE.photo.fbimg||"" };
+  if(BE.idx >= 0) slides[BE.idx] = obj; else slides.push(obj);
+  try{ await dbSet("banners/"+BE.kind, slides); closeModal(); }
+  catch(e){ $("beSave").disabled = false; }
+}
+function moveBanner(kind, i, dir){
+  const slides = bannerSlides(kind); const j = i + dir;
+  if(j < 0 || j >= slides.length) return;
+  const t = slides[i]; slides[i] = slides[j]; slides[j] = t;
+  dbSet("banners/"+kind, slides);
+}
+function disableBanner(kind, i){
+  const slides = bannerSlides(kind); const off = bannerOff(kind);
+  off.push(slides.splice(i,1)[0]);
+  dbSet("banners/"+kind, slides).then(()=>dbSet("banners/"+kind+"Off", off));
+}
+function enableBanner(kind, i){
+  const slides = bannerSlides(kind); const off = bannerOff(kind);
+  slides.push(off.splice(i,1)[0]);
+  dbSet("banners/"+kind+"Off", off).then(()=>dbSet("banners/"+kind, slides));
+}
+function deleteBanner(kind, i){
+  confirmDlg("স্লাইড মুছবেন?", "এই স্লাইডটি মুছে যাবে।", "মুছে ফেলুন", ()=>{
+    const slides = bannerSlides(kind); slides.splice(i,1);
+    dbSet("banners/"+kind, slides);
+  });
+}
+function deleteBannerOff(kind, i){
+  confirmDlg("স্লাইড মুছবেন?", "বন্ধ থাকা এই স্লাইডটি মুছে যাবে।", "মুছে ফেলুন", ()=>{
+    const off = bannerOff(kind); off.splice(i,1);
+    dbSet("banners/"+kind+"Off", off);
+  });
+}
+
+/* ---------- Announcement headline ---------- */
+function renderAnnounce(){
+  const a = (S.announce && typeof S.announce === "object") ? S.announce : {};
+  const rows = [
+    ["pay","পেমেন্ট আইকন (বিকাশ / নগদ / রকেট / COD)","হেডলাইনে পেমেন্টের আসল লোগো দেখায়"],
+    ["freeOver","ফ্রি ডেলিভারি তথ্য","“১০০০ টাকার উপরে অর্ডারে ফ্রি ডেলিভারি” — টাকার অংক সেটিংস থেকে আসে"],
+    ["dc","ডেলিভারি চার্জ","ঢাকার ভিতরে / বাইরে চার্জ — টাকার অংক সেটিংস থেকে আসে"],
+    ["cover","সারা দেশে ডেলিভারি","“সারা দেশে ডেলিভারি • ২৪–৪৮ ঘণ্টায় পৌঁছে যাবে”"],
+    ["contact","যোগাযোগ (WhatsApp + হটলাইন)","WhatsApp নম্বর ও হটলাইন — নম্বর সেটিংস থেকে আসে"]
+  ];
+  $("view-announce").innerHTML =
+    '<div class="sec-head"><div><h2>হেডলাইন (চলমান লেখা)</h2><p>হোম পেজের সার্চ বক্সের নিচের চলমান লাইন — কোন অংশ দেখাবে, এখান থেকে চালু/বন্ধ করুন</p></div></div>'
+    + '<div class="card">' + rows.map(r=>'<div class="tgl-row"><div><b>'+esc(r[1])+'</b><p>'+esc(r[2])+'</p></div><label class="tgl"><input type="checkbox" data-ann="'+r[0]+'" '+(a[r[0]]!==false?"checked":"")+' onchange="saveAnnounce()"><i></i></label></div>').join("") + '</div>'
+    + '<div class="note"><b>লেখার ভেতরের নম্বর ও টাকার অংক</b> সেটিংস থেকে আসে — WhatsApp নম্বর, হটলাইন (বিকাশ নম্বর), ডেলিভারি চার্জ ও ফ্রি ডেলিভারির সীমা বদলাতে <b>সেটিংস</b> দেখুন।</div>';
+}
+function saveAnnounce(){
+  const obj = {};
+  document.querySelectorAll("[data-ann]").forEach(el=>{ obj[el.dataset.ann] = el.checked; });
+  dbSet("settings/announce", obj);
+}
+
+/* ---------- Intro ---------- */
+let IE = null;
+function renderIntro(){
+  const intro = (S.intro && typeof S.intro === "object") ? S.intro : {};
+  IE = { photo: intro.img ? {img:intro.img, imgbb:intro.imgbb||"", cloudinary:intro.cloudinary||"", fbimg:""} : null };
+  $("view-intro").innerHTML =
+    '<div class="sec-head"><div><h2>ইন্ট্রো</h2><p>সাইট খোলার সময় প্রথমে যে পোস্টার/ভিডিও আসে</p></div></div>'
+    + '<div class="card"><h3>পোস্টার ছবি</h3><p class="muted small">বর্তমান পোস্টার নিচে দেখা যাচ্ছে — বদলাতে গ্যালারি থেকে নতুন ছবি বাছুন</p>'
+    + '<div class="slots" id="ieSlot" style="margin-top:10px"></div>'
+    + '<label class="lbl">ভিডিও URL (থাকলে — ছবির বদলে ভিডিও চলবে)</label><input class="inp" id="ieVideo" value="'+esc(intro.video||"")+'" placeholder="https://…mp4">'
+    + '<label class="lbl">ট্যাগলাইন (বাংলা, থাকলে)</label><input class="inp" id="ieTag" value="'+esc(intro.tag||"")+'" placeholder="যেমন: স্মার্ট চয়েস, বেটার লাইফ">'
+    + '<label class="lbl">ট্যাগলাইন (English, থাকলে)</label><input class="inp" id="ieTagEn" value="'+esc(intro.tagEn||"")+'" placeholder="Smart Choice, Better Life">'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn btn-brand" id="ieSave" onclick="saveIntro()">সেভ করুন</button></div></div>'
+    + '<div class="note"><b>মনে রাখবেন:</b> ছবি ও ভিডিও দুটোই খালি থাকলে সাইটে লোগো দিয়ে ফলব্যাক ইন্ট্রো আসবে (ইন্ট্রো কখনো পুরো বন্ধ হয় না)।</div>';
+  $("ieSlot").innerHTML = slotHtml(IE.photo, "ইন্ট্রো পোস্টার", "pickIePhoto()");
+}
+function pickIePhoto(){ pickAndUpload(null, res=>{ if(res){ IE.photo = res; $("ieSlot").innerHTML = slotHtml(IE.photo, "ইন্ট্রো পোস্টার", "pickIePhoto()"); } }); }
+async function saveIntro(){
+  $("ieSave").disabled = true;
+  const obj = {
+    img: IE.photo ? IE.photo.img : "",
+    imgbb: IE.photo ? (IE.photo.imgbb||"") : "",
+    cloudinary: IE.photo ? (IE.photo.cloudinary||"") : "",
+    video: $("ieVideo").value.trim(),
+    tag: $("ieTag").value.trim(), tagEn: $("ieTagEn").value.trim()
+  };
+  try{ await dbSet("settings/intro", obj); }
+  catch(e){ $("ieSave").disabled = false; }
+}
+
+/* ---------- Welcome popup ---------- */
+let WE = null;
+function renderPopup(){
+  const wp = (S.welcomePopup && typeof S.welcomePopup === "object") ? S.welcomePopup : null;
+  WE = { photo: wp && wp.img ? {img:wp.img, imgbb:wp.imgbb||"", cloudinary:wp.cloudinary||"", fbimg:""} : null };
+  $("view-popup").innerHTML =
+    '<div class="sec-head"><div><h2>ওয়েলকাম পপআপ</h2><p>ইন্ট্রোর পর কাস্টমারকে একবার দেখানো পপআপ — শুধু আপনি যা সেট করবেন, তাই আসবে</p></div></div>'
+    + '<div class="card">'
+    + '<div class="tgl-row"><div><b>পপআপ চালু</b><p>বন্ধ থাকলে কোনো পপআপ আসবে না</p></div><label class="tgl"><input type="checkbox" id="weEnabled" '+(wp && wp.enabled!==false?"checked":"")+'><i></i></label></div>'
+    + '<label class="lbl">শিরোনাম (বাংলা)</label><input class="inp" id="weTitle" value="'+esc(wp?wp.title||"":"")+'" placeholder="যেমন: স্বাগতম!">'
+    + '<label class="lbl">শিরোনাম (English)</label><input class="inp" id="weTitleEn" value="'+esc(wp?wp.titleEn||"":"")+'" placeholder="Welcome!">'
+    + '<label class="lbl">লেখা (বাংলা)</label><textarea class="inp" id="weText">'+esc(wp?wp.text||"":"")+'</textarea>'
+    + '<label class="lbl">লেখা (English)</label><textarea class="inp" id="weTextEn">'+esc(wp?wp.textEn||"":"")+'</textarea>'
+    + '<label class="lbl">ছবি (থাকলে — না থাকলে লোগো দেখাবে)</label><div class="slots" id="weSlot" style="margin-top:6px"></div>'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">'
+    + '<button class="btn btn-danger" onclick="removePopup()">পপআপ পুরো মুছে ফেলুন</button>'
+    + '<button class="btn btn-brand" id="weSave" onclick="savePopup()">সেভ করুন</button></div></div>'
+    + (wp ? "" : '<div class="note"><b>এখন কোনো পপআপ সেট করা নেই</b> — তাই কাস্টমার সাইটে কোনো পপআপ আসছে না। উপরে লিখে সেভ করলেই আসবে।</div>');
+  $("weSlot").innerHTML = slotHtml(WE.photo, "পপআপ ছবি", "pickWePhoto()");
+}
+function pickWePhoto(){ pickAndUpload(null, res=>{ if(res){ WE.photo = res; $("weSlot").innerHTML = slotHtml(WE.photo, "পপআপ ছবি", "pickWePhoto()"); } }); }
+async function savePopup(){
+  $("weSave").disabled = true;
+  const obj = {
+    enabled: $("weEnabled").checked,
+    title: $("weTitle").value.trim(), titleEn: $("weTitleEn").value.trim(),
+    text: $("weText").value.trim(), textEn: $("weTextEn").value.trim(),
+    img: WE.photo ? WE.photo.img : "", imgbb: WE.photo ? (WE.photo.imgbb||"") : "", cloudinary: WE.photo ? (WE.photo.cloudinary||"") : ""
+  };
+  try{ await dbSet("settings/welcomePopup", obj); }
+  catch(e){ $("weSave").disabled = false; }
+}
+function removePopup(){
+  confirmDlg("পপআপ মুছবেন?", "ওয়েলকাম পপআপ পুরোপুরি মুছে যাবে — কাস্টমার সাইটে আর আসবে না।", "মুছে ফেলুন", ()=>dbRemove("settings/welcomePopup"));
+}
+</script>
+<script>
+/* ---------- Vouchers ---------- */
+function renderVouchers(){
+  const list = Object.values(VOUCHERS).filter(v=>v && v.code).sort((a,b)=>(a.code||"").localeCompare(b.code||""));
+  const typeBn = {percent:"% ছাড়", fixed:"টাকা ছাড়", freedelivery:"ফ্রি ডেলিভারি"};
+  $("view-vouchers").innerHTML =
+    '<div class="sec-head"><div><h2>ভাউচার / প্রোমো কোড ('+list.length+')</h2><p>কাস্টমার কার্ট ও চেকআউটে এই কোড ব্যবহার করে — এক ডিভাইসে একবার</p></div><button class="btn btn-brand" onclick="openVoucherEditor()">'+IC.plus+' নতুন ভাউচার</button></div>'
+    + '<div class="card">' + (list.length ? list.map(v=>{
+      const exp = v.expiresAt ? new Date(+v.expiresAt).toLocaleDateString("bn-BD",{day:"numeric",month:"short",year:"numeric"}) : "মেয়াদ নেই";
+      const expired = v.expiresAt && (+v.expiresAt) > 0 && Date.now() > (+v.expiresAt);
+      return '<div class="item"><div class="body"><div class="t">'+esc(v.code)+' '+(v.enabled===false?'<span class="badge grey">বন্ধ</span>':expired?'<span class="badge red">মেয়াদ শেষ</span>':'<span class="badge green">চালু</span>')+'</div>'
+        + '<div class="s">'+esc(v.title||"")+' • '+esc(typeBn[v.type]||v.type)+' '+(v.type==="percent"?v.value+"%":v.type==="fixed"?fmt(v.value):"")+' • ন্যূনতম '+fmt(v.minOrder||0)+'</div>'
+        + '<div class="s">মেয়াদ: '+esc(exp)+' • প্রযোজ্য: '+esc(v.appliesTo==="all"||!v.appliesTo?"সব পণ্য":("নির্দিষ্ট পণ্য"))+'</div></div>'
+        + '<div class="acts"><button class="icon-btn" onclick="openVoucherEditor(\''+esc(v.code)+'\')">'+IC.edit+'</button>'
+        + '<button class="icon-btn danger" onclick="deleteVoucher(\''+esc(v.code)+'\')">'+IC.trash+'</button></div></div>';
+    }).join("") : '<p class="empty">কোনো ভাউচার নেই — ডেমো কোড (MR10, FREESHIP) পেতে সেটিংস থেকে সিড ডেটা পাঠান</p>') + '</div>';
+}
+function openVoucherEditor(code){
+  const v = code ? VOUCHERS[code] : null;
+  const expDate = v && v.expiresAt ? new Date(+v.expiresAt).toISOString().slice(0,10) : "";
+  openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button>'
+    + '<h3>'+(v ? 'ভাউচার এডিট করুন' : 'নতুন ভাউচার')+'</h3>'
+    + '<label class="lbl">কোড (বড় হাতের অক্ষর, যেমন MR10)</label><input class="inp" id="voCode" value="'+esc(v?v.code:"")+'" '+(v?"disabled":"")+' placeholder="MR10" style="text-transform:uppercase">'
+    + '<label class="lbl">শিরোনাম (বাংলা)</label><input class="inp" id="voTitle" value="'+esc(v?v.title||"":"")+'" placeholder="১০% ছাড়">'
+    + '<label class="lbl">শিরোনাম (English)</label><input class="inp" id="voTitleEn" value="'+esc(v?v.titleEn||"":"")+'" placeholder="10% OFF">'
+    + '<div class="row2"><div><label class="lbl">ধরন</label><select class="inp" id="voType">'
+    + '<option value="percent"'+(v&&v.type==="percent"?" selected":"")+'>শতকরা ছাড় (%)</option>'
+    + '<option value="fixed"'+(v&&v.type==="fixed"?" selected":"")+'>টাকা ছাড় (৳)</option>'
+    + '<option value="freedelivery"'+(v&&v.type==="freedelivery"?" selected":"")+'>ফ্রি ডেলিভারি</option></select></div>'
+    + '<div><label class="lbl">পরিমাণ (%, ৳ বা ০)</label><input class="inp" id="voValue" type="number" min="0" value="'+(v?v.value:10)+'"></div></div>'
+    + '<div class="row2"><div><label class="lbl">ন্যূনতম অর্ডার (৳)</label><input class="inp" id="voMin" type="number" min="0" value="'+(v?v.minOrder:500)+'"></div>'
+    + '<div><label class="lbl">মেয়াদ শেষ (তারিখ, খালি = মেয়াদ নেই)</label><input class="inp" id="voExp" type="date" value="'+expDate+'"></div></div>'
+    + '<label class="lbl">প্রযোজ্য</label><select class="inp" id="voApplies"><option value="all"'+(!v||v.appliesTo==="all"||!v.appliesTo?" selected":"")+'>সব পণ্য</option><option value="some"'+(v&&Array.isArray(v.appliesTo)?" selected":"")+'>নির্দিষ্ট পণ্য (নিচে ID দিন)</option></select>'
+    + '<label class="lbl">পণ্যের ID (কমা দিয়ে, যেমন 1,4,7) — "নির্দিষ্ট পণ্য" হলে</label><input class="inp" id="voIds" value="'+esc(v&&Array.isArray(v.appliesTo)?v.appliesTo.join(","):"")+'" placeholder="1,4,7">'
+    + '<label class="lbl"><input type="checkbox" id="voEnabled" '+(!v||v.enabled!==false?"checked":"")+'> চালু আছে</label>'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" id="voSave" onclick="saveVoucher()">সেভ করুন</button></div>');
+}
+async function saveVoucher(){
+  const code = $("voCode").value.trim().toUpperCase();
+  if(!code || !/^[A-Z0-9]{3,20}$/.test(code)){ toast("সঠিক কোড দিন (বড় হাতের অক্ষর/সংখ্যা, ৩–২০)", true); return; }
+  $("voSave").disabled = true;
+  const exp = $("voExp").value ? new Date($("voExp").value+"T23:59:59").getTime() : 0;
+  const applies = $("voApplies").value === "some"
+    ? $("voIds").value.split(",").map(s=>+s.trim()).filter(n=>n>0)
+    : "all";
+  const obj = {
+    code:code, title:$("voTitle").value.trim(), titleEn:$("voTitleEn").value.trim(),
+    type:$("voType").value, value:Math.max(0, +$("voValue").value||0),
+    minOrder:Math.max(0, +$("voMin").value||0), appliesTo:applies,
+    expiresAt:exp, enabled:$("voEnabled").checked
+  };
+  try{ await dbSet("vouchers/"+code, obj); closeModal(); }
+  catch(e){ $("voSave").disabled = false; }
+}
+function deleteVoucher(code){
+  confirmDlg("ভাউচার মুছবেন?", "“"+code+"” কোডটি মুছে যাবে — কাস্টমার আর ব্যবহার করতে পারবে না।", "মুছে ফেলুন", ()=>dbRemove("vouchers/"+code));
+}
+
+/* ---------- Orders ---------- */
+let ordFilter = "all", ordQuery = "", ordGroup = null;
+const ORD_GROUPS = {new:["checking"], active:["placed","paid","shipped"], delivered:["delivered"]};
+const ORD_GROUP_BN = {new:"নতুন অর্ডার", active:"একটিভ অর্ডার", delivered:"ডেলিভারি হয়েছে"};
+function openOrdersGroup(g){ ordGroup = g; ordFilter = "all"; showView("orders"); }
+function renderOrders(){
+  const all = orderList();
+  const counts = {};
+  all.forEach(o=>{ counts[o.status] = (counts[o.status]||0)+1; });
+  const chips = [["all","সবগুলো ("+all.length+")"],["checking","যাচাই বাকি"],["placed","গৃহীত"],["paid","পেমেন্ট নিশ্চিত"],["shipped","পাঠানো"],["delivered","ডেলিভারি"],["cancelled","বাতিল"]];
+  const list = all.filter(o=>{
+    if(ordGroup && !(ORD_GROUPS[ordGroup]||[]).includes(o.status)) return false;
+    if(ordFilter !== "all" && o.status !== ordFilter) return false;
+    const q = ordQuery.trim().toLowerCase();
+    if(q && !((o.id||"")+((o.customer&&o.customer.phone)||"")+((o.customer&&o.customer.name)||"")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $("view-orders").innerHTML =
+    '<div class="sec-head"><div><h2>অর্ডার ('+all.length+')</h2><p>স্ট্যাটাস বদলালেই কাস্টমারের ফোনে লাইভ আপডেট যাবে</p></div></div>'
+    + (ordGroup ? '<div class="note"><b>দেখানো হচ্ছে: '+esc(ORD_GROUP_BN[ordGroup])+'</b> &nbsp;<button class="btn btn-sm" onclick="ordGroup=null;renderOrders()">সব অর্ডার দেখুন</button></div>' : '')
+    + '<div class="note"><b>কোনো অর্ডার মুছা যাবে না — সব হিস্টরি থাকবে।</b> অর্ডার শুধু স্ট্যাটাস বদলে এগিয়ে যায় (নতুন → একটিভ → ডেলিভারি) বা বাতিল হয় — বাতিল অর্ডারও হিস্টরিতে থেকে যায়।</div>'
+    + '<div class="searchbar"><input class="inp" placeholder="অর্ডার ID / ফোন / নাম খুঁজুন…" value="'+esc(ordQuery)+'" oninput="ordQuery=this.value;renderOrders()"></div>'
+    + '<div class="chips">' + chips.map(c=>'<button class="'+(ordFilter===c[0]?"on":"")+'" onclick="ordGroup=null;ordFilter=\''+c[0]+'\';renderOrders()">'+esc(c[1])+(c[0]!=="all"&&counts[c[0]]?" ("+counts[c[0]]+")":"")+'</button>').join("") + '</div>'
+    + '<div class="card">' + (list.length ? list.map(o=>{
+      return '<div class="item" onclick="openOrderDetail(\''+esc(o.id)+'\')" style="cursor:pointer"><div class="body"><div class="t">'+esc(o.id)+' — '+esc(o.customer?o.customer.name:"")+'</div>'
+        + '<div class="s">'+dstr(o.date)+' • '+(o.items||[]).length+'টি পণ্য • '+esc(o.payMethod||"")+'</div>'
+        + '<div class="s"><b>'+fmt(o.total)+'</b>'+(o.trxId?' • TrxID: '+esc(o.trxId):"")+'</div></div>'
+        + '<span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></div>';
+    }).join("") : '<p class="empty">এই ফিল্টারে কোনো অর্ডার নেই</p>') + '</div>';
+}
+function normTrx(s){ return String(s||"").trim().toUpperCase(); }
+function trxKey(s){ return normTrx(s).replace(/[^A-Z0-9]/g,""); }
+function openOrderDetail(id){
+  const o = ORDERS[id]; if(!o) return;
+  const c = o.customer || {};
+  const items = (o.items||[]).map(i=>'<tr><td>'+esc(i.name)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:right">'+fmt(i.price)+'</td><td style="text-align:right">'+fmt((+i.price||0)*(+i.qty||0))+'</td></tr>').join("");
+  openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button>'
+    + '<h3>অর্ডার '+esc(o.id)+'</h3><p class="muted small">'+dstrFull(o.date)+' • <span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></p>'
+    + '<div class="card" style="margin-top:12px"><h3>কাস্টমার</h3><dl class="kv">'
+    + '<dt>নাম</dt><dd>'+esc(c.name||"")+'</dd>'
+    + '<dt>মোবাইল</dt><dd><a href="tel:'+esc(c.phone||"")+'">'+esc(c.phone||"")+'</a></dd>'
+    + '<dt>ঠিকানা</dt><dd>'+esc(c.address||"")+', '+esc(c.upazila||"")+', '+esc(c.district||"")+'</dd>'
+    + '<dt>এলাকা</dt><dd>'+esc(c.area||"")+'</dd>'
+    + (c.email?'<dt>ইমেইল</dt><dd>'+esc(c.email)+'</dd>':"")
+    + (c.note?'<dt>নোট</dt><dd>'+esc(c.note)+'</dd>':"")
+    + '</dl>'
+    + '<div style="margin-top:10px"><a class="btn btn-green" style="white-space:nowrap" target="_blank" rel="noopener" href="https://wa.me/'+esc(String(c.phone||"").replace(/^0/,"880"))+'">'+IC.wa+' WhatsApp-এ মেসেজ</a></div></div>'
+    + '<div class="card"><h3>পণ্য</h3><table class="tbl"><tr><th>পণ্য</th><th style="text-align:center">পরিমাণ</th><th style="text-align:right">দাম</th><th style="text-align:right">মোট</th></tr>'+items+'</table>'
+    + '<dl class="kv" style="margin-top:10px"><dt>সাবটোটাল</dt><dd>'+fmt(o.subtotal)+'</dd>'
+    + (o.discount?'<dt>ছাড়'+(o.promoCode?' ('+esc(o.promoCode)+')':"")+'</dt><dd>−'+fmt(o.discount)+'</dd>':"")
+    + '<dt>ডেলিভারি চার্জ</dt><dd>'+(o.delivery===0?"ফ্রি":fmt(o.delivery))+'</dd>'
+    + '<dt>মোট</dt><dd>'+fmt(o.total)+'</dd></dl></div>'
+    + '<div class="card"><h3>পেমেন্ট</h3><dl class="kv">'
+    + '<dt>মাধ্যম</dt><dd>'+esc(o.payMethod||"")+'</dd>'
+    + '<dt>আগে দেওয়া</dt><dd>'+fmt(o.paidNow||0)+'</dd>'
+    + (o.trxId?'<dt>TrxID</dt><dd>'+esc(o.trxId)+'</dd><dt>প্রেরকের নম্বর</dt><dd>'+esc(o.sender||"")+'</dd>':"")
+    + '</dl>'
+    + (o.trxId ? '<div style="margin-top:10px"><button class="btn" id="trxCheckBtn" onclick="checkTrx(\''+esc(o.id)+'\')">TrxID যাচাই করুন</button> <span class="small muted" id="trxCheckOut"></span></div>' : '<p class="small muted" style="margin-top:8px">এই অর্ডারে কোনো TrxID নেই (ফ্রি ডেলিভারি / COD)।</p>')
+    + '</div>'
+    + '<div class="card"><h3>স্ট্যাটাস বদলান</h3><p class="small muted">বদলালেই কাস্টমারের অর্ডার ট্র্যাকিংয়ে লাইভ আপডেট যাবে</p><div class="ord-status-btns">'
+    + (o.status==="checking" ? '<button class="btn btn-green" onclick="setOrderStatus(\''+esc(o.id)+'\',\'paid\')">পেমেন্ট নিশ্চিত করুন</button>' : "")
+    + (["checking","placed","paid"].includes(o.status) ? '<button class="btn btn-brand" onclick="setOrderStatus(\''+esc(o.id)+'\',\'shipped\')">পাঠানো হয়েছে</button>' : "")
+    + (o.status==="shipped" ? '<button class="btn btn-brand" onclick="setOrderStatus(\''+esc(o.id)+'\',\'delivered\')">ডেলিভারি হয়েছে</button>' : "")
+    + (o.status!=="cancelled" && o.status!=="delivered" ? '<button class="btn btn-danger" onclick="setOrderStatus(\''+esc(o.id)+'\',\'cancelled\')">বাতিল করুন</button>' : "")
+    + '</div></div>');
+}
+async function checkTrx(id){
+  const o = ORDERS[id]; if(!o || !o.trxId) return;
+  const btn = $("trxCheckBtn"), out = $("trxCheckOut");
+  btn.disabled = true; out.textContent = "যাচাই হচ্ছে…";
+  try{
+    const snap = await FB.db.ref("usedTrxIds/"+trxKey(o.trxId)).once("value");
+    if(snap.exists()){
+      const v = snap.val();
+      out.innerHTML = 'এই TrxID দিয়েই অর্ডার করা হয়েছে' + (v && v.orderId ? ' — অর্ডার: <b>'+esc(v.orderId)+'</b>' : '') + (v && v.orderId === o.id ? ' (এই অর্ডারই)' : ' <b style="color:#dc2626">— সতর্ক: অন্য অর্ডারের TrxID!</b>');
+    } else {
+      out.textContent = "এই TrxID Firebase-এ পাওয়া যায়নি — কাস্টমার হয়তো ভুল লিখেছে, বা অ্যাপ থেকে রেকর্ড হয়নি। bKash/Nagad/Rocket অ্যাপে মিলিয়ে দেখুন।";
+    }
+  }catch(e){ out.textContent = "যাচাই হয়নি — ইন্টারনেট দেখুন।"; }
+  btn.disabled = false;
+}
+function setOrderStatus(id, st){
+  const labels = {paid:"পেমেন্ট নিশ্চিত", shipped:"পাঠানো হয়েছে", delivered:"ডেলিভারি হয়েছে", cancelled:"বাতিল"};
+  confirmDlg("স্ট্যাটাস বদলাবেন?", "অর্ডার "+id+" → “"+labels[st]+"”। কাস্টমার লাইভ দেখতে পাবে।", "হ্যাঁ, বদলান", ()=>{
+    FB.db.ref("orders/"+id+"/status").set(st).then(()=>{ toast("স্ট্যাটাস বদলে গেছে"); closeModal(); })
+      .catch(e=>toast("বদলানো যায়নি: "+(e.message||e.code), true));
+  });
+}
+
+/* ---------- Reviews ---------- */
+function renderReviews(){
+  const rows = [];
+  Object.keys(REVIEWS).forEach(pid=>{
+    const per = REVIEWS[pid] || {};
+    Object.keys(per).forEach(k=>{ if(per[k]) rows.push({pid:pid, key:k, r:per[k]}); });
+  });
+  rows.sort((a,b)=>(+b.r.date||0)-(+a.r.date||0));
+  $("view-reviews").innerHTML =
+    '<div class="sec-head"><div><h2>রিভিউ ('+rows.length+')</h2><p>কাস্টমারদের রিভিউ — মুছলে সবার ফোন থেকে চলে যাবে</p></div></div>'
+    + '<div class="card">' + (rows.length ? rows.map(x=>{
+      const p = PRODUCTS[x.pid];
+      return '<div class="item"><div class="body"><div class="t">'+esc(prodName(p)||("পণ্য #"+x.pid))+' — '+esc(x.r.name||"")+' <span style="color:#f0a500;display:inline-flex;vertical-align:-2px">'+IC.star.replace("<svg", "<svg width=\"13\" height=\"13\"")+'</span>'+(x.r.stars||5)+'</div>'
+        + '<div class="s">'+esc(x.r.text||"")+'</div>'
+        + '<div class="s">'+(x.r.date?dstr(x.r.date):"")+(x.r.photos&&x.r.photos.length?' • '+x.r.photos.length+'টি ছবি':"")+(x.r.approved===false?' • <span class="badge grey">অনুমোদন বাকি</span>':"")+'</div></div>'
+        + '<div class="acts">'
+        + (x.r.approved===false ? '<button class="btn btn-sm btn-green" onclick="approveReview(\''+esc(x.pid)+'\',\''+esc(x.key)+'\',true)">অনুমোদন</button>' : '<button class="btn btn-sm" onclick="approveReview(\''+esc(x.pid)+'\',\''+esc(x.key)+'\',false)">লুকান</button>')
+        + '<button class="icon-btn danger" onclick="deleteReview(\''+esc(x.pid)+'\',\''+esc(x.key)+'\')">'+IC.trash+'</button></div></div>';
+    }).join("") : '<p class="empty">এখনো কোনো রিভিউ আসেনি</p>') + '</div>'
+    + '<div class="note"><b>নোট:</b> "লুকান" চাপলে রিভিউতে অনুমোদন-বাকি চিহ্ন বসে (পরের সাইট আপডেটে লুকানো রিভিউ দেখা যাবে না)। এখনই পুরোপুরি সরাতে চাইলে মুছে ফেলুন।</div>';
+}
+function approveReview(pid, key, ok){
+  FB.db.ref("reviews/"+pid+"/"+key+"/approved").set(ok)
+    .then(()=>toast(ok?"রিভিউ অনুমোদিত":"রিভিউ লুকানো হয়েছে"))
+    .catch(e=>toast("হয়নি: "+(e.message||e.code), true));
+}
+function deleteReview(pid, key){
+  confirmDlg("রিভিউ মুছবেন?", "এই রিভিউটি মুছে যাবে।", "মুছে ফেলুন", ()=>dbRemove("reviews/"+pid+"/"+key));
+}
+
+/* ---------- Q&A ---------- */
+function renderQA(){
+  const rows = [];
+  Object.keys(QA||{}).forEach(pid=>{
+    const per = QA[pid] || {};
+    Object.keys(per).forEach(k=>{ if(per[k]) rows.push({pid:pid, key:k, q:per[k]}); });
+  });
+  $("view-qa").innerHTML =
+    '<div class="sec-head"><div><h2>প্রশ্নোত্তর ('+rows.length+')</h2><p>কাস্টমারদের প্রশ্নের উত্তর দিন</p></div></div>'
+    + (rows.length ? '<div class="card">' + rows.map(x=>{
+      return '<div class="item"><div class="body"><div class="t">Q: '+esc(x.q.q||"")+'</div><div class="s">A: '+esc(x.q.a||"উত্তর শীঘ্রই আসবে")+' • '+esc(prodName(PRODUCTS[x.pid])||("পণ্য #"+x.pid))+'</div></div>'
+        + '<div class="acts"><button class="icon-btn" onclick="answerQA(\''+esc(x.pid)+'\',\''+esc(x.key)+'\')">'+IC.edit+'</button>'
+        + '<button class="icon-btn danger" onclick="deleteQA(\''+esc(x.pid)+'\',\''+esc(x.key)+'\')">'+IC.trash+'</button></div></div>';
+    }).join("") + '</div>' : '<p class="empty">এখনো কোনো প্রশ্ন আসেনি</p>')
+    + '<div class="note"><b>জরুরি নোট:</b> বর্তমান কাস্টমার সাইট (v20) প্রশ্ন শুধু কাস্টমারের নিজের ফোনে রাখে (localStorage) — Firebase-এ পাঠায় না। তাই এখানে প্রশ্ন আসবে <b>পরের সাইট আপডেটে</b> প্রশ্ন Firebase-এ লেখা শুরু করলে। ততদিন এই তালিকা খালি থাকবে — এটা সাইটের সীমা, অ্যাডমিনের দোষ নয়।</div>';
+}
+function answerQA(pid, key){
+  const q = (QA[pid]||{})[key]; if(!q) return;
+  openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button><h3>উত্তর দিন</h3>'
+    + '<p style="margin:8px 0"><b>প্রশ্ন:</b> '+esc(q.q||"")+'</p>'
+    + '<label class="lbl">উত্তর</label><textarea class="inp" id="qaAns">'+esc(q.a||"")+'</textarea>'
+    + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" onclick="saveQAAnswer(\''+esc(pid)+'\',\''+esc(key)+'\')">সেভ করুন</button></div>');
+}
+function saveQAAnswer(pid, key){
+  const a = $("qaAns").value.trim();
+  FB.db.ref("qa/"+pid+"/"+key+"/a").set(a).then(()=>{ toast("উত্তর সেভ হয়েছে"); closeModal(); })
+    .catch(e=>toast("হয়নি: "+(e.message||e.code), true));
+}
+function deleteQA(pid, key){
+  confirmDlg("প্রশ্ন মুছবেন?", "এই প্রশ্নটি মুছে যাবে।", "মুছে ফেলুন", ()=>dbRemove("qa/"+pid+"/"+key));
+}
+</script>
+<script>
+/* ---------- Settings ---------- */
+function sVal(k, fb){ return (S[k]!=null && S[k]!=="") ? S[k] : (fb||""); }
+function renderSettings(){
+  $("view-settings").innerHTML =
+    '<div class="sec-head"><div><h2>সেটিংস</h2><p>প্রতিটি বিষয় আলাদা আলাদা অংশে আছে — যে অংশ বদলাবেন, শুধু ওই অংশের "সেভ করুন" চাপুন</p></div></div>'
+    + '<div class="card" id="sec-shop"><h3>১. দোকানের তথ্য</h3><p class="small muted">দোকানের নাম ও ঠিকানা — ফুটার ও হেডারে দেখা যায়</p>'
+    + '<div class="row2"><div><label class="lbl">দোকানের নাম (বাংলা)</label><input class="inp" data-k="shopName" value="'+esc(sVal("shopName","এমআর ইলেকট্রিক শপ"))+'"></div>'
+    + '<div><label class="lbl">দোকানের নাম (English)</label><input class="inp" data-k="shopNameEn" value="'+esc(sVal("shopNameEn","MR Electric Shop"))+'"></div></div>'
+    + '<label class="lbl">আমাদের ঠিকানা (বাংলা)</label><textarea class="inp" data-k="shopAddress">'+esc(sVal("shopAddress","আমাদের ঠিকানা এখানে বসবে"))+'</textarea>'
+    + '<label class="lbl">আমাদের ঠিকানা (English)</label><textarea class="inp" data-k="shopAddressEn">'+esc(sVal("shopAddressEn","Our address goes here"))+'</textarea>'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'shop\')">সেভ করুন</button></div></div>'
+    + '<div class="card" id="sec-footer"><h3>২. ফুটারের লেখা</h3><p class="small muted">ফুটারে লোগোর নিচের পরিচয় লেখা</p>'
+    + '<label class="lbl">ফুটারের পরিচয় লেখা (বাংলা) — সোনালি অংশ</label><textarea class="inp" data-k="footAboutHl">'+esc(sVal("footAboutHl","বাংলাদেশের ক্রেতাদের জন্য আসল ইলেকট্রিক্যাল পণ্যের বিশ্বস্ত অনলাইন শপ।"))+'</textarea>'
+    + '<label class="lbl">ফুটারের পরিচয় লেখা (বাংলা) — বাকি অংশ</label><textarea class="inp" data-k="footAbout">'+esc(sVal("footAbout","ফ্যান, লাইট, সুইচ, তারসহ সবকিছু এক জায়গায় — সহজ অর্ডার, নিরাপদ পেমেন্ট, সারা দেশে ডেলিভারি।"))+'</textarea>'
+    + '<label class="lbl">ফুটারের পরিচয় লেখা (English) — সোনালি অংশ</label><textarea class="inp" data-k="footAboutHlEn">'+esc(sVal("footAboutHlEn","A trusted online shop for genuine electrical products, for customers across Bangladesh."))+'</textarea>'
+    + '<label class="lbl">ফুটারের পরিচয় লেখা (English) — বাকি অংশ</label><textarea class="inp" data-k="footAboutEn">'+esc(sVal("footAboutEn","Fans, lights, switches, wires and more — all in one place, with easy ordering, secure payment and delivery nationwide."))+'</textarea>'
+    + '<p class="small muted">ফুটারের লেখা পরের সাইট আপডেট থেকে কার্যকর হবে (বর্তমান সাইটে লেখাটি ফাইলে আছে)।</p>'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'footer\')">সেভ করুন</button></div></div>'
+    + '<div class="card" id="sec-contact"><h3>৩. যোগাযোগ</h3><p class="small muted">WhatsApp নম্বর — কাস্টমার এই নম্বরে মেসেজ পাঠায়</p>'
+    + '<label class="lbl">WhatsApp নম্বর (দেশের কোডসহ)</label><input class="inp" data-k="whatsapp" value="'+esc(sVal("whatsapp","8801XXXXXXXXX"))+'" placeholder="8801XXXXXXXXX">'
+    + '<p class="small muted">হটলাইন নম্বর = বিকাশ নম্বর (৪ নম্বর অংশে বদলান) — হেডলাইন ও ফুটারে ওই নম্বরই দেখা যায়।</p>'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'contact\')">সেভ করুন</button></div></div>'
+    + '<div class="card" id="sec-pay"><h3>৪. পেমেন্ট — বিকাশ</h3><p class="small muted">কাস্টমার ডেলিভারি চার্জ এই বিকাশ নম্বরে পাঠায়</p>'
+    + '<div class="row2"><div><label class="lbl">বিকাশ নম্বর</label><input class="inp" data-k="bkashNumber" value="'+esc(sVal("bkashNumber","01XXXXXXXXX"))+'" placeholder="01XXXXXXXXX"></div>'
+    + '<div><label class="lbl">বিকাশ নাম (অ্যাকাউন্টের নাম)</label><input class="inp" data-k="bkashName" value="'+esc(sVal("bkashName","MR Electric Shop"))+'"></div></div>'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'pay\')">সেভ করুন</button></div></div>'
+    + '<div class="card" id="sec-paymethods"><h3>৫. পেমেন্ট পদ্ধতি</h3><p class="small muted">চেকআউটে কোন পদ্ধতিগুলো দেখা যাবে</p>'
+    + '<div class="tgl-row"><div><b>বিকাশ</b><p>চেকআউটে বিকাশ পেমেন্ট দেখাবে</p></div><label class="tgl"><input type="checkbox" data-k="payBkash" data-t="bool" '+(S.payBkash!==false?"checked":"")+'><i></i></label></div>'
+    + '<div class="tgl-row"><div><b>নগদ</b><p>চেকআউটে নগদ পেমেন্ট দেখাবে</p></div><label class="tgl"><input type="checkbox" data-k="payNagad" data-t="bool" '+(S.payNagad!==false?"checked":"")+'><i></i></label></div>'
+    + '<div class="tgl-row"><div><b>রকেট</b><p>চেকআউটে রকেট পেমেন্ট দেখাবে</p></div><label class="tgl"><input type="checkbox" data-k="payRocket" data-t="bool" '+(S.payRocket!==false?"checked":"")+'><i></i></label></div>'
+    + '<div class="tgl-row"><div><b>ক্যাশ অন ডেলিভারি</b><p>চেকআউটে COD দেখাবে</p></div><label class="tgl"><input type="checkbox" data-k="payCod" data-t="bool" '+(S.payCod!==false?"checked":"")+'><i></i></label></div>'
+    + '<p class="small muted">এই টগলগুলো পরের সাইট আপডেট থেকে কার্যকর হবে — বর্তমান সাইটে (v20) চারটি পদ্ধতিই সবসময় দেখা যায়।</p>'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'paymethods\')">সেভ করুন</button></div></div>'
+    + '<div class="card" id="sec-delivery"><h3>৬. ডেলিভারি ও ফ্রি ডেলিভারি</h3><p class="small muted">ডেলিভারি চার্জ ও ফ্রি ডেলিভারির সীমা</p>'
+    + '<div class="row2"><div><label class="lbl">ঢাকার ভিতরে চার্জ (৳)</label><input class="inp" data-k="deliveryInsideDhaka" data-t="num" type="number" min="0" value="'+(S.deliveryInsideDhaka!=null?S.deliveryInsideDhaka:60)+'"></div>'
+    + '<div><label class="lbl">ঢাকার বাইরে চার্জ (৳)</label><input class="inp" data-k="deliveryOutsideDhaka" data-t="num" type="number" min="0" value="'+(S.deliveryOutsideDhaka!=null?S.deliveryOutsideDhaka:120)+'"></div></div>'
+    + '<div class="tgl-row"><div><b>ফ্রি ডেলিভারি চালু</b><p>বন্ধ থাকলে সব অর্ডারে চার্জ প্রযোজ্য হবে</p></div><label class="tgl"><input type="checkbox" data-k="freeDeliveryEnabled" data-t="bool" '+(S.freeDeliveryEnabled!==false?"checked":"")+'><i></i></label></div>'
+    + '<label class="lbl">ফ্রি ডেলিভারির সীমা (৳ — এই টাকার উপরে অর্ডারে ফ্রি)</label><input class="inp" data-k="freeDeliveryOver" data-t="num" type="number" min="0" value="'+(S.freeDeliveryOver||1000)+'">'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'delivery\')">সেভ করুন</button></div></div>'
+    + '<div class="card" id="sec-social"><h3>৭. সোশ্যাল লিংক</h3><p class="small muted">ফুটারের সোশ্যাল আইকনগুলোর লিংক</p>'
+    + '<label class="lbl">ফুটারের Facebook আইকনের লিংক</label><input class="inp" data-k="devFacebook" value="'+esc(sVal("devFacebook","https://www.facebook.com/share/1KmqhJBwW6/"))+'">'
+    + '<div class="row3"><div><label class="lbl">Instagram লিংক</label><input class="inp" data-k="instagram" value="'+esc(sVal("instagram",""))+'" placeholder="https://instagram.com/…"></div>'
+    + '<div><label class="lbl">YouTube লিংক</label><input class="inp" data-k="youtube" value="'+esc(sVal("youtube",""))+'" placeholder="https://youtube.com/…"></div>'
+    + '<div><label class="lbl">TikTok লিংক</label><input class="inp" data-k="tiktok" value="'+esc(sVal("tiktok",""))+'" placeholder="https://tiktok.com/…"></div></div>'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'social\')">সেভ করুন</button></div></div>'
+    + '<div class="card" id="sec-host"><h3>৮. ছবি হোস্ট</h3><p class="small muted">ছবি আপলোডের হোস্টিং — প্রথমে ImgBB, না হলে Cloudinary</p>'
+    + '<label class="lbl">ImgBB API Key</label><input class="inp" data-k="imgbbApiKey" value="'+esc(sVal("imgbbApiKey",""))+'" placeholder="ImgBB থেকে নেওয়া key" autocomplete="off">'
+    + '<div class="row2"><div><label class="lbl">Cloudinary Cloud Name</label><input class="inp" data-k="cloudinaryCloud" value="'+esc(sVal("cloudinaryCloud","zrqabfjb"))+'"></div>'
+    + '<div><label class="lbl">Cloudinary Upload Preset</label><input class="inp" data-k="cloudinaryPreset" value="'+esc(sVal("cloudinaryPreset","mr-electric-shop"))+'"></div></div>'
+    + '<p class="small muted">ছবি প্রথমে ImgBB-তে যায়, না হলে Cloudinary-তে। দুটোই না চললে ছবি আপলোড হবে না — পুরনো ছবিই থাকবে।</p>'
+    + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'host\')">সেভ করুন</button></div></div>'
+    + '<div class="card"><h3>৯. হেডলাইন, ইন্ট্রো ও পপআপ</h3><p class="small muted">এই তিনটির নিজস্ব এডিটর আছে — নিচের বোতামে যান</p>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" onclick="showView(\'announce\')">হেডলাইন সেট করুন</button><button class="btn" onclick="showView(\'intro\')">ইন্ট্রো সেট করুন</button><button class="btn" onclick="showView(\'popup\')">পপআপ সেট করুন</button></div></div>'
+    + '<div class="card"><h3>পিন বদলান</h3><p class="small muted">এই ডিভাইসে অ্যাডমিন খোলার পিন (বর্তমান পিন জানতে হবে)</p>'
+    + '<div class="row3"><div><label class="lbl">বর্তমান পিন</label><input class="inp" id="pinOld" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>'
+    + '<div><label class="lbl">নতুন পিন</label><input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="৪ সংখ্যা"></div>'
+    + '<div><label class="lbl">&nbsp;</label><button class="btn btn-dark btn-block" onclick="changePin()">পিন বদলান</button></div></div></div>'
+    + '<div class="card"><h3>ডেটা</h3><p class="small muted">ডেমো ক্যাটালগ (২৫ পণ্য, ৮ ক্যাটাগরি, ব্যানার, সেটিংস, ডেমো ভাউচার) Firebase-এ পাঠায় — শুধু খালি জায়গায় লেখে, আসল ডেটা কখনো মুছে না / বদলায় না।</p>'
+    + '<div style="margin-top:10px"><button class="btn" id="seedBtn" onclick="seedData()">সিড ডেটা পাঠান</button></div></div>'
+    + '<div class="card"><h3>অ্যাকাউন্ট</h3><p class="small muted">সাইন ইন করা আছে: <b>'+esc(FB.user?FB.user.email:"")+'</b></p>'
+    + '<div style="margin-top:10px"><button class="btn btn-danger" onclick="signOutAdmin()">সাইন আউট</button></div></div>';
+}
+/* এক অংশের সেভ — শুধু ওই অংশের ফিল্ডগুলোই Firebase /settings-এ লেখে (আলাদা আলাদা) */
+function saveSec(sec){
+  const root = $("sec-"+sec); if(!root) return;
+  const obj = {};
+  root.querySelectorAll("[data-k]").forEach(el=>{
+    const k = el.dataset.k, t = el.dataset.t || "text";
+    if(t === "bool") obj[k] = el.checked;
+    else if(t === "num") obj[k] = Math.max(0, +el.value || 0);
+    else obj[k] = el.value.trim();
+  });
+  dbUpdate("settings", obj);
+}
+
+function changePin(){
+  const oldP = $("pinOld").value.trim(), newP = $("pinNew").value.trim();
+  if(oldP !== getPin()){ toast("বর্তমান পিন ভুল", true); return; }
+  if(!/^[0-9]{4}$/.test(newP)){ toast("নতুন পিন ৪ সংখ্যার হতে হবে", true); return; }
+  setPin(newP);
+  $("pinOld").value = ""; $("pinNew").value = "";
+  toast("পিন বদলে গেছে");
+}
+async function seedData(){
+  const btn = $("seedBtn"); btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
+  try{
+    const checks = await Promise.all(["products","cats","banners","settings","vouchers"].map(async n=>{
+      const s = await FB.db.ref(n).once("value"); return {n:n, empty:!s.exists() || s.val()==null};
+    }));
+    const prodObj = {}; SEED.products.forEach(p=>{ prodObj[p.id] = p; });
+    const catObj = {}; SEED.cats.forEach(c=>{ catObj[c.id] = c; });
+    const vObj = {}; DEMO_VOUCHERS.forEach(v=>{ vObj[v.code] = v; });
+    const jobs = [];
+    checks.forEach(c=>{
+      if(!c.empty) return;
+      if(c.n === "products") jobs.push(FB.db.ref("products").set(prodObj));
+      if(c.n === "cats") jobs.push(FB.db.ref("cats").set(catObj));
+      if(c.n === "banners") jobs.push(FB.db.ref("banners").set({hero:SEED.hero, ad:SEED.ads}));
+      if(c.n === "settings") jobs.push(FB.db.ref("settings").set(SEED.settings));
+      if(c.n === "vouchers") jobs.push(FB.db.ref("vouchers").set(vObj));
+    });
+    await Promise.all(jobs);
+    toast(jobs.length ? "সিড ডেটা পাঠানো হয়েছে ("+jobs.length+"টি খালি জায়গায়)" : "সব জায়গায় ডেটা আছেই — কিছু বদলানো হয়নি");
+  }catch(e){ toast("সিড পাঠানো যায়নি: "+(e.message||e.code), true); }
+  btn.disabled = false; btn.textContent = "সিড ডেটা পাঠান";
+}
+
+/* ---------- Boot ---------- */
+document.addEventListener("DOMContentLoaded", ()=>{
+  fbInit();
+  $("pin0").focus();
+});
+</script>
+</body>
+</html>
