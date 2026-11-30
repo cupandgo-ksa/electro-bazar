@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");else{try{var __s=JSON.parse(localStorage.getItem("eb_settings_v1")||"{}");if(__s&&__s.defaultLang==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}}}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);var __is=false;try{__is=!!sessionStorage.getItem("eb_intro_shown_v1");}catch(e){}if(__ty==="back_forward"||__ty===2||__ty==="reload"||__ty===1||__is)document.documentElement.classList.add("eb-no-intro");window.__bootHist=null;try{window.__bootHist=history.state||null;}catch(e){}}catch(e){}</script>
+<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");else{try{var __s=JSON.parse(localStorage.getItem("eb_settings_v1")||"{}");if(__s&&__s.defaultLang==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}}}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);var __is=false;try{__is=!!sessionStorage.getItem("eb_intro_shown_v1");}catch(e){}var __lk=false;try{__lk=!!new URLSearchParams(location.search).get("order");}catch(e){}if(__ty==="back_forward"||__ty===2||__ty==="reload"||__ty===1||__is||__lk)document.documentElement.classList.add("eb-no-intro");window.__bootHist=null;try{window.__bootHist=history.state||null;}catch(e){}}catch(e){}</script>
 <style>
 /* ============ MR Electric Shop — single-file marketplace (v1) ============ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -59,11 +59,31 @@ main>section:not(#view-home){padding-top:16px}
 .ts-dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;z-index:1}
 .ts-dot svg{width:13px;height:13px}
 .tstep.done .ts-dot{background:linear-gradient(135deg,#f8b603,#f0a500);border-color:transparent}
-.tstep.active .ts-dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 4px rgba(248,182,3,.25)}
+.tstep.active .ts-dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 4px rgba(248,182,3,.25);animation:tsPulse 2.2s ease-out infinite}
+/* v31: the CURRENT (latest reached) step breathes — a soft gold ring expands and fades, so the timeline feels live. Done steps keep their gold check and stay calm. */
+@keyframes tsPulse{0%{box-shadow:0 0 0 4px rgba(248,182,3,.30),0 0 0 4px rgba(248,182,3,.45)}70%{box-shadow:0 0 0 4px rgba(248,182,3,.30),0 0 0 13px rgba(248,182,3,0)}100%{box-shadow:0 0 0 4px rgba(248,182,3,.30),0 0 0 4px rgba(248,182,3,0)}}
 .tstep.pending{opacity:.55}
 .ts-body b{display:block;font-size:14px}
 .ts-body span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .track-cancel{border:1.5px solid var(--red);background:rgba(220,38,38,.08);color:var(--red);border-radius:12px;padding:12px;font-weight:700;font-size:14px;margin:6px 0 12px}
+/* v31: QR order lookup — loading dots (same gold dots as the intro loader) */
+.lookup-dots{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.lookup-dots span{width:9px;height:9px;border-radius:50%;background:#f8b603;animation:dots3 1.2s ease-in-out infinite}
+.lookup-dots span:nth-child(2){animation-delay:.15s}
+.lookup-dots span:nth-child(3){animation-delay:.3s}
+/* ---- v32: customer inbox (chat with the shop) ---- */
+.btn.inbox-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.inbox-dot{position:absolute;top:7px;right:14px;width:10px;height:10px;border-radius:50%;background:#f8b603;box-shadow:0 0 0 3px rgba(248,182,3,.25);animation:tsPulse 2.2s ease-out infinite}
+.inbox-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;max-height:52vh;overflow-y:auto;padding:2px}
+.inbox-msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;word-break:break-word}
+.inbox-msg.mine{align-self:flex-end;background:linear-gradient(135deg,#f8b603,#f0a500);color:#141414;border-bottom-right-radius:4px}
+.inbox-msg.theirs{align-self:flex-start;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-bottom-left-radius:4px}
+.inbox-msg .im-meta{display:block;font-size:11px;opacity:.65;margin-top:4px}
+.inbox-composer{display:flex;gap:8px;align-items:center}
+.inbox-composer input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;outline:none;background:var(--card);color:var(--ink);font-size:14px}
+.inbox-composer input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(248,182,3,.18)}
+.inbox-send{flex:none;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#f8b603,#f0a500);color:#141414;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer}
+.inbox-send:disabled{opacity:.5;cursor:default}
 body{font-family:"Inter","Noto Sans Bengali","Hind Siliguri","SolaimanLipi","Bangla MN","Noto Sans Bengali UI",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
 img{max-width:100%;display:block}
 button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -770,7 +790,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
 .tm-track .tm-dot{color:var(--gold);margin-right:18px;font-weight:800}
 @keyframes tmScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .home-trust:hover .tm-track,.home-trust:active .tm-track{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.tm-track,.ann-track{animation:none}.pimg img,.hero-slide img,.ad-slide img,.cc-img img,.ccard-img img,.g-main img,.g-thumbs img{animation:none}.bell-btn .ic,.pay-first-notice,.free-badge,.badge-bump,.cart-wiggle{animation:none}.header-top .logo::after{animation:none}.intro-ov-inner{animation:none}.intro-ov-loading .ld-dot,.intro-fb-logo,.intro-fb-logo-wrap::after{animation:none}#menuBtn .hb i{transition:none}main>section,.view{animation:none}}
+@media (prefers-reduced-motion:reduce){.tm-track,.ann-track{animation:none}.pimg img,.hero-slide img,.ad-slide img,.cc-img img,.ccard-img img,.g-main img,.g-thumbs img{animation:none}.bell-btn .ic,.pay-first-notice,.free-badge,.badge-bump,.cart-wiggle{animation:none}.header-top .logo::after{animation:none}.intro-ov-inner{animation:none}.intro-ov-loading .ld-dot,.intro-fb-logo,.intro-fb-logo-wrap::after{animation:none}#menuBtn .hb i{transition:none}main>section,.view{animation:none}.tstep.active .ts-dot{animation:none}.inbox-dot{animation:none}}
 /* ---- 5b. WA float smaller + hides while scrolling down ---- */
 .wa-float{width:44px;height:44px;transition:opacity .25s,transform .25s}
 .wa-float .ic{width:24px;height:24px}
@@ -979,6 +999,19 @@ header .search-wrap button{background:var(--amber);color:#141414}
     <div id="trackViewBox"></div>
   </section>
 
+  <!-- ============ QR ORDER LOOKUP (v31) ============ -->
+  <section id="view-lookup" class="hidden">
+    <div class="section-head"><h2 data-i18n="lookupTitle">Order Details</h2></div>
+    <div id="lookupBox"></div>
+  </section>
+
+  <!-- ============ CUSTOMER INBOX (v32) ============ -->
+  <section id="view-inbox" class="hidden">
+    <div class="section-head"><h2 data-i18n="inboxTitle">Inbox</h2><button class="btn btn-outline" style="width:auto;padding:7px 12px" onclick="showView('checkout')"><span data-i18n="inboxBack">Back to checkout</span></button></div>
+    <p class="sub" data-i18n="inboxSub">Message the shop — we will reply soon.</p>
+    <div id="inboxBox"></div>
+  </section>
+
   <!-- ============ CHECKOUT ============ -->
   <section id="view-checkout" class="hidden">
     <div class="form-card">
@@ -1033,6 +1066,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
       <div class="field" id="senderField"><label data-i18n="senderLabel">Number You Sent Money From *</label><input id="fSender" type="tel" placeholder="01XXXXXXXXX" oninput="updatePayBox()"></div>
       <label class="agree"><input type="checkbox" id="agree"><span data-i18n="agreeText">I have read the rules above and I agree</span></label>
       <button class="btn btn-brand" id="placeOrderBtn" onclick="placeOrder()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> <span data-i18n="confirmOrder">Confirm Order</span></button>
+      <button class="btn btn-outline inbox-btn" id="inboxBtn" onclick="openInbox()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg> <span data-i18n="inboxBtn">Inbox</span><span class="inbox-dot hidden" id="inboxDot"></span></button>
       <p class="secure-line"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span data-i18n="secureOrder">Your order is safe & secure</span></p>
       <p class="hint" style="text-align:center;margin-top:10px" data-i18n="checkoutNote">Our team will call to confirm after you order. Delivery charge/payment is taken in advance to avoid fake orders.</p>
     </div>
@@ -1561,7 +1595,8 @@ howtoLink:"কীভাবে অর্ডার করবেন", trackingLink:
 returnLink:"রিটার্ন", refundLink:"রিফান্ড", exchangeLink:"এক্সচেঞ্জ", cancelLink:"বাতিলকরণ", deliveryInfoLink:"ডেলিভারি তথ্য",
 hotline:"হটলাইন:",
 copyright:"© 2026 এমআর ইলেকট্রিক শপ — সর্বস্বত্ব সংরক্ষিত",
-myCart:"আমার কার্ট", menu:"মেনু", home:"হোম", offers:"অফার", trackOrder:"অর্ডার ট্র্যাক করুন", liveTrack:"লাইভ ট্র্যাকিং", liveNow:"লাইভ", viewAllOrders:"সব অর্ডার দেখুন", trackLiveHint:"স্ট্যাটাস বদলালেই এখানে লাইভ আপডেট হবে — রিফ্রেশ লাগবে না",
+myCart:"আমার কার্ট", menu:"মেনু", home:"হোম", offers:"অফার", trackOrder:"অর্ডার ট্র্যাক করুন", liveTrack:"লাইভ ট্র্যাকিং", liveNow:"লাইভ", viewAllOrders:"সব অর্ডার দেখুন",
+lookupTitle:"অর্ডার বিবরণ", lookupLoading:"অর্ডার খোঁজা হচ্ছে…", lookupNotFound:"অর্ডারটি পাওয়া যায়নি", lookupNotFoundSub:"অর্ডার আইডিটি ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।", lookupOffline:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন", lookupRetry:"আবার চেষ্টা করুন", lookupGoShop:"দোকানে যান", lookupCustomer:"কাস্টমার", lookupItems:"পণ্য", lookupAddress:"ঠিকানা", lookupSender:"পাঠানো নম্বর", lookupEach:"প্রতিটি", inboxBtn:"ইনবক্স", inboxTitle:"ইনবক্স", inboxSub:"দোকানকে মেসেজ করুন — আমরা শীঘ্রই উত্তর দেবো।", inboxEmpty:"এখনো কোনো মেসেজ নেই — নিচে লিখে পাঠান।", inboxLoading:"মেসেজ লোড হচ্ছে…", inboxOffline:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন", inboxRetry:"আবার চেষ্টা করুন", inboxPh:"মেসেজ লিখুন…", inboxSend:"পাঠান", inboxYou:"আপনি", inboxShop:"দোকান", inboxNeedName:"আপনার নাম ও মোবাইল নম্বর দিন — দোকান জানবে কে লিখেছে।", inboxNamePh:"আপনার নাম", inboxPhonePh:"মোবাইল নম্বর", inboxSendFail:"মেসেজ পাঠানো যায়নি — আবার চেষ্টা করুন", inboxBack:"চেকআউটে ফিরুন", inboxChange:"বদলান",
 policies:"নীতিমালা", terms:"শর্তাবলী", privacy:"গোপনীয়তা নীতি", returnPolicy:"রিটার্ন নীতি", payment:"পেমেন্ট", contactUs:"যোগাযোগ করুন",
 close:"বন্ধ করুন",
 navHome:"হোম", navShop:"শপ", navWishlist:"উইশলিস্ট", navCart:"কার্ট", navAccount:"অ্যাকাউন্ট", account:"অ্যাকাউন্ট",
@@ -1713,7 +1748,8 @@ howtoLink:"How to Order", trackingLink:"Order Tracking", paymentLink:"Payment", 
 returnLink:"Return", refundLink:"Refund", exchangeLink:"Exchange", cancelLink:"Cancellation", deliveryInfoLink:"Delivery Info",
 hotline:"Hotline:",
 copyright:"© 2026 MR Electric Shop — All rights reserved",
-myCart:"My Cart", menu:"Menu", home:"Home", offers:"Offers", trackOrder:"Track Order", liveTrack:"Live Tracking", liveNow:"LIVE", viewAllOrders:"View All Orders", trackLiveHint:"Status updates live here as the admin changes it — no refresh needed",
+myCart:"My Cart", menu:"Menu", home:"Home", offers:"Offers", trackOrder:"Track Order", liveTrack:"Live Tracking", liveNow:"LIVE", viewAllOrders:"View All Orders",
+lookupTitle:"Order Details", lookupLoading:"Looking up your order…", lookupNotFound:"Order not found", lookupNotFoundSub:"Please check the order ID and try again.", lookupOffline:"No internet connection — please try again", lookupRetry:"Try again", lookupGoShop:"Go to Shop", lookupCustomer:"Customer", lookupItems:"Items", lookupAddress:"Address", lookupSender:"Sender number", lookupEach:"each", inboxBtn:"Inbox", inboxTitle:"Inbox", inboxSub:"Message the shop — we will reply soon.", inboxEmpty:"No messages yet — write below to send.", inboxLoading:"Loading messages…", inboxOffline:"No internet connection — please try again", inboxRetry:"Try again", inboxPh:"Write a message…", inboxSend:"Send", inboxYou:"You", inboxShop:"Shop", inboxNeedName:"Enter your name and mobile so the shop knows who wrote.", inboxNamePh:"Your name", inboxPhonePh:"Mobile number", inboxSendFail:"Message could not be sent — please try again", inboxBack:"Back to checkout", inboxChange:"Change",
 policies:"Policies", terms:"Terms & Conditions", privacy:"Privacy Policy", returnPolicy:"Return Policy", payment:"Payment", contactUs:"Contact Us",
 close:"Close",
 navHome:"Home", navShop:"Shop", navWishlist:"Wishlist", navCart:"Cart", navAccount:"Account", account:"Account",
@@ -1863,7 +1899,7 @@ function setLang(l, persist){
   applyI18nStatic();
   applySettings();
   renderCatCircles(); renderCatPage(); renderHero(); renderAdBanner(); renderProducts(); renderCart(); renderWishlist(); updateWishBadge(); renderFreeStrip(); populateDistricts(); updateUpazilas(); refreshDDLabels();
-  renderAccountOrders(); if(CURRENT_VIEW==="track") renderTrackView(); /* DDDD v20: re-render live tracking + My Orders on language switch */
+  renderAccountOrders(); if(CURRENT_VIEW==="track") renderTrackView(); if(CURRENT_VIEW==="lookup") renderLookupOrder(); if(CURRENT_VIEW==="inbox") renderInbox(); /* DDDD v20: re-render live tracking + My Orders on language switch */
   if(CURRENT_VIEW==="account") renderAccount(); /* v27: profile card text follows the language */
   renderDrawerCats(); renderDrawerAccount(); updatePayBox();
   if(!$("welcomeWrap").classList.contains("hidden")) renderWelcomePopup();
@@ -1999,7 +2035,8 @@ function showView(name, back, opts){
   if(wasHome && name !== "home") HOME_SCROLL_Y = window.scrollY;
   /* DDDD v20: leaving the live tracking view detaches its Firebase listener. */
   if(CURRENT_VIEW==="track" && name!=="track") detachTrackListener();
-  ["home","categories","wishlist","product","cart","account","orders","checkout","confirm","track"].forEach(v=>$("view-"+v).classList.toggle("hidden", v!==name));
+  if(CURRENT_VIEW==="inbox" && name!=="inbox") detachInboxListener(); /* v32: leaving the inbox detaches its Firebase listener. */
+  ["home","categories","wishlist","product","cart","account","orders","checkout","confirm","track","lookup","inbox"].forEach(v=>$("view-"+v).classList.toggle("hidden", v!==name));
   /* FIX 7 v23: NO view-enter animation anymore — a view appears instantly
      and directly when tapped (the old VV rise from below is removed). */
   if(name==="wishlist") renderWishlist();
@@ -2008,13 +2045,15 @@ function showView(name, back, opts){
   if(name==="account") renderAccount();
   if(name==="orders") renderOrders();
   if(name==="checkout") updateCheckout();
+  if(name==="lookup") renderLookupOrder();
+  if(name==="inbox") renderInbox();
   const db = $("detailBar"); if(db) db.classList.toggle("hidden", name!=="product");
   const ft = $("siteFooter"); if(ft) ft.classList.toggle("hidden", name!=="home");
   const bn = $("bottomNav"); if(bn) bn.classList.toggle("hidden", name==="product");
-  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active", b.dataset.nav===({home:"home",categories:"shop",wishlist:"wishlist",product:"shop",cart:"cart",account:"account",orders:"account",checkout:"cart",confirm:"cart",track:"account"}[name]||"home")));
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active", b.dataset.nav===({home:"home",categories:"shop",wishlist:"wishlist",product:"shop",cart:"cart",account:"account",orders:"account",checkout:"cart",confirm:"cart",track:"account",inbox:"cart"}[name]||"home")));
   document.body.classList.toggle("detail-mode", name==="product");
   document.body.classList.toggle("no-home-chrome", name!=="home");
-  document.body.classList.toggle("hide-wa", ["cart","checkout","confirm"].indexOf(name)>=0);
+  document.body.classList.toggle("hide-wa", ["cart","checkout","confirm","inbox"].indexOf(name)>=0); /* v32: the floating WhatsApp button must not cover the inbox composer */
   /* AAAA v20: push a history entry per view change (not when coming from popstate).
      v24: {replace:true} (Home tab) replaces the current entry instead — going
      home is a reset, not a step, so back from home must not return to the
@@ -2044,6 +2083,11 @@ function showView(name, back, opts){
   } else if(!(opts && opts.skipScroll)){
     window.scrollTo({top:0, behavior:"instant"});
   }
+  /* v31: leaving the QR lookup view — drop the ?order param from the
+     URL so a later refresh lands on the normal site, not the lookup. */
+  if(name !== "lookup"){
+    try{ if((location.search||"").indexOf("order=") >= 0) history.replaceState(history.state, "", location.pathname + (location.hash||"")); }catch(e){}
+  }
   saveNavState(); /* v30: remember this view + params + scroll for a reload */
 }
 function goHome(){
@@ -2060,7 +2104,7 @@ function goHome(){
    and leaves the site. There are NO in-app back buttons in the inner views. */
 let CURRENT_VIEW = "home";
 let HOME_SCROLL_Y = 0; /* v23 (FIX 2): home scroll position, restored on phone-back to home */
-const EB_VIEWS = ["home","categories","wishlist","product","cart","account","orders","checkout","confirm","track"];
+const EB_VIEWS = ["home","categories","wishlist","product","cart","account","orders","checkout","confirm","track","lookup","inbox"];
 /* v24: is this load a back/forward traversal (an earlier load of the site
    in the same tab)? The intro must never show on such a load. */
 function isBackForwardNav(){
@@ -2099,6 +2143,7 @@ function markIntroShown(){
 function navParamsFor(view){
   if(view === "product") return {id: currentDetailId};
   if(view === "track") return {id: trackOrderId};
+  if(view === "lookup") return {id: lookupOrderId};
   if(view === "home") return {f: currentFilter, q: currentQuery};
   return {};
 }
@@ -2127,6 +2172,7 @@ function goToView(view, params, fromPop, applyHome){
     return false;
   }
   if(view === "track" && params.id){ openTrackView(params.id, {fromRestore:true}); return true; }
+  if(view === "lookup"){ if(params.id){ showLookupOrder(params.id, {fromRestore:true}); return true; } return false; }
   if(view === "home" && applyHome){
     if(params.f && params.f !== currentFilter) currentFilter = params.f;
     if(typeof params.q === "string" && params.q !== currentQuery) currentQuery = params.q;
@@ -3292,6 +3338,7 @@ function updatePayBox(){
     + '<div class="sum-row total"><span>'+esc(t("grandTotal"))+'</span><b>'+fmt(tot2.total)+'</b></div>';
   }
   renderPromoStatus();
+  checkInboxUnread(); /* v32: refresh the inbox unread dot when checkout renders */
   refreshPlaceBtn();
 }
 let lastOrder = null;
@@ -3983,8 +4030,159 @@ function renderTrackView(){
     + ((o.discount||0)>0 ? '<div class="sum-row"><span>'+esc(t("discLine"))+(o.promoCode?' ('+esc(o.promoCode)+')':'')+'</span><b style="color:var(--green)">−'+fmt(o.discount)+'</b></div>' : '')
     + '<div class="sum-row"><span>'+esc(t("deliveryChargeLbl"))+'</span><b>'+((o.delivery||0)===0?esc(t("free")):fmt(o.delivery))+'</b></div>'
     + '<div class="sum-row"><span>'+esc(t("total"))+'</span><b>'+fmt(o.total)+'</b></div>'
-    + '<div style="margin-top:8px;font-size:13px;color:var(--muted)">'+items+'</div></div>'
-    + '<p class="hint" style="text-align:center;margin-top:12px">'+esc(t("trackLiveHint"))+'</p>';
+    + '<div style="margin-top:8px;font-size:13px;color:var(--muted)">'+items+'</div></div>';
+}
+
+
+/* ---------- Customer Inbox (v32) ---------- */
+/* The customer messages the shop from checkout. Thread key = the
+   customer's device id (eb_device_id), so the thread survives without
+   any sign-in. Messages live at /inbox/<threadId>/messages/<msgId>:
+   {from:"customer"|"admin", name, phone, text, ts}. The shop's replies
+   show as "দোকান" (Shop) — the public page never says "admin". */
+let inboxRef = null, inboxMsgs = [], inboxTimer = null;
+let inboxLoaded = false, inboxOffline = false, inboxEditingIdentity = false;
+function inboxThreadId(){ return getDeviceId(); }
+function getInboxIdentity(){
+  try{ const raw = localStorage.getItem("eb_inbox_id_v1"); if(raw){ const o = JSON.parse(raw); if(o && o.name && o.phone) return o; } }catch(e){}
+  if(custUser && custProfile && custProfile.name && custProfile.phone) return {name: custProfile.name, phone: custProfile.phone};
+  try{ const last = (ORDERS && ORDERS[0] && ORDERS[0].customer) ? ORDERS[0].customer : null; if(last && last.name && last.phone) return {name: last.name, phone: last.phone}; }catch(e){}
+  return null;
+}
+function saveInboxIdentity(name, phone){
+  try{ localStorage.setItem("eb_inbox_id_v1", JSON.stringify({name: name, phone: phone})); }catch(e){}
+}
+function getInboxSeen(){ try{ return +(localStorage.getItem("eb_inbox_seen_v1")||"0")||0; }catch(e){ return 0; } }
+function setInboxSeen(ts){ try{ localStorage.setItem("eb_inbox_seen_v1", String(ts||Date.now())); }catch(e){} }
+function openInbox(){ showView("inbox"); }
+function inboxMsgTime(ts){
+  try{ return ts ? new Date(ts).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"}) : ""; }catch(e){ return ""; }
+}
+function renderInboxIdentity(){
+  const wrap = $("inboxIdentityWrap"); if(!wrap) return;
+  const id = getInboxIdentity();
+  if(id && !inboxEditingIdentity){
+    wrap.innerHTML = '<p class="hint" style="text-align:center;margin:0 0 10px">'+esc(id.name)+' · '+esc(id.phone)+' — <a href="javascript:void(0)" onclick="editInboxIdentity()" style="color:var(--gold);font-weight:700">'+esc(t("inboxChange"))+'</a></p>';
+    return;
+  }
+  wrap.innerHTML = '<div class="form-card" style="margin:0 0 12px"><p class="sub" style="margin:0 0 10px">'+esc(t("inboxNeedName"))+'</p>'
+    + '<div class="field" style="margin-bottom:8px"><input id="inboxIdName" placeholder="'+esc(t("inboxNamePh"))+'" maxlength="60" value="'+esc(id?id.name:"")+'"></div>'
+    + '<div class="field"><input id="inboxIdPhone" type="tel" placeholder="'+esc(t("inboxPhonePh"))+'" maxlength="15" value="'+esc(id?id.phone:"")+'"></div></div>';
+}
+function editInboxIdentity(){ inboxEditingIdentity = true; renderInboxIdentity(); const n = $("inboxIdName"); if(n) n.focus(); }
+function renderInboxMessages(){
+  const list = $("inboxList"); if(!list) return;
+  if(!inboxLoaded){
+    list.innerHTML = '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("inboxLoading"))+'</p><div class="lookup-dots"><span></span><span></span><span></span></div></div>';
+    return;
+  }
+  if(inboxOffline){
+    list.innerHTML = '<div class="form-card" style="text-align:center"><p style="font-weight:800;font-size:17px">'+esc(t("inboxOffline"))+'</p><button class="btn btn-brand" style="margin-top:10px" onclick="renderInbox()">'+esc(t("inboxRetry"))+'</button></div>';
+    return;
+  }
+  const msgs = inboxMsgs.slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  if(!msgs.length){
+    list.innerHTML = '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("inboxEmpty"))+'</p></div>';
+    return;
+  }
+  list.innerHTML = msgs.map(function(m){
+    const mine = m.from === "customer";
+    return '<div class="inbox-msg '+(mine?"mine":"theirs")+'">'+esc(m.text||"")+'<span class="im-meta">'+esc(mine?t("inboxYou"):t("inboxShop"))+' · '+esc(inboxMsgTime(m.ts))+'</span></div>';
+  }).join("");
+  list.scrollTop = list.scrollHeight;
+  /* The customer is looking at the thread — the newest shop reply is seen now. */
+  const lastAdmin = msgs.filter(function(m){ return m.from==="admin"; }).pop();
+  if(lastAdmin && lastAdmin.ts) setInboxSeen(lastAdmin.ts);
+  updateInboxBadge();
+}
+function renderInbox(){
+  const box = $("inboxBox"); if(!box) return;
+  /* Preserve drafts across rebuilds (language switch). */
+  const draft = $("inboxInput") ? $("inboxInput").value : "";
+  const dName = $("inboxIdName") ? $("inboxIdName").value : "";
+  const dPhone = $("inboxIdPhone") ? $("inboxIdPhone").value : "";
+  box.innerHTML = '<div class="inbox-list" id="inboxList"></div>'
+    + '<div id="inboxIdentityWrap"></div>'
+    + '<div class="inbox-composer"><input id="inboxInput" placeholder="'+esc(t("inboxPh"))+'" maxlength="500" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendInboxMessage();}"><button class="inbox-send" id="inboxSendBtn" onclick="sendInboxMessage()" aria-label="'+esc(t("inboxSend"))+'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button></div>';
+  renderInboxIdentity();
+  if(draft) $("inboxInput").value = draft;
+  if(dName && $("inboxIdName")) $("inboxIdName").value = dName;
+  if(dPhone && $("inboxIdPhone")) $("inboxIdPhone").value = dPhone;
+  renderInboxMessages();
+  attachInboxListener();
+}
+function attachInboxListener(){
+  detachInboxListener();
+  if(inboxTimer){ clearTimeout(inboxTimer); inboxTimer = null; }
+  const started = Date.now();
+  const tryAttach = function(){
+    if(FB.ready && FB.db){
+      try{
+        inboxRef = FB.db.ref("inbox/"+inboxThreadId()+"/messages");
+        inboxRef.on("value", function(snap){
+          const v = snap.val() || {};
+          inboxMsgs = Object.keys(v).map(function(k){ return v[k]; }).filter(function(m){ return m && m.text; });
+          inboxLoaded = true; inboxOffline = false;
+          renderInboxMessages();
+        }, function(){ inboxOffline = true; inboxLoaded = true; renderInboxMessages(); });
+      }catch(e){ inboxRef = null; inboxOffline = true; inboxLoaded = true; renderInboxMessages(); }
+      return;
+    }
+    /* Firebase SDK still loading (slow phone) — wait a little longer,
+       but never forever: after 15s the inbox is offline. */
+    if(Date.now() - started < 15000){ inboxTimer = setTimeout(tryAttach, 500); return; }
+    inboxOffline = true; inboxLoaded = true; renderInboxMessages();
+  };
+  tryAttach();
+}
+function detachInboxListener(){
+  try{ if(inboxRef) inboxRef.off("value"); }catch(e){}
+  inboxRef = null;
+  if(inboxTimer){ clearTimeout(inboxTimer); inboxTimer = null; }
+}
+function updateInboxBadge(){
+  const dot = $("inboxDot"); if(!dot) return;
+  const seen = getInboxSeen();
+  const hasUnread = inboxMsgs.some(function(m){ return m.from==="admin" && (m.ts||0) > seen; });
+  dot.classList.toggle("hidden", !hasUnread);
+}
+function checkInboxUnread(){
+  /* One-time read for the checkout button badge; silent on any failure —
+     no badge is shown when Firebase is unreachable or the read is denied. */
+  if(!FB.ready || !FB.db) return;
+  try{
+    FB.db.ref("inbox/"+inboxThreadId()+"/messages").once("value").then(function(snap){
+      const v = snap.val() || {};
+      inboxMsgs = Object.keys(v).map(function(k){ return v[k]; }).filter(function(m){ return m && m.text; });
+      inboxLoaded = true; inboxOffline = false;
+      updateInboxBadge();
+      if(CURRENT_VIEW==="inbox") renderInboxMessages();
+    }).catch(function(){ /* denied/offline — no badge, no error */ });
+  }catch(e){}
+}
+function sendInboxMessage(){
+  const input = $("inboxInput"); if(!input) return;
+  const text = (input.value||"").trim();
+  if(!text) return;
+  let id = getInboxIdentity();
+  if(!id || inboxEditingIdentity){
+    const nm = ($("inboxIdName") ? $("inboxIdName").value.trim() : "");
+    const ph = ($("inboxIdPhone") ? $("inboxIdPhone").value.trim() : "");
+    if(!nm || !ph){ toast(t("inboxNeedName")); const f = !nm ? $("inboxIdName") : $("inboxIdPhone"); if(f) f.focus(); return; }
+    saveInboxIdentity(nm, ph);
+    inboxEditingIdentity = false;
+    id = {name: nm, phone: ph};
+    renderInboxIdentity();
+  }
+  if(!FB.ready || !FB.db){ toast(t("inboxOffline")); return; }
+  const btn = $("inboxSendBtn"); if(btn) btn.disabled = true;
+  try{
+    const r = FB.db.ref("inbox/"+inboxThreadId()+"/messages").push({from:"customer", name:id.name, phone:id.phone, text:text, ts:Date.now()});
+    if(r && r.catch) r.catch(function(){ toast(t("inboxSendFail")); });
+    input.value = "";
+    /* The live listener re-renders with the new message. */
+  }catch(e){ toast(t("inboxSendFail")); }
+  setTimeout(function(){ if(btn) btn.disabled = false; }, 600);
 }
 
 /* ---------- Policy / info modal (site theme) ---------- */
@@ -4044,6 +4242,105 @@ function showModal(titleHTML, bodyHTML){
 }
 function closeModal(){ $("modalWrap").classList.add("hidden"); updateScrollLock(); }
 
+
+/* =================================================================
+   v31: QR ORDER LOOKUP — ?order=<ORDER_ID> deep link.
+   The admin invoice carries a QR code encoding
+   https://cupandgo-ksa.github.io/electro-bazar/?order=<ORDER_ID>.
+   Loading the site with ?order= goes STRAIGHT to that order's
+   details (intro skipped, no welcome popup). The order is read
+   directly from Firebase /orders/<id> — the point-read is PUBLIC
+   per the live rules, so no sign-in and no rules change is needed.
+   NEVER a demo/seed fallback here: if Firebase is unreachable the
+   lookup shows the offline message; if the id is unknown it shows
+   the not-found message. Without ?order the site is exactly v30.
+   ================================================================= */
+function getLookupOrderId(){
+  try{
+    var q = new URLSearchParams(location.search).get("order");
+    if(!q) return "";
+    return String(q).trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  }catch(e){ return ""; }
+}
+const LOOKUP_ORDER_ID = getLookupOrderId();
+function isLookupLoad(){ return !!LOOKUP_ORDER_ID; }
+let lookupOrderId = LOOKUP_ORDER_ID || "";
+let lookupTimer = null;
+function showLookupOrder(id, opts){
+  lookupOrderId = String(id||"").trim().toUpperCase();
+  /* v31: a fresh QR load REPLACES the boot entry (back from the order
+     leaves the site, as the scanner came from outside); a restore
+     (back/forward) reuses the entry already in history. */
+  showView("lookup", false, (opts && opts.fromRestore) ? {fromPop:true} : {replace:true});
+}
+function renderLookupLoading(){
+  const box = $("lookupBox"); if(!box) return;
+  box.innerHTML = '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("lookupLoading"))+'</p><div class="lookup-dots"><span></span><span></span><span></span></div></div>';
+}
+function renderLookupNotFound(){
+  const box = $("lookupBox"); if(!box) return;
+  box.innerHTML = '<div class="form-card" style="text-align:center"><p style="font-weight:800;font-size:17px">'+esc(t("lookupNotFound"))+'</p><p class="sub">'+esc(t("lookupNotFoundSub"))+'</p><button class="btn btn-brand" onclick="goHome()">'+esc(t("lookupGoShop"))+'</button></div>';
+}
+function renderLookupOffline(){
+  const box = $("lookupBox"); if(!box) return;
+  box.innerHTML = '<div class="form-card" style="text-align:center"><p style="font-weight:800;font-size:17px">'+esc(t("lookupOffline"))+'</p><button class="btn btn-brand" style="margin-top:10px" onclick="renderLookupOrder()">'+esc(t("lookupRetry"))+'</button> <button class="btn btn-outline" style="margin-top:10px" onclick="goHome()">'+esc(t("lookupGoShop"))+'</button></div>';
+}
+function renderLookupOrder(){
+  const box = $("lookupBox"); if(!box) return;
+  const id = lookupOrderId;
+  if(!id){ renderLookupNotFound(); return; }
+  if(lookupTimer){ clearTimeout(lookupTimer); lookupTimer = null; }
+  renderLookupLoading();
+  const started = Date.now();
+  const tryRead = function(){
+    if(FB.ready && FB.db){
+      FB.db.ref("orders/"+id).once("value").then(function(snap){
+        if(!snap.exists()){ renderLookupNotFound(); return; }
+        renderLookupDetails(snap.val());
+      }).catch(function(){ renderLookupOffline(); });
+      return;
+    }
+    /* Firebase SDK still loading (slow phone) — wait a little longer,
+       but never forever: after 15s the lookup is offline. */
+    if(Date.now() - started < 15000){ lookupTimer = setTimeout(tryRead, 500); return; }
+    renderLookupOffline();
+  };
+  tryRead();
+}
+function renderLookupDetails(o){
+  const box = $("lookupBox"); if(!box) return;
+  if(!o || !o.id){ renderLookupNotFound(); return; }
+  const c = o.customer || {};
+  const addr = [c.address, c.upazila, c.district].filter(function(x){ return x && String(x).trim(); }).join(", ");
+  let dStr = "";
+  try{ dStr = o.date ? new Date(o.date).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"}) : ""; }catch(e){ dStr = ""; }
+  const items = (o.items||[]).map(function(i){
+    const qty = Number(i.qty)||0, price = Number(i.price)||0;
+    return '<div class="sum-row"><span>'+esc(i.name||"")+' × '+qty+'<br><span style="color:var(--muted);font-size:12.5px">'+fmt(price)+' '+esc(t("lookupEach"))+'</span></span><b>'+fmt(price*qty)+'</b></div>';
+  }).join("");
+  const sub = (o.subtotal!=null) ? Number(o.subtotal)||0 : (o.items||[]).reduce(function(s,i){ return s + (Number(i.price)||0)*(Number(i.qty)||0); },0);
+  const tot = (o.total!=null) ? Number(o.total)||0 : sub + (Number(o.delivery)||0) - (Number(o.discount)||0);
+  box.innerHTML = '<div class="order-card"><div class="oc-head"><b>'+esc(o.id)+'</b><span class="status-pill '+(STATUS_CLS[o.status]||"")+'">'+esc(statusText(o.status))+'</span></div>'
+    + (dStr ? '<div class="oc-meta">'+esc(dStr)+'</div>' : '') + '</div>'
+    + '<div class="form-card" style="text-align:left"><h3 style="margin-bottom:8px">'+esc(t("lookupCustomer"))+'</h3>'
+    + '<div class="sum-row"><span>'+esc(t("orderName"))+'</span><b>'+esc(c.name||"—")+'</b></div>'
+    + '<div class="sum-row"><span>'+esc(t("orderMobile"))+'</span><b>'+esc(c.phone||"—")+'</b></div>'
+    + (addr ? '<div class="sum-row"><span>'+esc(t("lookupAddress"))+'</span><b style="text-align:right;max-width:70%">'+esc(addr)+'</b></div>' : '')
+    + '</div>'
+    + '<div class="order-summary"><h3 style="margin-bottom:8px">'+esc(t("lookupItems"))+'</h3>'
+    + items
+    + '<div class="sum-row"><span>'+esc(t("subtotal"))+'</span><b>'+fmt(sub)+'</b></div>'
+    + ((o.discount||0)>0 ? '<div class="sum-row"><span>'+esc(t("discLine"))+(o.promoCode?' ('+esc(o.promoCode)+')':'')+'</span><b style="color:var(--green)">−'+fmt(o.discount)+'</b></div>' : '')
+    + (o.promoCode ? '<div class="sum-row"><span>'+esc(t("promoCodeLbl"))+'</span><b>'+esc(o.promoCode)+'</b></div>' : '')
+    + '<div class="sum-row"><span>'+esc(t("deliveryChargeLbl"))+'</span><b>'+((o.delivery||0)===0?esc(t("free")):fmt(o.delivery))+'</b></div>'
+    + '<div class="sum-row total"><span>'+esc(t("total"))+'</span><b>'+fmt(tot)+'</b></div>'
+    + '<div class="sum-row"><span>'+esc(t("paymentLbl"))+'</span><b>'+payMethodHtml(o)+'</b></div>'
+    + (o.trxId ? '<div class="sum-row"><span>'+esc(t("orderTrx"))+'</span><b>'+esc(o.trxId)+'</b></div>' : '')
+    + (o.sender ? '<div class="sum-row"><span>'+esc(t("lookupSender"))+'</span><b>'+esc(o.sender)+'</b></div>' : '')
+    + '</div>'
+    + '<button class="btn btn-brand" style="width:100%" onclick="goHome()">'+esc(t("lookupGoShop"))+'</button>';
+}
+
 /* ---------- Init ---------- */
 
 /* ---------- v21: intro (logo only) ----------
@@ -4082,8 +4379,9 @@ function maybeShowIntro(){
      v30: same for a reload (pull-to-refresh / refresh button) and
      for any load in a tab where the intro already showed (e.g. the
      Google sign-in redirect return) — the customer stays where
-     they were, the intro never replays. */
-  if(isBackForwardNav() || isReloadNav() || introAlreadyShown()){
+     they were, the intro never replays.
+     v31: same for a QR order lookup (?order=) — the person scanning wants the order details immediately. */
+  if(isBackForwardNav() || isReloadNav() || introAlreadyShown() || isLookupLoad()){
     const __ov = $("introOv"); if(__ov && __ov.parentNode) __ov.parentNode.removeChild(__ov);
     updateScrollLock();
     return;
@@ -4224,6 +4522,7 @@ let welcomeRetries = 0;
 function maybeShowWelcome(){
   const wp = welcomeSettings();
   if(!wp || wp.enabled === false) return; /* CCCC v20: no admin popup set = no popup */
+  if(isLookupLoad()) return; /* v31: QR lookup — no welcome popup, straight to the order */
   try{ if(sessionStorage.getItem("eb_welcome_seen")) return; }catch(e){}
   if(welcomeQueued) return;
   const wrap = $("welcomeWrap"); if(!wrap || !wrap.classList.contains("hidden")) return;
@@ -4282,7 +4581,7 @@ safe(populateDistricts);
 safe(loadBangladeshLocations);
 safe(function(){ FB.init(); });
 safe(function(){ maybeShowIntro(); }); /* v24 (Problem 2): the intro timing must start at boot, not after the Firebase settings round-trip — otherwise the home paints first and the intro pops in late. */
-safe(restoreNavOnLoad); /* v30: on a reload, go straight back to the view (and product / category / order) the customer was on — no intro, no home reset. */
+safe(function(){ if(isLookupLoad()){ showLookupOrder(LOOKUP_ORDER_ID); } else { restoreNavOnLoad(); } }); /* v31: QR lookup (?order=) goes straight to the order details — the normal view restore is skipped. */
 safe(function(){ ensureExitGuard(); }); /* v30: push the exit guard
    only now that restoreNavOnLoad has set CURRENT_VIEW to the real
    restored view — on home it lands above home exactly as before
