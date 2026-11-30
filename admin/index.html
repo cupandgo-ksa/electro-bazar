@@ -315,6 +315,35 @@ table.tbl th{color:var(--muted);font-size:12.5px}
 .searchbar .inp{flex:1}
 .ord-status-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+/* ---------- v8: রিপোর্ট + প্রিন্ট / PDF ---------- */
+#printArea{display:none}
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.rep-box{background:linear-gradient(165deg,#262626,#141414 65%);border:1px solid rgba(248,182,3,.35);border-radius:14px;padding:13px 8px;text-align:center;color:#f5f5f4}
+.rep-box .n{font-size:24px;font-weight:800;line-height:1.15;background:linear-gradient(180deg,#ffe27a,#f8b603 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rep-box .l{font-size:12.5px;color:#d4d4d8;margin-top:3px}
+.rep-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.rep-ctl select,.rep-ctl input[type="date"]{flex:1 1 110px;min-width:0}
+@media print{
+  @page{margin:12mm}
+  body.printing > *:not(#printArea){display:none !important}
+  body.printing #printArea{display:block !important}
+  #printArea{display:block;color:#000;background:#fff;font-size:13px;line-height:1.5}
+  #printArea .inv{max-width:720px;margin:0 auto;padding:4px}
+  #printArea .inv-head{display:flex;align-items:center;gap:12px;border-bottom:3px solid #f8b603;padding-bottom:10px;margin-bottom:12px}
+  #printArea .inv-head img{width:64px;height:64px;object-fit:contain}
+  #printArea .inv-head .shop{font-size:20px;font-weight:800}
+  #printArea .inv-head .sub{font-size:12px;color:#555}
+  #printArea .inv-title{font-size:17px;font-weight:800;margin:2px 0 8px}
+  #printArea table{width:100%;border-collapse:collapse;margin:8px 0}
+  #printArea th,#printArea td{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top}
+  #printArea th{background:#f5f5f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .r{text-align:right}
+  #printArea .c{text-align:center}
+  #printArea .tot{font-weight:800;font-size:15px}
+  #printArea .inv-note{font-size:12px;color:#555;margin-top:10px}
+  #printArea .inv-sec{font-size:14px;font-weight:800;margin:14px 0 4px;border-bottom:1px solid #ddd;padding-bottom:3px}
+  #printArea .badge{display:inline-block;border:1px solid #888;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+}
 </style>
 </head>
 <body>
@@ -332,6 +361,13 @@ table.tbl th{color:var(--muted);font-size:12.5px}
       <input class="ainp" id="authPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" onkeydown="if(event.key==='Enter')authEmailSignIn()">
       <button class="abtn" id="authSignInBtn" onclick="authEmailSignIn()">সাইন ইন</button>
       <div class="auth-links"><a href="#" onclick="showAuthMode('create');return false;">নতুন অ্যাকাউন্ট তৈরি করুন</a><a href="#" onclick="showAuthMode('forgot');return false;">পাসওয়ার্ড ভুলে গেছেন?</a></div>
+      <div id="googleLinkBox" class="hidden" style="margin-top:10px;border:1px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:10px 12px;text-align:left">
+        <div style="font-size:13.5px;font-weight:700;color:#92400e">এই জিমেইলে পাসওয়ার্ড অ্যাকাউন্ট আগেই আছে</div>
+        <div style="font-size:13px;color:#57534e;margin-top:4px"><span id="googleLinkEmail" style="font-weight:700;word-break:break-all"></span> — পাসওয়ার্ড দিয়ে একবার সাইন ইন করলে Google লিংক হয়ে যাবে, এরপর থেকে Google দিয়েই ঢোকা যাবে।</div>
+        <input class="ainp" id="googleLinkPass" type="password" autocomplete="current-password" placeholder="ওই জিমেইলের পাসওয়ার্ড" style="margin-top:8px" onkeydown="if(event.key==='Enter')linkGoogleAccount()">
+        <button class="abtn" id="googleLinkBtn" onclick="linkGoogleAccount()">Google লিংক করুন</button>
+        <div class="auth-links"><a href="#" onclick="hideGoogleLinkBox();authMsgClear();return false;">বাতিল</a></div>
+      </div>
     </div>
     <div id="authModeCreate" class="auth-form hidden">
       <input class="ainp" id="authNewEmail" type="email" inputmode="email" autocomplete="username" placeholder="জিমেইল (ইমেইল)">
@@ -386,6 +422,7 @@ table.tbl th{color:var(--muted);font-size:12.5px}
     <section class="view" id="view-popup"></section>
     <section class="view" id="view-vouchers"></section>
     <section class="view" id="view-orders"></section>
+    <section class="view" id="view-reports"></section>
     <section class="view" id="view-blocked"></section>
     <section class="view" id="view-reviews"></section>
     <section class="view" id="view-qa"></section>
@@ -394,6 +431,7 @@ table.tbl th{color:var(--muted);font-size:12.5px}
   <nav class="bottom-nav" id="bottomNav" aria-label="নিচের মেনু"></nav>
 </div>
 
+<div id="printArea" aria-hidden="true"></div>
 <div id="toast"></div>
 
 <!-- ================= v7: ইন্ট্রো ক্রম — প্রত্যেক এন্ট্রিতে ফুল ইন্ট্রো (লোগো+টাইটেল+ডট, ~২s, ট্যাপে বাদ); তারপর লগইন গেট (সাইন-ইন করা না থাকলে) বা ড্যাশবোর্ড (সাইন-ইন করা থাকলে); নতুন সাইন-ইনের পর শুধু থ্রি-ডট (~১.২s) → ড্যাশবোর্ড ================= -->
@@ -404,6 +442,14 @@ table.tbl th{color:var(--muted);font-size:12.5px}
   </div>
   <div class="admin-intro-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>
 </div>
+<script>/* v7.4: রিলোডে এন্ট্রি ইন্ট্রো বাদ — ফার্স্ট পেইন্টেই লুকানো, যাতে ইন্ট্রোর ঝলক না আসে (maybeShowEntryIntro() একই যাচাই DOMContentLoaded-এও করে) */
+try{
+  var __r74 = false;
+  try{ var __e74 = performance.getEntriesByType && performance.getEntriesByType("navigation"); if(__e74 && __e74[0] && __e74[0].type === "reload") __r74 = true; }catch(e){}
+  if(!__r74){ try{ if(performance.navigation && performance.navigation.type === 1) __r74 = true; }catch(e){} }
+  if(!__r74){ try{ if(sessionStorage.getItem("eb_admin_intro_seen")) __r74 = true; }catch(e){} }
+  if(__r74){ var __ov74 = document.getElementById("adminIntro"); if(__ov74){ __ov74.classList.remove("show"); __ov74.classList.add("hidden"); } }
+}catch(e){}</script>
 <div id="mback" class="mback hidden"><div class="modal" id="modalBox"></div></div>
 <input type="file" id="filePick" accept="image/*" class="hidden">
 <input type="file" id="filePickMulti" accept="image/*" multiple class="hidden">
@@ -457,7 +503,9 @@ const IC = {
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.5 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>',
   upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
   db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
-  ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>'
+  ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20h16"/><path d="M7 20v-7M12 20V6M17 20v-4"/></svg>',
+  print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>'
 };
 
 /* ---------- toast / modal ---------- */
@@ -493,7 +541,7 @@ function fbInit(){
     FB.app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     FB.db = firebase.database(); FB.auth = firebase.auth(); FB.ready = true;
     try{ FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){} /* v7.3: সেশন লোকালি সেভ থাকে — রিফ্রেশে লগইন হারায় না */
-    try{ FB.auth.getRedirectResult().then(function(){}).catch(function(e){ if(e && e.code) authErrShow(authErrText(e)); }); }catch(e){} /* v7.3: Google রিডিরেক্ট থেকে ফিরলে সাইন-ইন সম্পূর্ণ হয় */
+    try{ FB.auth.getRedirectResult().then(function(){}).catch(function(e){ if(e && e.code){ handleGoogleRedirectError(e); authErrShow(authErrText(e)); } }); }catch(e){} /* v7.3: Google রিডিরেক্ট থেকে ফিরলে সাইন-ইন সম্পূর্ণ হয়; v7.4: পাসওয়ার্ড অ্যাকাউন্ট থাকলে লিংক বক্স দেখায় */
     FB.auth.onAuthStateChanged(u=>{ FB.user = u; if(u){ handleAuthedUser(u); } });
     attachListeners(); /* v7.3: সব লিসেনার পেজ লোডেই চালু — সেটিংস দেরিতে এলেও আটকে থাকা সাইন-ইন আবার চেষ্টা হয় */
     setSync("Firebase প্রস্তুত — সাইন ইন করুন");
@@ -533,6 +581,7 @@ function authErrText(e){
   if(e.code === "auth/wrong-password") return "পাসওয়ার্ড ভুল হয়েছে — আবার চেষ্টা করুন";
   if(e.code === "auth/invalid-credential") return "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে — আবার চেষ্টা করুন";
   if(e.code === "auth/email-already-in-use") return "এই ইমেইল দিয়ে অ্যাকাউন্ট আগেই আছে — সাইন ইন করুন";
+  if(e.code === "auth/account-exists-with-different-credential") return "এই জিমেইল দিয়ে পাসওয়ার্ড অ্যাকাউন্ট আগেই খোলা আছে — নিচে পাসওয়ার্ড দিয়ে একবার Google লিংক করুন, তারপর থেকে Google দিয়েই ঢোকা যাবে";
   if(e.code === "auth/weak-password") return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে";
   if(e.code === "auth/too-many-requests") return "অনেকবার ভুল চেষ্টা হয়েছে — কিছুক্ষণ পর আবার চেষ্টা করুন";
   if(e.code === "auth/user-disabled") return "এই অ্যাকাউন্ট বন্ধ করা হয়েছে";
@@ -543,7 +592,7 @@ function authErrText(e){
 function recordAdminSignIn(u){
   if(!FB.db || !u || !u.uid) return;
   var prov = "password"; /* v7.3: Google দিয়ে সাইন-ইন হলে provider "google" */
-  try{ var pd = (u.providerData && u.providerData[0]) || null; if(pd && pd.providerId === "google.com") prov = "google"; }catch(e){}
+  try{ var pds = u.providerData || []; for(var i=0;i<pds.length;i++){ if(pds[i] && pds[i].providerId === "google.com"){ prov = "google"; break; } } }catch(e){} /* v7.4: লিংক করা Google থাকলেও (providerData-তে যেকোনো জায়গায়) "google" ধরা হয় */
   try{ FB.db.ref("admins/"+u.uid).set({email:u.email||"", lastSignIn:Date.now(), provider:prov}).catch(()=>{}); }catch(e){}
 }
 /* v7: নতুন অ্যাকাউন্ট তৈরির রেকর্ড — /admins/<uid> (ব্যর্থ হলে চুপচাপ এড়িয়ে যায়, সাইন-ইন আটকায় না) */
@@ -593,12 +642,43 @@ function showAuthMode(mode){
 function authGoogleSignIn(){
   if(!FB.auth){ authErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
   authMsgClear();
+  hideGoogleLinkBox(); /* v7.4: নতুন Google চেষ্টায় আগের লিংক বক্স সরিয়ে ফেলা */
   try{
     var provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({prompt:"select_account"});
     var p = FB.auth.signInWithRedirect(provider);
-    if(p && p.catch) p.catch(function(e){ authErrShow(authErrText(e)); });
-  }catch(e){ authErrShow(authErrText(e)); }
+    if(p && p.catch) p.catch(function(e){ handleGoogleRedirectError(e); authErrShow(authErrText(e)); });
+  }catch(e){ handleGoogleRedirectError(e); authErrShow(authErrText(e)); }
+}
+/* v7.4: Google লিংক — যেই জিমেইলে পাসওয়ার্ড অ্যাকাউন্ট আগেই আছে, Google দিয়ে ঢুকতে গেলে Firebase "account-exists-with-different-credential" দেয় (তাই Google সাইন-ইন "কাজ করে না" মনে হয়); পাসওয়ার্ড দিয়ে একবার সাইন ইন করে Google লিংক করে নিলে এরপর থেকে Google দিয়েই ঢোকা যায় */
+let _pendingGoogleCred = null, _pendingGoogleEmail = "";
+function handleGoogleRedirectError(e){
+  /* রিডিরেক্ট থেকে ফেরার সময় এই এরর এলে লিংক বক্স দেখায় (পাসওয়ার্ড অ্যাকাউন্ট আছে বলে Google সরাসরি ঢুকতে পারেনি) */
+  if(e && e.code === "auth/account-exists-with-different-credential" && e.credential){
+    _pendingGoogleCred = e.credential; _pendingGoogleEmail = e.email || "";
+    var emEl = $("googleLinkEmail"); if(emEl) emEl.textContent = _pendingGoogleEmail;
+    var bx = $("googleLinkBox"); if(bx) bx.classList.remove("hidden");
+  }
+}
+function hideGoogleLinkBox(){ _pendingGoogleCred = null; _pendingGoogleEmail = ""; var bx = $("googleLinkBox"); if(bx) bx.classList.add("hidden"); var pw = $("googleLinkPass"); if(pw) pw.value = ""; }
+async function linkGoogleAccount(){
+  if(!FB.auth || !_pendingGoogleCred || !_pendingGoogleEmail){ authErrShow("Google লিংক করা যায়নি — আবার Google দিয়ে চেষ্টা করুন"); return; }
+  var pw = (($("googleLinkPass")||{}).value || "");
+  if(!pw){ authErrShow("লিংক করতে পাসওয়ার্ড দিন"); return; }
+  var btn = $("googleLinkBtn"); if(btn){ btn.disabled = true; btn.textContent = "লিংক হচ্ছে…"; }
+  try{
+    var result = await FB.auth.signInWithEmailAndPassword(_pendingGoogleEmail, pw);
+    var u = result && result.user;
+    if(!u) throw new Error("no-user");
+    await u.linkWithCredential(_pendingGoogleCred);
+    hideGoogleLinkBox();
+    _freshSignIn = true; handleAuthedUser(u); /* লিংক হয়ে গেছে — এরপর থেকে Google দিয়েই ঢোকা যাবে */
+  }catch(e){
+    if(e && (e.code === "auth/wrong-password" || e.code === "auth/invalid-credential")) authErrShow("পাসওয়ার্ড ভুল হয়েছে — আবার চেষ্টা করুন");
+    else if(e && e.code === "auth/credential-already-in-use") authErrShow("এই Google অ্যাকাউন্ট অন্য অ্যাকাউন্টে লিংক করা আছে");
+    else authErrShow(authErrText(e));
+  }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = "Google লিংক করুন"; } }
 }
 async function authEmailSignIn(){
   if(!FB.auth){ authErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
@@ -662,7 +742,10 @@ function afterAuth(){
   $("app").classList.remove("hidden");
   setSync("সংযুক্ত", true);
   buildNav();
-  showView("dash", {replace:true});
+  /* v7.4: রিলোডে যে ভিউতে ছিল সেখানেই ফেরা — history.state.view থেকে (মোডাল/ড্রয়ার ফ্ল্যাগ উপেক্ষা করে; ওগুলো রিস্টোর হয় না, বন্ধই থাকে) */
+  var __rv = "dash";
+  try{ var __st = history.state || {}; if(__st.view && __st.view !== "dash" && $("view-"+__st.view)) __rv = __st.view; }catch(e){}
+  showView(__rv, {replace:true});
   if(_freshSignIn){
     /* v7: এইমাত্র সাইন-ইন — এন্ট্রি ইন্ট্রো সরিয়ে শুধু থ্রি-ডট (~১.২s), তারপর ড্যাশবোর্ড — ডেটা নিচেই লোড হচ্ছে */
     _freshSignIn = false; introHide(); showSignInDots();
@@ -670,7 +753,7 @@ function afterAuth(){
   /* v7: সেভড সেশন (রিফ্রেশ) — ফুল এন্ট্রি ইন্ট্রো (লোগো+টাইটেল+ডট) তার ২s টাইমারেই ফেড হবে; ড্যাশবোর্ড নিচে লোড হচ্ছে */
 }
 
-/* ---------- v7: ইন্ট্রো ক্রম — প্রত্যেক এন্ট্রিতে ফুল ইন্ট্রো (লোগো+টাইটেল+ডট, ~২s) → তারপর গেট (সাইন-ইন করা না থাকলে) বা ড্যাশবোর্ড (সাইন-ইন করা থাকলে); নতুন সাইন-ইনের পর শুধু থ্রি-ডট (~১.২s) → ড্যাশবোর্ড ----------
+/* ---------- v7: ইন্ট্রো ক্রম — ফ্রেশ এন্ট্রিতে ফুল ইন্ট্রো (লোগো+টাইটেল+ডট, ~২s) → তারপর গেট (সাইন-ইন করা না থাকলে) বা ড্যাশবোর্ড (সাইন-ইন করা থাকলে); নতুন সাইন-ইনের পর শুধু থ্রি-ডট (~১.২s) → ড্যাশবোর্ড; v7.4: রিলোডে ইন্ট্রো বাদ, যে ভিউতে ছিল সেখানেই ফেরে ----------
    এন্ট্রি ইন্ট্রো HTML-এই show অবস্থায় থাকে (first paint থেকে)।
    ট্যাপ করলেই বাদ যায়; ২,০০০ ms পর নিজে ফেড আউট হয় (fade .4s)। ড্যাশবোর্ডের লিসেনার নিচেই লোড হচ্ছে, ফেডের পর আর অপেক্ষা নেই। */
 let _introTimer = null, _introHideTimer = null;
@@ -694,9 +777,25 @@ function introHide(){
 }
 function showAdminIntro(){ introShow(false); _introTimer = setTimeout(introHide, 2000); } /* এন্ট্রি ইন্ট্রো ~২s */
 function showSignInDots(){ introShow(true); _introTimer = setTimeout(introHide, 1200); } /* সাইন-ইনের পর শুধু থ্রি-ডট ~১.২s */
+function isReloadNav(){
+  /* v7.4: রিলোড কি না — Navigation Timing (আধুনিক) + performance.navigation (পুরনো) + sessionStorage ফ্ল্যাগ */
+  try{
+    var ent = performance.getEntriesByType && performance.getEntriesByType("navigation");
+    if(ent && ent[0] && ent[0].type === "reload") return true;
+  }catch(e){}
+  try{ if(performance.navigation && performance.navigation.type === 1) return true; }catch(e){}
+  try{ if(sessionStorage.getItem("eb_admin_intro_seen")) return true; }catch(e){}
+  return false;
+}
 function maybeShowEntryIntro(){
-  /* v7: প্রত্যেক এন্ট্রিতে ফুল ইন্ট্রো চলছে (HTML-এই show) — ২s পর ফেড; সাইন-ইন করা থাকলে ড্যাশবোর্ড নিচে লোড হচ্ছে */
+  /* v7.4: রিলোডে এন্ট্রি ইন্ট্রো বাদ — রিফ্রেশ দিলে যেখানে ছিল সেখানেই থাকবে, ইন্ট্রো আর দেখাবে না (ইন্ট্রো div-এর পরের ইনলাইন স্ক্রিপ্ট ফার্স্ট পেইন্টেই একই যাচাই করে)। ফ্রেশ এন্ট্রিতে আগের মতোই ফুল ইন্ট্রো (HTML-এই show) — ২s পর ফেড; সাইন-ইন করা থাকলে ড্যাশবোর্ড নিচে লোড হচ্ছে */
   const el = $("adminIntro"); if(!el) return;
+  if(isReloadNav()){
+    if(_introTimer){ clearTimeout(_introTimer); _introTimer = null; }
+    el.classList.remove("show"); el.classList.add("hidden");
+    return;
+  }
+  try{ sessionStorage.setItem("eb_admin_intro_seen", "1"); }catch(e){} /* v7.4: এই ট্যাবে ইন্ট্রো একবার দেখানো হয়েছে — রিলোডে আর দেখাবে না */
   if(_introTimer) clearTimeout(_introTimer);
   _introTimer = setTimeout(introHide, 2000);
 }
@@ -834,7 +933,7 @@ const NAV = [
   ["dash","ড্যাশবোর্ড","dash"],["products","পণ্য","box"],["cats","ক্যাটাগরি","grid"],
   ["banners","হিরো ব্যানার","img"],["ads","বিজ্ঞাপন","mega"],["announce","হেডলাইন","mega"],
   ["intro","ইন্ট্রো","play"],["popup","পপআপ","bell"],["vouchers","ভাউচার","ticket"],
-  ["orders","অর্ডার","cart"],["blocked","ব্লক করা নাম্বার","ban"],["reviews","রিভিউ","star"],["qa","প্রশ্নোত্তর","chat"],
+  ["orders","অর্ডার","cart"],["reports","রিপোর্ট","chart"],["blocked","ব্লক করা নাম্বার","ban"],["reviews","রিভিউ","star"],["qa","প্রশ্নোত্তর","chat"],
   ["settings","সেটিংস","gear"],["seed","ডেটা / সিড","db"]
 ];
 const BNAV = ["dash","orders","products","reviews","settings"];
@@ -897,7 +996,7 @@ function renderCurrent(){
   buildNav(); /* নেভের অর্ডার ব্যাজ (যাচাই বাকি সংখ্যা) লাইভ আপডেটের জন্য */
   ({dash:renderDash, products:renderProducts, cats:renderCats, banners:renderBanners, ads:renderAds,
     announce:renderAnnounce, intro:renderIntro, popup:renderPopup, vouchers:renderVouchers,
-    orders:renderOrders, blocked:renderBlocked, reviews:renderReviews, qa:renderQA, settings:renderSettings})[CURRENT]();
+    orders:renderOrders, reports:renderReports, blocked:renderBlocked, reviews:renderReviews, qa:renderQA, settings:renderSettings})[CURRENT]();
 }
 
 /* ---------- Dashboard (v4: premium black+gold) ---------- */
@@ -1405,6 +1504,7 @@ function openOrderDetail(id){
   const items = orderItems(o).map(i=>'<tr><td>'+esc(i.name)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:right">'+fmt(i.price)+'</td><td style="text-align:right">'+fmt((+i.price||0)*(+i.qty||0))+'</td></tr>').join("");
   openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button>'
     + '<h3>অর্ডার '+esc(o.id)+'</h3><p class="muted small">'+dstrFull(o.date)+' • <span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></p>'
+    + '<div style="margin-top:10px"><button class="btn btn-brand" onclick="printOrderInvoice(\''+esc(o.id)+'\')">'+IC.print+' প্রিন্ট / PDF</button></div>'
     + '<div class="card" style="margin-top:12px"><h3>কাস্টমার</h3><dl class="kv">'
     + '<dt>নাম</dt><dd>'+esc(c.name||"")+'</dd>'
     + '<dt>মোবাইল</dt><dd><a href="tel:'+esc(c.phone||"")+'">'+esc(c.phone||"")+'</a> <span id="ordPhoneBadge">'+(isBlockedPhone(c.phone)?'<span class="badge red">ব্লক করা</span>':"")+'</span></dd>'
@@ -1456,6 +1556,158 @@ function setOrderStatus(id, st){
       .catch(e=>toast("বদলানো যায়নি: "+(e.message||e.code), true));
   });
 }
+
+/* ---------- v8: প্রিন্ট / PDF (ইনভয়েস + রিপোর্ট) ----------
+   প্রত্যেক অর্ডারের আলাদা ইনভয়েস + বছর/মাস/দিনের রিপোর্ট — window.print দিয়ে
+   PDF-এ সেভ করা যায়। প্রিন্টে শুধু ইনভয়েস/রিপোর্ট দেখায় — অ্যাডমিনের কোনো
+   chrome (ড্রয়ার, নিচের মেনু, বাটন, মোডাল) প্রিন্ট হয় না: body.printing
+   ক্লাস + @media print CSS শুধু #printArea দেখায়। রিপোর্ট /orders থেকে লাইভ
+   হিসাব হয় — অর্ডার কখনো মোছা যায় না, তাই কোনো রিপোর্টও কখনো মুছে না। */
+function logoSrc(){ try{ const im = $("hdrLogo"); return (im && im.src) ? im.src : ""; }catch(e){ return ""; } }
+function doPrint(html){
+  const pa = $("printArea"); if(!pa) return;
+  pa.innerHTML = html;
+  document.body.classList.add("printing");
+  const done = ()=>{ try{ document.body.classList.remove("printing"); }catch(e){} };
+  try{ window.addEventListener("afterprint", done, {once:true}); }catch(e){}
+  setTimeout(()=>{ try{ window.print(); }catch(e){ done(); } }, 60);
+  setTimeout(done, 30000); /* afterprint না এলে ক্লাস যেন আটকে না থাকে */
+}
+function invoiceHtml(o){
+  const c = o.customer || {};
+  const items = orderItems(o).map(i=>'<tr><td>'+esc(i.name)+'</td><td class="c">'+i.qty+'</td><td class="r">'+fmt(i.price)+'</td><td class="r">'+fmt((+i.price||0)*(+i.qty||0))+'</td></tr>').join("");
+  const logo = logoSrc();
+  return '<div class="inv">'
+    + '<div class="inv-head">'+(logo?'<img src="'+esc(logo)+'" alt="MR Electric Shop">':"")+'<div><div class="shop">এমআর ইলেকট্রিক শপ</div><div class="sub">MR Electric Shop — ইনভয়েস / Invoice</div></div></div>'
+    + '<div class="inv-title">অর্ডার '+esc(o.id)+' &nbsp;<span class="badge">'+esc(STATUS_BN[o.status]||o.status)+'</span></div>'
+    + '<div>তারিখ: '+esc(dstrFull(o.date))+'</div>'
+    + '<div class="inv-sec">কাস্টমার</div>'
+    + '<div>নাম: <b>'+esc(c.name||"—")+'</b><br>মোবাইল: '+esc(c.phone||"—")+'<br>ঠিকানা: '+esc([c.address, c.upazila, c.district].filter(Boolean).join(", ")||"—")+(c.area?" ("+esc(c.area)+")":"")+(c.email?"<br>ইমেইল: "+esc(c.email):"")+(c.note?"<br>নোট: "+esc(c.note):"")+'</div>'
+    + '<div class="inv-sec">পণ্য</div>'
+    + '<table><tr><th>পণ্য</th><th class="c">পরিমাণ</th><th class="r">দাম</th><th class="r">মোট</th></tr>'+items+'</table>'
+    + '<table><tr><td>সাবটোটাল</td><td class="r">'+fmt(o.subtotal)+'</td></tr>'
+    + (o.discount?'<tr><td>ছাড়'+(o.promoCode?' ('+esc(o.promoCode)+')':"")+'</td><td class="r">−'+fmt(o.discount)+'</td></tr>':"")
+    + '<tr><td>ডেলিভারি চার্জ</td><td class="r">'+(o.delivery===0?"ফ্রি":fmt(o.delivery))+'</td></tr>'
+    + '<tr class="tot"><td>মোট</td><td class="r">'+fmt(o.total)+'</td></tr></table>'
+    + '<div class="inv-sec">পেমেন্ট</div>'
+    + '<div>মাধ্যম: '+esc(o.payMethod||"—")+'<br>আগে দেওয়া: '+fmt(o.paidNow||0)+(o.trxId?'<br>TrxID: '+esc(o.trxId)+'<br>প্রেরকের নম্বর: '+esc(o.sender||"—"):"")+'</div>'
+    + '<p class="inv-note">ধন্যবাদ — এমআর ইলেকট্রিক শপ</p></div>';
+}
+function printOrderInvoice(id){ const o = ORDERS[id]; if(!o) return; doPrint(invoiceHtml(o)); }
+
+/* ---------- v8: রিপোর্ট (বছর / মাস / দিন) ---------- */
+let repMode = "month";
+let repYear = new Date().getFullYear();
+let repMonth = new Date().getMonth();
+let repDay = (()=>{ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })();
+const REP_STATUS = ["checking","placed","paid","shipped","delivered","cancelled"];
+const REP_PENDING = ["checking","placed","paid","shipped"];
+function repPeriod(){
+  if(repMode === "year") return {start:new Date(repYear,0,1), end:new Date(repYear+1,0,1),
+    label: repYear + " সাল"};
+  if(repMode === "day"){
+    const p = String(repDay||"").split("-");
+    const y = +p[0]||repYear, m = (+p[1]||1)-1, d = +p[2]||1;
+    return {start:new Date(y,m,d), end:new Date(y,m,d+1),
+      label: new Date(y,m,d).toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"})};
+  }
+  return {start:new Date(repYear,repMonth,1), end:new Date(repYear,repMonth+1,1),
+    label: new Date(repYear,repMonth,1).toLocaleDateString("bn-BD",{month:"long",year:"numeric"})};
+}
+function repOrderDate(o){ if(!o || o.date==null || o.date==="") return null; const t = new Date(o.date).getTime(); return isNaN(t) ? null : t; } /* v8: খালি তারিখ = তারিখ নেই (0 দিলে 1970 ধরা হতো) */
+function repYearOptions(){
+  const cur = new Date().getFullYear();
+  let min = cur;
+  orderList().forEach(o=>{ const t = repOrderDate(o); if(t!==null){ const y = new Date(t).getFullYear(); if(y<min) min=y; } });
+  const out = []; for(let y=min; y<=cur; y++) out.push(y); return out;
+}
+function computeReport(){
+  const per = repPeriod();
+  const inPeriod = [], noDate = [];
+  orderList().forEach(o=>{
+    const t = repOrderDate(o);
+    if(t === null){ noDate.push(o); return; }
+    if(t >= per.start.getTime() && t < per.end.getTime()) inPeriod.push(o);
+  });
+  const byStatus = {}; REP_STATUS.forEach(s=>byStatus[s]=0);
+  inPeriod.forEach(o=>{ byStatus[o.status] = (byStatus[o.status]||0)+1; });
+  const sold = inPeriod.filter(o=>o.status !== "cancelled");
+  const totalOrders = inPeriod.length;
+  const totalSales = sold.reduce((a,o)=>a+(+o.total||0), 0);
+  const delivered = byStatus.delivered||0;
+  const pending = REP_PENDING.reduce((a,st)=>a+(byStatus[st]||0), 0);
+  const itemsMap = {};
+  sold.forEach(o=>{ orderItems(o).forEach(i=>{
+    const k = (i.id != null && String(i.id) !== "") ? "id:"+i.id : "nm:"+String(i.name||"");
+    if(!itemsMap[k]) itemsMap[k] = {id:(i.id!=null?i.id:null), name:i.name||"", qty:0, amount:0};
+    itemsMap[k].qty += (+i.qty||0);
+    itemsMap[k].amount += (+i.price||0)*(+i.qty||0);
+  }); });
+  const items = Object.values(itemsMap).sort((a,b)=>b.amount-a.amount);
+  return {per:per, inPeriod:inPeriod, noDate:noDate, byStatus:byStatus, sold:sold,
+    totalOrders:totalOrders, totalSales:totalSales, delivered:delivered, pending:pending, items:items};
+}
+function repStockOf(it){
+  const p = (it.id!=null) ? PRODUCTS[it.id] : null;
+  return (p && p.stock!=null) ? fmtNum(p.stock) : "—";
+}
+function renderReports(){
+  const years = repYearOptions();
+  if(repYear < years[0]) repYear = years[0];
+  if(repYear > years[years.length-1]) repYear = years[years.length-1];
+  const r = computeReport();
+  const months = []; for(let m=0;m<12;m++) months.push(new Date(2000,m,1).toLocaleDateString("bn-BD",{month:"long"}));
+  const modeChips = [["year","বছর"],["month","মাস"],["day","দিন"]].map(c=>'<button class="'+(repMode===c[0]?"on":"")+'" onclick="repMode=\''+c[0]+'\';renderReports()">'+c[1]+'</button>').join("");
+  const ctl = '<div class="rep-ctl">'
+    + '<select class="inp" onchange="repYear=+this.value;renderReports()">'+years.map(y=>'<option value="'+y+'"'+(y===repYear?" selected":"")+'>'+y+'</option>').join("")+'</select>'
+    + (repMode!=="year" ? '<select class="inp" onchange="repMonth=+this.value;renderReports()">'+months.map((mn,m)=>'<option value="'+m+'"'+(m===repMonth?" selected":"")+'>'+mn+'</option>').join("")+'</select>' : "")
+    + (repMode==="day" ? '<input type="date" class="inp" value="'+esc(repDay)+'" onchange="repDay=this.value;if(this.value){var p=this.value.split(\'-\');repYear=+p[0];repMonth=(+p[1]||1)-1;}renderReports()">' : "")
+    + '</div>';
+  const sumBoxes = '<div class="rep-grid">'
+    + '<div class="rep-box"><div class="n">'+fmtNum(r.totalOrders)+'</div><div class="l">মোট অর্ডার</div></div>'
+    + '<div class="rep-box"><div class="n">'+fmt(r.totalSales)+'</div><div class="l">মোট বিক্রি</div></div>'
+    + '<div class="rep-box"><div class="n">'+fmtNum(r.delivered)+'</div><div class="l">ডেলিভারি হয়েছে</div></div>'
+    + '<div class="rep-box"><div class="n">'+fmtNum(r.pending)+'</div><div class="l">বাকি (পেন্ডিং)</div></div></div>';
+  const stRows = REP_STATUS.map(st=>'<tr><td>'+esc(STATUS_BN[st]||st)+'</td><td style="text-align:right">'+(r.byStatus[st]||0)+'</td></tr>').join("");
+  const itemRows = r.items.length ? r.items.map(it=>'<tr><td>'+esc(it.name)+'</td><td style="text-align:center">'+fmtNum(it.qty)+'</td><td style="text-align:right">'+fmt(it.amount)+'</td><td style="text-align:center">'+repStockOf(it)+'</td></tr>').join("")
+    : '<tr><td colspan="4" style="text-align:center;color:var(--muted)">এই সময়ে কোনো বিক্রি নেই</td></tr>';
+  const ordRows = r.inPeriod.length ? r.inPeriod.map(o=>'<div class="item" onclick="openOrderDetail(\''+esc(o.id)+'\')" style="cursor:pointer"><div class="body"><div class="t">'+esc(o.id)+' — '+esc(o.customer?o.customer.name:"")+'</div><div class="s">'+dstr(o.date)+' • '+orderItems(o).length+'টি পণ্য</div><div class="s"><b>'+fmt(o.total)+'</b></div></div><span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></div>').join("")
+    : '<p class="empty">এই সময়ে কোনো অর্ডার নেই</p>';
+  const ndRows = r.noDate.length ? r.noDate.map(o=>'<div class="item" onclick="openOrderDetail(\''+esc(o.id)+'\')" style="cursor:pointer"><div class="body"><div class="t">'+esc(o.id)+' — '+esc(o.customer?o.customer.name:"")+'</div><div class="s">তারিখ নেই • '+orderItems(o).length+'টি পণ্য</div><div class="s"><b>'+fmt(o.total)+'</b></div></div><span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></div>').join("") : "";
+  $("view-reports").innerHTML =
+    '<div class="sec-head"><div><h2>রিপোর্ট</h2><p>'+esc(r.per.label)+' — বছর / মাস / দিন যেকোনো সময়ের হিসাব</p></div></div>'
+    + '<div class="note"><b>কোনো রিপোর্ট মুছে না।</b> অর্ডার কখনো মোছা যায় না — সব হিস্টরি থাকে, তাই যেকোনো বছর, মাস বা দিনের রিপোর্ট যেকোনো সময় দেখা যাবে।</div>'
+    + '<div class="chips">'+modeChips+'</div>'
+    + ctl
+    + '<div style="margin:4px 0 10px"><button class="btn btn-brand" onclick="printReport()">'+IC.print+' প্রিন্ট / PDF</button></div>'
+    + sumBoxes
+    + '<div class="card"><h3>স্ট্যাটাস অনুযায়ী</h3><table class="tbl">'+stRows+'</table>'
+    + '<p class="small muted" style="margin-top:8px">নিয়ম: বিক্রি = বাতিল ছাড়া সব অর্ডার (যাচাই বাকি, গৃহীত, পেমেন্ট নিশ্চিত, পাঠানো, ডেলিভারি)। বাতিল অর্ডারের টাকা মোট বিক্রিতে ধরা হয় না।</p></div>'
+    + '<div class="card"><h3>পণ্য অনুযায়ী বিক্রি</h3><table class="tbl"><tr><th>পণ্য</th><th style="text-align:center">বিক্রি (পিস)</th><th style="text-align:right">টাকা</th><th style="text-align:center">বর্তমান স্টক</th></tr>'+itemRows+'</table></div>'
+    + '<div class="card"><h3>এই সময়ের অর্ডার ('+r.inPeriod.length+')</h3>'+ordRows+'</div>'
+    + (r.noDate.length ? '<div class="card"><h3>তারিখ ছাড়া অর্ডার ('+r.noDate.length+')</h3><p class="small muted">এই অর্ডারগুলোর তারিখ পাওয়া যায়নি — কোনো রিপোর্টের হিসাবে ধরা হয়নি, কিন্তু এখানে দেখানো আছে, মুছে যাবে না।</p>'+ndRows+'</div>' : "");
+}
+function reportHtml(r){
+  const logo = logoSrc();
+  const stRows = REP_STATUS.map(st=>'<tr><td>'+esc(STATUS_BN[st]||st)+'</td><td class="r">'+(r.byStatus[st]||0)+'</td></tr>').join("");
+  const itemRows = r.items.length ? r.items.map(it=>'<tr><td>'+esc(it.name)+'</td><td class="c">'+fmtNum(it.qty)+'</td><td class="r">'+fmt(it.amount)+'</td><td class="c">'+repStockOf(it)+'</td></tr>').join("")
+    : '<tr><td colspan="4" class="c">এই সময়ে কোনো বিক্রি নেই</td></tr>';
+  const ordRows = r.inPeriod.length ? r.inPeriod.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(dstr(o.date))+'</td><td>'+esc(o.customer?o.customer.name:"")+'</td><td>'+esc(STATUS_BN[o.status]||o.status)+'</td><td class="r">'+fmt(o.total)+'</td></tr>').join("")
+    : '<tr><td colspan="5" class="c">এই সময়ে কোনো অর্ডার নেই</td></tr>';
+  const ndRows = r.noDate.length ? r.noDate.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customer?o.customer.name:"")+'</td><td>'+esc(STATUS_BN[o.status]||o.status)+'</td><td class="r">'+fmt(o.total)+'</td></tr>').join("") : "";
+  return '<div class="inv">'
+    + '<div class="inv-head">'+(logo?'<img src="'+esc(logo)+'" alt="MR Electric Shop">':"")+'<div><div class="shop">এমআর ইলেকট্রিক শপ</div><div class="sub">MR Electric Shop — বিক্রি রিপোর্ট</div></div></div>'
+    + '<div class="inv-title">'+esc(r.per.label)+'</div>'
+    + '<table><tr><th>মোট অর্ডার</th><th>মোট বিক্রি</th><th>ডেলিভারি হয়েছে</th><th>বাকি (পেন্ডিং)</th></tr>'
+    + '<tr><td class="c">'+fmtNum(r.totalOrders)+'</td><td class="c">'+fmt(r.totalSales)+'</td><td class="c">'+fmtNum(r.delivered)+'</td><td class="c">'+fmtNum(r.pending)+'</td></tr></table>'
+    + '<div class="inv-sec">স্ট্যাটাস অনুযায়ী</div><table><tr><th>স্ট্যাটাস</th><th class="r">অর্ডার</th></tr>'+stRows+'</table>'
+    + '<p class="inv-note">নিয়ম: বিক্রি = বাতিল ছাড়া সব অর্ডার। বাতিল অর্ডারের টাকা মোট বিক্রিতে ধরা হয় না।</p>'
+    + '<div class="inv-sec">পণ্য অনুযায়ী বিক্রি</div><table><tr><th>পণ্য</th><th class="c">বিক্রি (পিস)</th><th class="r">টাকা</th><th class="c">বর্তমান স্টক</th></tr>'+itemRows+'</table>'
+    + '<div class="inv-sec">এই সময়ের অর্ডার ('+r.inPeriod.length+')</div><table><tr><th>অর্ডার</th><th>তারিখ</th><th>কাস্টমার</th><th>স্ট্যাটাস</th><th class="r">মোট</th></tr>'+ordRows+'</table>'
+    + (r.noDate.length ? '<div class="inv-sec">তারিখ ছাড়া অর্ডার ('+r.noDate.length+')</div><p class="inv-note">এই অর্ডারগুলোর তারিখ পাওয়া যায়নি — কোনো রিপোর্টের হিসাবে ধরা হয়নি।</p><table><tr><th>অর্ডার</th><th>কাস্টমার</th><th>স্ট্যাটাস</th><th class="r">মোট</th></tr>'+ndRows+'</table>' : "")
+    + '<p class="inv-note">কোনো রিপোর্ট মুছে না — সব অর্ডার হিস্টরিতে থাকে। প্রিন্ট: '+esc(dstrFull(new Date().toISOString()))+'</p></div>';
+}
+function printReport(){ doPrint(reportHtml(computeReport())); }
 
 /* ---------- Reviews ---------- */
 function renderReviews(){

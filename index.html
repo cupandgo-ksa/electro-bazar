@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");else{try{var __s=JSON.parse(localStorage.getItem("eb_settings_v1")||"{}");if(__s&&__s.defaultLang==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}}}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);if(__ty==="back_forward"||__ty===2)document.documentElement.classList.add("eb-no-intro");}catch(e){}</script>
+<script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");else{try{var __s=JSON.parse(localStorage.getItem("eb_settings_v1")||"{}");if(__s&&__s.defaultLang==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}}}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);var __is=false;try{__is=!!sessionStorage.getItem("eb_intro_shown_v1");}catch(e){}if(__ty==="back_forward"||__ty===2||__ty==="reload"||__ty===1||__is)document.documentElement.classList.add("eb-no-intro");window.__bootHist=null;try{window.__bootHist=history.state||null;}catch(e){}}catch(e){}</script>
 <style>
 /* ============ MR Electric Shop — single-file marketplace (v1) ============ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1257,7 +1257,12 @@ const FB = {
   init(){
     if(!FB_CONFIGURED) return;
     if(typeof firebase === "undefined"){
-      if(FB._retry < 10){ FB._retry++; setTimeout(()=>FB.init(), 500); }
+      /* v30: never give up — on a slow phone the deferred SDK can
+         take longer than 5s to load, and the old 10-retry cap
+         silently left auth (and the Google redirect sign-in) unset
+         up, so the Account kept showing "Sign in with Google".
+         Retry indefinitely, like the admin. */
+      FB._retry++; setTimeout(()=>FB.init(), 500);
       return;
     }
     try{
@@ -1268,15 +1273,16 @@ const FB = {
       /* v27: customer Google sign-in — any Google account may sign in;
          no allowlist here (that applies to the ADMIN only). Persistence
          is LOCAL (auto-save): once signed in, the customer stays signed
-         in on refresh and later visits. Popup first; if the popup is
-         blocked the redirect flow takes over, and getRedirectResult()
-         completes it when the customer comes back. */
+         in on refresh and later visits. v29: redirect is the sign-in —
+         signInWithRedirect navigates to Google and back, and
+         getRedirectResult() below completes it when the customer comes
+         back (no popup anywhere). */
       try{
         if(typeof firebase.auth === "function"){
           FB.auth = firebase.auth();
           try{ FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){}
           FB.auth.onAuthStateChanged(u=>onCustAuth(u));
-          try{ FB.auth.getRedirectResult().then(()=>{}).catch(e=>{ if(e && e.code) toast(t("signInFail")); }); }catch(e){}
+          try{ FB.auth.getRedirectResult().then(()=>{}).catch(e=>{ if(e && e.code==="auth/account-exists-with-different-credential") toast(t("signInExists")); else if(e && e.code) toast(t("signInFail")); }); }catch(e){}
         }
       }catch(e){}
     }catch(e){ console.warn("Firebase init ব্যর্থ:", e); FB.ready = false; }
@@ -1646,7 +1652,7 @@ payNagadMethod:"নগদ (পুরো পেমেন্ট)", payRocketMethod
 codFeeMethodLbl:"ডেলিভারি চার্জ কোন মাধ্যমে পাঠাবেন?", codFeeMethodHint:"শুধু ডেলিভারি চার্জ অগ্রিম পাঠাতে হবে; পণ্যের মূল্য পণ্য হাতে পেয়ে ক্যাশে দেবেন।",
 agreeText:"আমি উপরের নিয়মগুলো পড়েছি এবং সম্মত আছি",
 tAgree:"অর্ডার করতে সম্মতি দিন", tUpazila:"উপজেলা / থানা দিন", tLoginOk:"লগইন সফল হয়েছে", tLogout:"লগআউট হয়েছে",
-logoutBtn:"লগআউট", welcomeBack:"স্বাগতম", viewOrders:"অর্ডার দেখুন", accountNote:"লগইন করলে আপনার প্রোফাইল ও অর্ডার আপনার Google অ্যাকাউন্টে সংরক্ষিত থাকে — যেকোনো ডিভাইসে দেখা যায়।", signInGoogle:"Google দিয়ে সাইন ইন", loginOptional:"লগইন ছাড়াই অর্ডার করা যায় — লগইন করলে আপনার অর্ডারগুলো যেকোনো ডিভাইসে দেখা যাবে।", myProfile:"আমার প্রোফাইল", changePhoto:"ছবি বদলান", useGooglePhoto:"Google ছবি ব্যবহার করুন", photoUploading:"ছবি আপলোড হচ্ছে…", photoSaved:"ছবি বদলে গেছে", photoFail:"ছবি আপলোড হয়নি — আবার চেষ্টা করুন", signInFail:"সাইন-ইন হয়নি — আবার চেষ্টা করুন", saveProfile:"সংরক্ষণ করুন", profileSaved:"প্রোফাইল সংরক্ষণ হয়েছে",
+logoutBtn:"লগআউট", welcomeBack:"স্বাগতম", viewOrders:"অর্ডার দেখুন", accountNote:"লগইন করলে আপনার প্রোফাইল ও অর্ডার আপনার Google অ্যাকাউন্টে সংরক্ষিত থাকে — যেকোনো ডিভাইসে দেখা যায়।", signInGoogle:"Google দিয়ে সাইন ইন", loginOptional:"লগইন ছাড়াই অর্ডার করা যায় — লগইন করলে আপনার অর্ডারগুলো যেকোনো ডিভাইসে দেখা যাবে।", myProfile:"আমার প্রোফাইল", changePhoto:"ছবি বদলান", useGooglePhoto:"Google ছবি ব্যবহার করুন", photoUploading:"ছবি আপলোড হচ্ছে…", photoSaved:"ছবি বদলে গেছে", photoFail:"ছবি আপলোড হয়নি — আবার চেষ্টা করুন", signInFail:"সাইন-ইন হয়নি — আবার চেষ্টা করুন", signInExists:"এই Gmail দিয়ে আগেই অ্যাকাউন্ট আছে — অন্য Gmail দিয়ে চেষ্টা করুন", saveProfile:"সংরক্ষণ করুন", profileSaved:"প্রোফাইল সংরক্ষণ হয়েছে",
 myOrders:"আমার অর্ডার", noOrders:"এখনো কোনো অর্ডার নেই।", shopStart:"কেনাকাটা শুরু করুন", moreItems:"টি আরও",
 cartSub:"{n} ধরনের পণ্য", waOrderCart:"WhatsApp-এ অর্ডার করুন",
 viewAllProducts:"সব পণ্য দেখুন", footAboutHl:"বাংলাদেশের ক্রেতাদের জন্য আসল ইলেকট্রিক্যাল পণ্যের বিশ্বস্ত অনলাইন শপ।", footAbout:"ফ্যান, লাইট, সুইচ, তারসহ সবকিছু এক জায়গায় — সহজ অর্ডার, নিরাপদ পেমেন্ট, সারা দেশে ডেলিভারি।",
@@ -1798,7 +1804,7 @@ payNagadMethod:"Nagad (full payment)", payRocketMethod:"Rocket (full payment)",
 codFeeMethodLbl:"Which method will you send the delivery charge with?", codFeeMethodHint:"Only the delivery charge is paid in advance; pay the product price in cash on delivery.",
 agreeText:"I have read the rules above and I agree",
 tAgree:"Please agree to place the order", tUpazila:"Please enter your upazila / thana", tLoginOk:"Login successful", tLogout:"Logged out",
-logoutBtn:"Logout", welcomeBack:"Welcome back", viewOrders:"View Orders", accountNote:"When you sign in, your profile and orders are saved to your Google account — visible on any device.", signInGoogle:"Sign in with Google", loginOptional:"You can order without logging in — signing in lets you see your orders on any device.", myProfile:"My Profile", changePhoto:"Change photo", useGooglePhoto:"Use Google photo", photoUploading:"Uploading photo…", photoSaved:"Photo updated", photoFail:"Photo upload failed — please try again", signInFail:"Sign-in failed — please try again", saveProfile:"Save", profileSaved:"Profile saved",
+logoutBtn:"Logout", welcomeBack:"Welcome back", viewOrders:"View Orders", accountNote:"When you sign in, your profile and orders are saved to your Google account — visible on any device.", signInGoogle:"Sign in with Google", loginOptional:"You can order without logging in — signing in lets you see your orders on any device.", myProfile:"My Profile", changePhoto:"Change photo", useGooglePhoto:"Use Google photo", photoUploading:"Uploading photo…", photoSaved:"Photo updated", photoFail:"Photo upload failed — please try again", signInFail:"Sign-in failed — please try again", signInExists:"This Gmail already has an account — please try another Gmail", saveProfile:"Save", profileSaved:"Profile saved",
 myOrders:"My Orders", noOrders:"You have no orders yet.", shopStart:"Start Shopping", moreItems:"more",
 cartSub:"{n} items", waOrderCart:"Order on WhatsApp",
 viewAllProducts:"View All Products", footAboutHl:"A trusted online shop for genuine electrical products, for customers across Bangladesh.", footAbout:"Fans, lights, switches, wires and more — all in one place, with easy ordering, secure payment and delivery nationwide.",
@@ -2014,7 +2020,7 @@ function showView(name, back, opts){
      home is a reset, not a step, so back from home must not return to the
      view the Home tab just left. */
   if(!opts || !opts.fromPop){
-    if(name!==CURRENT_VIEW){ try{ if(opts && opts.replace){ history.replaceState({ebView:name, d:curDepth()}, ""); } else { history.pushState({ebView:name, d:curDepth()+1}, ""); } }catch(e){} }
+    if(name!==CURRENT_VIEW){ try{ var __np = navParamsFor(name); if(opts && opts.replace){ history.replaceState({ebView:name, p:__np, d:curDepth()}, ""); } else { history.pushState({ebView:name, p:__np, d:curDepth()+1}, ""); } }catch(e){} }
   }
   CURRENT_VIEW = name;
   if(!opts || !opts.fromPop) disarmExit(); /* v24: forward navigation cancels a pending double-back arm */
@@ -2038,12 +2044,13 @@ function showView(name, back, opts){
   } else if(!(opts && opts.skipScroll)){
     window.scrollTo({top:0, behavior:"instant"});
   }
+  saveNavState(); /* v30: remember this view + params + scroll for a reload */
 }
 function goHome(){
   /* v24: already on home — keep the single home entry (and its exit guard)
      instead of adding a duplicate; coming from an inner view, replace the
      current entry so back from home never returns to the view just left. */
-  if(CURRENT_VIEW === "home"){ try{ const st = history.state; history.replaceState({ebView:"home", guard:(st && st.guard) ? 1 : 0, d:curDepth()}, ""); }catch(e){} }
+  if(CURRENT_VIEW === "home"){ try{ const st = history.state; history.replaceState({ebView:"home", p:navParamsFor("home"), guard:(st && st.guard) ? 1 : 0, d:curDepth()}, ""); }catch(e){} }
   showView("home", true, {replace:true}); renderProducts();
 }
 
@@ -2063,6 +2070,115 @@ function isBackForwardNav(){
     if(performance.navigation) return performance.navigation.type === 2;
   }catch(e){}
   return false;
+}
+/* v30: is this load a reload (pull-to-refresh / refresh button)? The
+   intro must never show on a reload — the customer stays where they
+   were. The sessionStorage flag is the fallback when Navigation
+   Timing is missing. */
+function isReloadNav(){
+  try{
+    const nt = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+    if(nt && nt.type) return nt.type === "reload";
+    if(performance.navigation) return performance.navigation.type === 1;
+    return !!sessionStorage.getItem("eb_intro_shown_v1");
+  }catch(e){ return false; }
+}
+/* v30: has this tab already shown the intro once? sessionStorage is
+   per tab, so a brand-new tab still shows the full intro; a reload
+   or a Google sign-in redirect return in the same tab never replays
+   it. */
+function introAlreadyShown(){
+  try{ return !!sessionStorage.getItem("eb_intro_shown_v1"); }catch(e){ return false; }
+}
+function markIntroShown(){
+  try{ sessionStorage.setItem("eb_intro_shown_v1", "1"); }catch(e){}
+}
+/* v30: the parameters that define the current view — product id,
+   track order id, home filter + search query. Saved with the view
+   on every navigation, and carried in history.state too. */
+function navParamsFor(view){
+  if(view === "product") return {id: currentDetailId};
+  if(view === "track") return {id: trackOrderId};
+  if(view === "home") return {f: currentFilter, q: currentQuery};
+  return {};
+}
+/* v30: remember where the customer is (view + params + scroll) so a
+   reload restores exactly that — same view, same product / category
+   / order, same scroll position. */
+function saveNavState(){
+  try{
+    sessionStorage.setItem("eb_nav_v1", JSON.stringify({
+      v: CURRENT_VIEW, p: navParamsFor(CURRENT_VIEW),
+      y: window.scrollY || 0, hs: HOME_SCROLL_Y || 0
+    }));
+  }catch(e){}
+}
+/* v30: go to a view WITH its parameters, without adding a history
+   entry when fromPop (reload restore / back-forward). Returns false
+   only when the parameter cannot be recovered (e.g. the product was
+   deleted) so the caller can fall back. Home filter/query are only
+   applied when applyHome is true (load restore — sessionStorage is
+   accurate there; on back/forward they stay as they are, as before).
+   */
+function goToView(view, params, fromPop, applyHome){
+  params = params || {};
+  if(view === "product"){
+    if(params.id && getProduct(params.id)){ showProduct(params.id, {fromRestore:true}); return true; }
+    return false;
+  }
+  if(view === "track" && params.id){ openTrackView(params.id, {fromRestore:true}); return true; }
+  if(view === "home" && applyHome){
+    if(params.f && params.f !== currentFilter) currentFilter = params.f;
+    if(typeof params.q === "string" && params.q !== currentQuery) currentQuery = params.q;
+    renderCatCircles(); renderProducts();
+    var __si = $("searchInput"); if(__si) __si.value = currentQuery;
+  }
+  showView(view, true, fromPop ? {fromPop:true} : null);
+  return true;
+}
+/* v30: on load, restore the view the customer was on (with its
+   parameters) instead of always starting on home. Sources, in
+   order: sessionStorage (written on every navigation — most
+   current), the history entry this load started with (captured in
+   the head script before boot touched it), and the #account hash
+   (Google sign-in redirect return). Back/forward loads are skipped
+   here — the popstate handler owns those. */
+let __navRestored = false;
+function restoreNavOnLoad(){
+  if(__navRestored) return; __navRestored = true;
+  if(isBackForwardNav()) return; /* popstate owns back/forward */
+  var saved = null;
+  try{ saved = JSON.parse(sessionStorage.getItem("eb_nav_v1") || "null"); }catch(e){ saved = null; }
+  var view = null, params = {}, y = 0;
+  if(saved && saved.v && EB_VIEWS.indexOf(saved.v) >= 0){
+    view = saved.v; params = saved.p || {}; y = (+saved.y || 0) || (+saved.hs || 0);
+  } else {
+    var bs = null;
+    try{ bs = window.__bootHist || history.state || null; }catch(e){ bs = null; }
+    if(bs && bs.ebView && EB_VIEWS.indexOf(bs.ebView) >= 0){
+      view = bs.ebView; params = bs.p || {};
+    } else if((location.hash || "") === "#account"){
+      view = "account";
+    }
+  }
+  if(!view){ saveNavState(); return; } /* fresh entry: stay on home */
+  if(view === "confirm") view = "orders"; /* confirm content is per-order and stale after a reload — the order list is the sensible default */
+  var ok = goToView(view, params, true, true);
+  if(!ok){
+    /* parameters unrecoverable (e.g. product deleted) — sensible
+       default: the product list, never the intro and never a bare
+       reset. */
+    goToView("home", {}, true, true);
+    return;
+  }
+  if(y > 0){
+    requestAnimationFrame(function(){
+      window.scrollTo({top:y, behavior:"instant"});
+      requestAnimationFrame(function(){ window.scrollTo({top:y, behavior:"instant"}); saveNavState(); });
+      saveNavState();
+    });
+  }
+  saveNavState();
 }
 try{ history.scrollRestoration = "manual"; }catch(e){}
 /* v24 (Addition B): double-back-to-exit on home — the first back from home
@@ -2106,7 +2222,7 @@ function exitSiteNow(){
    whenever we land on home. */
 function ensureExitGuard(){
   if(CURRENT_VIEW !== "home") return;
-  try{ const st = history.state; if(st && st.guard) return; history.pushState({ebView:"home", guard:1, d:curDepth()+1}, ""); }catch(e){}
+  try{ const st = history.state; if(st && st.guard) return; history.pushState({ebView:"home", p:navParamsFor("home"), guard:1, d:curDepth()+1}, ""); }catch(e){}
 }
 /* ZZZ v20: scroll lock — while any overlay (modal / welcome popup / drawer /
    intro) is open, ONLY that overlay scrolls; the page behind stays fixed. */
@@ -2179,18 +2295,31 @@ window.addEventListener("popstate", function(ev){
   }
   if(st && st.ebView && EB_VIEWS.indexOf(st.ebView)>=0 && st.ebView!==CURRENT_VIEW){
     disarmExit();
-    showView(st.ebView, true, {fromPop:true});
+    /* v30: restore the view WITH its parameters (same product / order) */
+    goToView(st.ebView, (st && st.p) || {}, true, false);
   }
   /* state null = root entry (or leaving the site): the browser leaves
      the site normally — never show the intro, never reload. */
 });
-try{ history.replaceState({ebView:"home", d:0}, ""); }catch(e){}
-/* v24: push the exit guard on top of the boot entry (see ensureExitGuard). */
-ensureExitGuard();
+/* v30: only reset the boot entry when it has no view of its own — a
+   reload arrives with the pre-refresh entry (view + params) intact,
+   and clobbering it to home would lose where the customer was. */
+try{ var __bs0 = history.state; if(!__bs0 || !__bs0.ebView || EB_VIEWS.indexOf(__bs0.ebView)<0){ history.replaceState({ebView:"home", d:0}, ""); } }catch(e){}
+/* v30: do NOT push the exit guard here — at boot CURRENT_VIEW is
+   still the "home" default, so a reload from (say) checkout would
+   push a "home" guard on top of the checkout entry: the first back
+   after the reload would be swallowed by it and the second would
+   jump home instead of walking to the previous view. The guard is
+   pushed after restoreNavOnLoad() at the end of boot, once
+   CURRENT_VIEW is the real restored view (see below). */
 /* VVV-2 v20: collapsing header (see CSS) — search row folds away once scrolled. */
 function updateHeaderCompact(){ document.body.classList.toggle("scrolled", window.scrollY>60); }
 window.addEventListener("scroll", updateHeaderCompact, {passive:true});
 updateHeaderCompact();
+/* v30: a refresh / pull-to-refresh fires pagehide — remember exactly
+   where the customer was (view + params + scroll) so the reload
+   restores it. */
+window.addEventListener("pagehide", function(){ saveNavState(); });
 function getProduct(id){ return PRODUCTS.find(p=>p.id===Number(id)); }
 
 /* ---------- Header / categories ---------- */
@@ -2316,6 +2445,11 @@ function setFilter(cat){
   showView("home", false, (cat!=="all") ? {skipScroll:true} : null);
   currentFilter = cat; renderCatCircles(); renderProducts();
   if(cat!=="all"){ const el=$("allProducts"); if(el) el.scrollIntoView({behavior:"instant", block:"start"}); }
+  /* v30: the filter changed after showView saved the old one — refresh
+     the saved state (and the history entry) so a reload restores
+     this filter. */
+  try{ const __st = history.state || {}; history.replaceState({ebView:"home", p:navParamsFor("home"), guard:(__st && __st.guard) ? 1 : 0, d:(__st && typeof __st.d === "number") ? __st.d : curDepth()}, ""); }catch(e){}
+  saveNavState();
 }
 
 /* ---------- Hero slider ---------- */
@@ -2437,11 +2571,11 @@ function renderProducts(){
   $("bestGrid").innerHTML = PRODUCTS.slice().sort((a,b)=>b.sold-a.sold).slice(0,4).map(cardHTML).join("");
   $("newGrid").innerHTML = PRODUCTS.filter(p=>p.isNew).concat(PRODUCTS.slice().sort((a,b)=>b.id-a.id).slice(0,4)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).map(cardHTML).join("");
 }
-function onSearch(v){ currentQuery = v.trim(); renderProducts(); }
+function onSearch(v){ currentQuery = v.trim(); renderProducts(); saveNavState(); /* v30: keep the saved search query current for a reload */ }
 function applySearch(){ const el=$("allProducts"); if(el) el.scrollIntoView({behavior:"instant"}); }
 
 /* ---------- Product detail ---------- */
-function showProduct(id){
+function showProduct(id, opts){
   const p = getProduct(id); if(!p) return;
   currentDetailId = id; buyNowId = null;
   detailTab = "overview"; revFilter = "all"; revExpanded = false; qaExpanded = false; revStars = 0; revPhotos = [];
@@ -2496,7 +2630,9 @@ function showProduct(id){
   + '</div>';
   renderReviews(id);
   renderQA(id);
-  showView("product");
+  /* v30: a restore (reload / back to a product) must not add a history entry. */
+  if(opts && opts.fromRestore) showView("product", true, {fromPop:true});
+  else showView("product");
 }
 /* ---------- Gallery ---------- */
 let detailGal = [], detailGalSlides = [], detailGalIdx = 0, gTouchX = null;
@@ -3622,7 +3758,7 @@ function custSignIn(){
      comes back. */
   try{
     const p = FB.auth.signInWithRedirect(provider);
-    if(p && p.catch) p.catch(()=>{ toast(t("signInFail")); });
+    if(p && p.catch) p.catch(e=>{ toast(t(e && e.code==="auth/account-exists-with-different-credential" ? "signInExists" : "signInFail")); });
   }catch(e){ toast(t("signInFail")); }
 }
 function logout(){
@@ -3779,11 +3915,13 @@ function renderAccountOrders(){
   }
   box.innerHTML = h;
 }
-function openTrackView(id){
+function openTrackView(id, opts){
   trackOrderId = String(id||"").toUpperCase();
   trackCurrent = ORDERS.find(o=>String(o.id||"").toUpperCase()===trackOrderId) || null;
   renderTrackView();
-  showView("track");
+  /* v30: a restore must not add a history entry. */
+  if(opts && opts.fromRestore) showView("track", true, {fromPop:true});
+  else showView("track");
   attachTrackListener();
   if(FB.ready && FB.db){
     FB.db.ref("orders/"+trackOrderId).once("value").then(snap=>{ if(snap.exists()) applyTrackUpdate(snap.val()); }).catch(()=>{});
@@ -3940,11 +4078,17 @@ function maybeShowIntro(){
   if(introStarted) return; introStarted = true;
   /* v24: a back/forward load must never show the intro — the user is
      returning through history, not entering. Remove the static shell
-     (the head script already hides it from the first paint). */
-  if(isBackForwardNav()){
+     (the head script already hides it from the first paint).
+     v30: same for a reload (pull-to-refresh / refresh button) and
+     for any load in a tab where the intro already showed (e.g. the
+     Google sign-in redirect return) — the customer stays where
+     they were, the intro never replays. */
+  if(isBackForwardNav() || isReloadNav() || introAlreadyShown()){
     const __ov = $("introOv"); if(__ov && __ov.parentNode) __ov.parentNode.removeChild(__ov);
+    updateScrollLock();
     return;
   }
+  markIntroShown(); /* v30: this tab has now shown the intro once */
   buildFallbackIntroOv();
   introTShow = Date.now();
   introPreloadDone = false;
@@ -4138,6 +4282,13 @@ safe(populateDistricts);
 safe(loadBangladeshLocations);
 safe(function(){ FB.init(); });
 safe(function(){ maybeShowIntro(); }); /* v24 (Problem 2): the intro timing must start at boot, not after the Firebase settings round-trip — otherwise the home paints first and the intro pops in late. */
+safe(restoreNavOnLoad); /* v30: on a reload, go straight back to the view (and product / category / order) the customer was on — no intro, no home reset. */
+safe(function(){ ensureExitGuard(); }); /* v30: push the exit guard
+   only now that restoreNavOnLoad has set CURRENT_VIEW to the real
+   restored view — on home it lands above home exactly as before
+   (double-back-to-exit still works); on any other view
+   ensureExitGuard() returns early, so no phantom "home" entry
+   distorts the back walk after a reload. */
 document.addEventListener("click", function(e){
   const m = $("sortMenu");
   if(m && !m.classList.contains("hidden") && !e.target.closest(".sort-drop")) hideSortMenu();
