@@ -22,25 +22,14 @@ html[data-theme="dark"]{--bg:#171717;--card:#202020;--line:#333333;--muted:#a3a3
 html[data-theme="dark"] .inp,html[data-theme="dark"] select.inp,html[data-theme="dark"] textarea.inp{background:#262626;border-color:#404040;color:var(--ink)}
 html[data-theme="dark"] .modal{background:var(--card)}
 html[data-theme="dark"] .gate-card{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03))}
-html[data-theme="dark"] .stat{background:linear-gradient(160deg,#262626,#2b2505);border-color:#57534e}
-html[data-theme="dark"] .ord-box{background:#262626}
-html[data-theme="dark"] .ord-box.nb-new{background:linear-gradient(160deg,#262626,#2b2505);border-color:#57534e}
-html[data-theme="dark"] .ord-box.nb-new .n{color:#fcd34d}
-html[data-theme="dark"] .ord-box.nb-act{background:linear-gradient(160deg,#262626,#17233a);border-color:#57534e}
-html[data-theme="dark"] .ord-box.nb-act .n{color:#93c5fd}
-html[data-theme="dark"] .ord-box.nb-del{background:linear-gradient(160deg,#262626,#0f2a1a);border-color:#57534e}
-html[data-theme="dark"] .ord-box.nb-del .n{color:#86efac}
 html[data-theme="dark"] .icon-btn{background:#262626}
 html[data-theme="dark"] .chips button{background:#262626}
 html[data-theme="dark"] .chips button.on{background:#f8b603;color:#141414;border-color:#f8b603}
-html[data-theme="dark"] .btn-dark{background:#0a0a0a;border-color:#0a0a0a}
-html[data-theme="dark"] .pad button{background:#262626;color:var(--ink)}
 html[data-theme="dark"] .slot .ph{background:#262626}
 html[data-theme="dark"] .note{background:#2b2505;border-color:#57534e}
 html[data-theme="dark"] .btn-danger{background:#3f1d1d;border-color:#7f1d1d;color:#fca5a5}
 html[data-theme="dark"] .btn-green{background:#14532d;border-color:#166534;color:#86efac}
 html[data-theme="dark"] .item img.thumb{background:#262626}
-html[data-theme="dark"] .progress{background:#333}
 html[data-theme="dark"] .md-link:active{background:rgba(248,182,3,.14)}
 html[data-theme="dark"] .md-account{background:linear-gradient(160deg,rgba(248,182,3,.14),rgba(248,182,3,.05))}
 html{-webkit-text-size-adjust:100%}
@@ -52,12 +41,10 @@ img{max-width:100%;display:block}
 h1,h2,h3{font-weight:700}
 .muted{color:var(--muted)}
 .small{font-size:13px}
-.gold{color:var(--gold2)}
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;transition:transform .12s ease, box-shadow .12s ease, background .12s ease}
 .btn:active{transform:scale(.97)}
 .btn-brand{background:linear-gradient(135deg,#ffd34d,#f8b603 55%,#f0a500);border-color:#e5a800;color:#141414;box-shadow:0 2px 10px rgba(248,182,3,.35)}
-.btn-dark{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn-danger{background:#fff1f2;border-color:#fecdd3;color:var(--red)}
 .btn-green{background:#f0fdf4;border-color:#bbf7d0;color:var(--green)}
 .btn-sm{padding:6px 10px;font-size:13px;border-radius:9px}
@@ -71,7 +58,7 @@ label.lbl{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
 label.lbl:first-child{margin-top:0}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media(max-width:560px){.row3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.row3{grid-template-columns:1fr 1fr}#sec-social .row3>div:last-child{grid-column:1/-1}} /* v5: TikTok ফিল্ড আর অর্ধেক চওড়া থাকে না */
 /* ---------- toggle switch ---------- */
 .tgl{position:relative;display:inline-block;width:46px;height:26px;flex:none}
 .tgl input{opacity:0;width:0;height:0}
@@ -168,31 +155,20 @@ section.view.on{display:block}
 /* ---------- stat cards ---------- */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
-.stat{background:linear-gradient(160deg,#fff,#fffbe8);border:1px solid #fde68a;border-radius:var(--r);padding:13px}
-.stat .n{font-size:24px;font-weight:800;line-height:1.1}
-.stat .l{font-size:13px;color:var(--muted);margin-top:2px}
 /* ---------- dashboard order boxes (3) ---------- */
 .ord3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.ord-box{border:1px solid var(--line);border-radius:var(--r);padding:13px 8px;text-align:center;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.05);transition:transform .12s ease}
-.ord-box:active{transform:scale(.97)}
-.ord-box .n{font-size:26px;font-weight:800;line-height:1.1}
-.ord-box .l{font-size:13.5px;font-weight:700;margin-top:3px}
-.ord-box .a{font-size:12.5px;color:var(--muted);margin-top:1px}
-.ord-box.nb-new{background:linear-gradient(160deg,#fff,#fffbe8);border-color:#fde68a}
-.ord-box.nb-new .n{color:#92400e}
-.ord-box.nb-act{background:linear-gradient(160deg,#fff,#eff6ff);border-color:#bfdbfe}
-.ord-box.nb-act .n{color:#1e40af}
-.ord-box.nb-del{background:linear-gradient(160deg,#fff,#f0fdf4);border-color:#bbf7d0}
-.ord-box.nb-del .n{color:#166534}
 /* ---------- v4 premium dashboard: black + gold glass (light + dark দুই থিমেই) ---------- */
 #view-dash .sec-head{margin:6px 0 14px}
+/* v5.1: সাম্প্রতিক অর্ডার — কালো স্ট্যাট কার্ডের সঙ্গে মিশে যায় না; শিরোনাম কার্ডের বাইরে, উপরে ফাঁকা জায়গাসহ */
+#view-dash .dash-recent{margin-top:22px}
+#view-dash .dash-recent .sec-head{margin:2px 0 10px}
 #view-dash .sec-head h2{font-size:22px}
 #view-dash .sec-head h2:after{content:"";display:block;width:46px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ffd34d,#f8b603);margin-top:6px}
-#view-dash .ord-box{position:relative;overflow:hidden;background:linear-gradient(165deg,#262626,#141414 62%);border:1px solid rgba(248,182,3,.45);border-radius:14px;padding:17px 8px 15px;color:#f5f5f4;box-shadow:0 8px 20px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.09);transition:transform .15s ease, box-shadow .15s ease}
+#view-dash .ord-box{position:relative;overflow:hidden;text-align:center;background:linear-gradient(165deg,#262626,#141414 62%);border:1px solid rgba(248,182,3,.45);border-radius:14px;padding:17px 4px 15px;color:#f5f5f4;box-shadow:0 8px 20px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.09);transition:transform .15s ease, box-shadow .15s ease}
 #view-dash .ord-box:before{content:"";position:absolute;top:0;left:12%;right:12%;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,rgba(248,182,3,.95),transparent)}
 #view-dash .ord-box:active{transform:scale(.97)}
 #view-dash .ord-box .n{font-size:30px;font-weight:800;line-height:1.05;background:linear-gradient(180deg,#ffe27a,#f8b603 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#view-dash .ord-box .l{font-size:13.5px;font-weight:700;margin-top:4px;color:#fff}
+#view-dash .ord-box .l{font-size:12px;font-weight:700;margin-top:4px;color:#fff;white-space:nowrap} /* v5: "ডেলিভারি হয়েছে" আর দুই লাইনে ভাঙে না */
 #view-dash .ord-box .a{font-size:12.5px;color:#d4d4d8;margin-top:2px}
 #view-dash .ord-box.nb-act{border-color:rgba(147,197,253,.45)}
 #view-dash .ord-box.nb-act:before{background:linear-gradient(90deg,transparent,rgba(96,165,250,.95),transparent)}
@@ -229,7 +205,6 @@ section.view.on{display:block}
 /* v4: সাইটজুড়ে প্রিমিয়াম ছোঁয়া — সব সেকশন শিরোনামে সোনালি দাগ */
 .sec-head h2:after{content:"";display:block;width:40px;height:3px;border-radius:2px;background:linear-gradient(90deg,#ffd34d,#f8b603);margin-top:5px}
 .card h3:after{content:"";display:block;width:34px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffd34d,#f8b603);margin-top:4px}
-.step-pill{display:inline-block;background:#fef3c7;color:#92400e;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 10px;margin:0 auto 12px}
 .sec-save{display:flex;justify-content:flex-end;margin-top:12px}
 /* ---------- lists ---------- */
 .item{display:flex;gap:11px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line)}
@@ -238,6 +213,8 @@ section.view.on{display:block}
 .item .body{flex:1;min-width:0}
 .item .t{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v5: রিভিউ ও প্রশ্নোত্তরের লেখা পুরো পড়া যায় — এক লাইনে কেটে যায় না */
+#view-reviews .item .t.rv-title,#view-reviews .item .s.rv-text,#view-qa .item .t.qa-q,#view-qa .item .s.qa-a{white-space:normal;overflow:visible;text-overflow:clip}
 .item .acts{display:flex;gap:6px;flex:none}
 .icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center}
 .icon-btn svg{width:17px;height:17px}
@@ -247,7 +224,6 @@ section.view.on{display:block}
 .badge.blue{background:#dbeafe;color:#1e40af}
 .badge.grey{background:#f4f4f5;color:#52525b}
 .badge.red{background:#fee2e2;color:#991b1b}
-.badge.gold{background:var(--gold);color:#141414}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600}
@@ -262,6 +238,8 @@ section.view.on{display:block}
 .slot .ph .up{position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .slot .cap{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
 .slot .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+/* v5: সরু ফোনে (৩৬০px) গ্যালারির ৩টি স্লট এক লাইনে বসে */
+@media(max-width:560px){.slot{width:92px}.slot .ph{width:92px;height:92px}}
 .ring-sw{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d4d4d8;cursor:pointer;padding:0;flex:none;transition:transform .12s ease}
 .ring-sw:active{transform:scale(.9)}
 /* ---------- modal ---------- */
@@ -270,7 +248,11 @@ section.view.on{display:block}
 .modal{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px;animation:viewIn .22s ease}
 @media(min-width:640px){.modal{border-radius:16px}}
 .modal h3{font-size:17px;margin-bottom:2px}
-.modal .mclose{float:right}
+.modal .mclose{float:right;width:38px;height:38px;flex:none;padding:0;border-radius:11px;border:1px solid #e5a800;background:linear-gradient(135deg,#ffd34d,#f8b603 55%,#f0a500);color:#141414;box-shadow:0 2px 10px rgba(248,182,3,.35);display:inline-flex;align-items:center;justify-content:center} /* v5.1: X বোতাম — সোনালি ব্যাকগ্রাউন্ডে গাঢ় X, দুই থিমেই স্পষ্ট (আগে SVG 0x0 হয়ে ফাঁকা পিল দেখাত) */
+.modal .mclose svg{width:19px;height:19px;display:block;flex:none}
+.modal .mclose:active{transform:scale(.93)}
+/* v5.1: .btn-এর ভেতরের যেকোনো SVG-র সাইজ ঠিক করা — নইলে flex-এ 0x0 হয়ে অদৃশ্য হয় (যেমন অর্ডার ডিটেইলের WhatsApp আইকন) */
+.btn svg{width:18px;height:18px;flex:none}
 /* ---------- toast ---------- */
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#141414;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -288,8 +270,23 @@ section.view.on{display:block}
 .gbtn .g-chip svg{width:19px;height:19px;display:block}
 .gate-note{font-size:12.5px;color:rgba(255,255,255,.55);text-align:center;margin-top:16px;line-height:1.7}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.aem-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
-.aem-row .em{flex:1;font-weight:600;font-size:14px;word-break:break-all}
+/* ---------- v5: পোস্ট-লগইন ইন্ট্রো (পাবলিক সাইটের ইন্ট্রোর মতো — কালো + সোনালি, তিন-ডট লোডার) ---------- */
+.admin-intro{position:fixed;inset:0;z-index:300;background:#141414;background-image:radial-gradient(720px 340px at 50% -8%,rgba(248,182,3,.28),transparent 70%),radial-gradient(520px 320px at 88% 112%,rgba(248,182,3,.12),transparent 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .4s ease}
+.admin-intro.show{opacity:1}
+.admin-intro-inner{text-align:center;padding:0 20px;animation:adminIntroUp .6s ease-out both}
+@keyframes adminIntroUp{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.admin-intro-logo-wrap{position:relative;display:block;width:max-content;max-width:78vw;margin:0 auto;overflow:hidden;border-radius:14px;filter:drop-shadow(0 12px 32px rgba(248,182,3,.35))}
+.admin-intro-logo-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%);transform:translateX(-140%);animation:adminIntroShine 1.6s ease-in-out .4s 1 both;pointer-events:none}
+@keyframes adminIntroShine{from{transform:translateX(-140%)}to{transform:translateX(140%)}}
+.admin-intro-logo{height:132px;width:auto;max-width:78vw;object-fit:contain;display:block}
+.admin-intro-title{margin-top:18px;font-size:21px;font-weight:800;letter-spacing:.5px;background:linear-gradient(180deg,#ffe27a,#f8b603 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.admin-intro-loading{position:absolute;left:0;right:0;bottom:30px;display:flex;align-items:center;justify-content:center;gap:8px}
+.admin-intro-loading .ld-dot{width:9px;height:9px;border-radius:50%;background:#f8b603;animation:adminDots3 1.2s ease-in-out infinite}
+.admin-intro-loading .ld-dot:nth-child(2){animation-delay:.15s}
+.admin-intro-loading .ld-dot:nth-child(3){animation-delay:.3s}
+@keyframes adminDots3{0%,100%{opacity:.45}50%{transform:translateY(-7px);opacity:1}}
+.aem-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:8px} /* v5: লম্বা ইমেইল মাঝখানে ভাঙে না — ট্যাগ নিচের লাইনে যায় */
+.aem-row .em{flex:1 1 170px;min-width:0;font-weight:600;font-size:14px;word-break:break-all}
 .aem-row .tag{font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:6px;padding:2px 7px;white-space:nowrap}
 .aem-row .x{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:16px;cursor:pointer;color:var(--red)}
 .err-text{color:var(--red);font-size:13.5px;text-align:center;min-height:20px;margin-top:8px}
@@ -299,8 +296,6 @@ section.view.on{display:block}
 table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 table.tbl td,table.tbl th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 table.tbl th{color:var(--muted);font-size:12.5px}
-.progress{height:8px;background:#f4f4f5;border-radius:4px;overflow:hidden}
-.progress i{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#f8b603)}
 .empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
 .note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
 .note b{color:#92400e}
@@ -370,6 +365,15 @@ table.tbl th{color:var(--muted);font-size:12.5px}
 </div>
 
 <div id="toast"></div>
+
+<!-- ================= v5: POST-LOGIN INTRO (শুধু সফল Google সাইন-ইনের পরেই, ~২ সেকেন্ড; ট্যাপে বাদ) ================= -->
+<div id="adminIntro" class="admin-intro hidden" onclick="skipAdminIntro()">
+  <div class="admin-intro-inner">
+    <span class="admin-intro-logo-wrap"><img class="admin-intro-logo" id="adminIntroLogo" src="" alt="MR Electric Shop"></span>
+    <div class="admin-intro-title">অ্যাডমিন প্যানেল</div>
+  </div>
+  <div class="admin-intro-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>
+</div>
 <div id="mback" class="mback hidden"><div class="modal" id="modalBox"></div></div>
 <input type="file" id="filePick" accept="image/*" class="hidden">
 <input type="file" id="filePickMulti" accept="image/*" multiple class="hidden">
@@ -389,6 +393,8 @@ const DEMO_VOUCHERS=[{code:"MR10",title:"১০% ছাড়",titleEn:"10% OFF"
    ড্যাশবোর্ডের বাড়তি কার্ড ও ফুটার নোট সরানো (ওগুলো হ্যামবার্গার ড্রয়ারেই আছে)।
    সেটিংস থেকে ছবি হোস্ট / ইন্ট্রো সময় / ব্যাক বাটন বার্তা সরানো (মান Firebase-এই থাকে);
    সব "যোগ করুন" বোতাম ছোট "+" আইকন; ব্যানার সারিতে শিরোনাম পুরো দেখা যায়।
+   v5 (2026-11-30): সফল Google সাইন-ইনের পরেই সুন্দর ইন্ট্রো (~২ সেকেন্ড, লোগো + তিন-ডট লোডার,
+   ট্যাপে বাদ; রিলোডে ইন্ট্রো আসে না); পুরো ফাইল অডিটের ছোট ছোট ঠিকঠাক (নিচে v5 চিহ্নিত)।
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -414,15 +420,12 @@ const IC = {
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
-  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
-  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.5 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>',
   upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
-  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
   db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
 };
 
@@ -432,7 +435,7 @@ function toast(msg, err){
   const t = $("toast"); t.textContent = msg; t.classList.toggle("err", !!err); t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
 }
-function openModal(html){ $("modalBox").innerHTML = html; $("mback").classList.remove("hidden"); }
+function openModal(html){ $("modalBox").innerHTML = html; $("mback").classList.remove("hidden"); try{ history.pushState({view:CURRENT, modal:true}, ""); }catch(e){} /* v5.1: ব্যাক করলে মোডাল আগে বন্ধ হয় */ }
 function closeModal(){ $("mback").classList.add("hidden"); $("modalBox").innerHTML = ""; }
 $("mback").addEventListener("click", e=>{ if(e.target === $("mback")) closeModal(); });
 function confirmDlg(title, text, okLabel, cb){
@@ -454,7 +457,7 @@ const FIREBASE_CONFIG = {
 };
 const FB = { ready:false, app:null, db:null, auth:null, user:null, _retry:0 };
 function fbInit(){
-  if(typeof firebase === "undefined"){ if(FB._retry < 12){ FB._retry++; setTimeout(fbInit, 500); } return; }
+  if(typeof firebase === "undefined"){ FB._retry++; setTimeout(fbInit, 1000); if(FB._retry === 1) setSync("Firebase লোড হচ্ছে — ইন্টারনেট দেখুন"); return; } /* v5.1: SDK ধীরে লোড হলেও হাল ছাড়ে না — রিফ্রেশে লগইনে আটকে থাকে না */
   try{
     FB.app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     FB.db = firebase.database(); FB.auth = firebase.auth(); FB.ready = true;
@@ -501,24 +504,34 @@ function recordAdminSignIn(u){
   try{ FB.db.ref("admins/"+u.uid).set({email:u.email||"", lastSignIn:Date.now(), provider:"google"}).catch(()=>{}); }catch(e){}
 }
 let authChecking = false;
+let settingsKnown = false; /* v5.1: সেটিংস (allowlist) সত্যিই লোড হয়েছে কি না — না জানা থাকলে কাউকে সাইন-আউট করা যাবে না */
+function settingsLoadPromise(){
+  /* সেটিংস লোড — ৫ সেকেন্ডে না এলে ডিফল্ট allowlist-এই এগোবে (অফলাইন/ধীর নেটে লগইন আটকে থাকবে না) */
+  return Promise.race([
+    FB.db.ref("settings").once("value").then(snap=>{ const sv = snap.val(); if(sv){ S = sv; settingsLoaded = true; } settingsKnown = true; }),
+    new Promise(res=>setTimeout(res, 5000))
+  ]).catch(()=>{});
+}
 async function handleAuthedUser(u){
   if(!u || authed || authChecking) return;
   authChecking = true;
   try{
-    if(FB.db && !settingsLoaded){
-      try{ const snap = await FB.db.ref("settings").once("value"); const sv = snap.val(); if(sv){ S = sv; settingsLoaded = true; } }catch(e){}
-    }
+    if(FB.db && !settingsLoaded) await settingsLoadPromise();
     if(isAdminEmail(u.email)){
       recordAdminSignIn(u);
-      authChecking = false;
       afterAuth();
-    } else {
+    } else if(settingsKnown){
+      /* allowlist সত্যিই লোড হয়েছে, আর এই ইমেইল তাতে নেই — তবেই সাইন-আউট */
       const em = u.email || "";
       try{ await FB.auth.signOut(); }catch(e){}
-      FB.user = null; authChecking = false;
+      FB.user = null; _freshSignIn = false; /* v5: অ্যাডমিন নয় — ইন্ট্রো নয় */
       googleErrShow("এই অ্যাকাউন্টে অ্যাডমিন অ্যাক্সেস নেই" + (em ? " — " + em : ""));
+    } else {
+      /* allowlist লোড হয়নি (অফলাইন/ধীর) — সেশন নষ্ট না করে শুধু জানানো; সেটিংস এলে/আবার চেষ্টায় ঢোকা যাবে */
+      googleErrShow("অ্যাডমিন তালিকা লোড হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন");
     }
-  }catch(e){ authChecking = false; googleErrShow("সাইন ইন হয়নি — আবার চেষ্টা করুন"); }
+  }catch(e){ googleErrShow("সাইন ইন হয়নি — আবার চেষ্টা করুন"); }
+  finally{ authChecking = false; }
 }
 async function authGoogleSignIn(){
   if(!FB.auth){ googleErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
@@ -534,7 +547,7 @@ async function authGoogleSignIn(){
       if(e && e.code === "auth/popup-blocked"){ await FB.auth.signInWithRedirect(provider); return; }
       throw e;
     }
-    if(result && result.user) handleAuthedUser(result.user);
+    if(result && result.user){ _freshSignIn = true; /* v5: সফল Google সাইন-ইন — ড্যাশবোর্ডে যাওয়ার আগে ইন্ট্রো দেখাবে */ handleAuthedUser(result.user); }
   }catch(e){
     googleErrShow(googleErrText(e));
   }finally{
@@ -546,6 +559,7 @@ function signOutAdmin(){
   location.reload();
 }
 let authed = false;
+let _freshSignIn = false; /* v5: শুধু এই পেজ লোডে সফল Google সাইন-ইন হলেই true — in-memory, রিলোডে মুছে যায় */
 function afterAuth(){
   if(authed) return; authed = true;
   const g = $("googleGate"); if(g) g.classList.add("hidden");
@@ -553,8 +567,30 @@ function afterAuth(){
   setSync("সংযুক্ত", true);
   buildNav();
   attachListeners();
-  showView("dash");
+  showView("dash", {replace:true});
+  if(_freshSignIn){ _freshSignIn = false; showAdminIntro(); } /* v5: শুধু এইমাত্র সাইন-ইন করলেই ইন্ট্রো; রিলোডে নয় — ডেটা ইন্ট্রোর নিচেই লোড হচ্ছে */
 }
+
+/* ---------- v5: পোস্ট-লগইন ইন্ট্রো — সফল সাইন-ইনের পরেই একবার, ~২ সেকেন্ড ----------
+   ট্যাপ করলেই বাদ যায়; ২,০০০ ms পর নিজে ফেড আউট হয় (fade .4s — মোট ~২.৪s, ক্যাপ ২,৫০০ ms-এর ভেতরে)।
+   ড্যাশবোর্ডের Firebase লিসেনার ইন্ট্রো দেখানোর আগেই চালু হয়েছে, তাই ফেডের পর আর অপেক্ষা নেই। */
+let _introTimer = null;
+function showAdminIntro(){
+  const el = $("adminIntro"); if(!el) return;
+  const logo = $("adminIntroLogo"), hdr = $("hdrLogo");
+  if(logo && !logo.getAttribute("src") && hdr && hdr.getAttribute("src")) logo.src = hdr.getAttribute("src");
+  el.classList.remove("hidden");
+  void el.offsetWidth; /* reflow — যাতে fade-in transition চলে */
+  el.classList.add("show");
+  _introTimer = setTimeout(hideAdminIntro, 2000); /* ~২ সেকেন্ড দেখিয়ে ফেড আউট */
+}
+function hideAdminIntro(){
+  const el = $("adminIntro"); if(!el) return;
+  if(_introTimer){ clearTimeout(_introTimer); _introTimer = null; }
+  el.classList.remove("show");
+  setTimeout(()=>{ el.classList.add("hidden"); }, 450); /* fade-out (.4s) শেষে সরিয়ে ফেলা */
+}
+function skipAdminIntro(){ hideAdminIntro(); } /* ট্যাপ করলেই বাদ */
 
 /* ---------- Image upload chain: ImgBB -> Cloudinary -> Firebase Storage ---------- */
 function downscaleImage(dataUrl, max, cb, q){
@@ -607,11 +643,12 @@ function pickAndUpload(slotEl, onDone){
     const f = inp.files && inp.files[0]; if(!f) return;
     if(!/^image\//.test(f.type)){ toast("শুধু ছবির ফাইল দিন", true); return; }
     const rd = new FileReader();
+    const prevHtml = slotEl ? slotEl.innerHTML : ""; /* v5: আপলোড ব্যর্থ হলে আগের ছবি ফেরত */
     rd.onload = ()=>{
       if(slotEl) slotEl.innerHTML = '<div class="up">আপলোড হচ্ছে…</div>';
       downscaleImage(rd.result, 1200, durl=>{
         uploadPhoto(durl).then(res=>{
-          if(!res){ toast("ছবি আপলোড হয়নি — ইন্টারনেট দেখুন, পুরনো ছবিই থাকবে", true); onDone(null); return; }
+          if(!res){ toast("ছবি আপলোড হয়নি — ইন্টারনেট দেখুন, পুরনো ছবিই থাকবে", true); if(slotEl) slotEl.innerHTML = prevHtml; onDone(null); return; }
           toast("ছবি আপলোড হয়েছে");
           onDone(res);
         });
@@ -638,7 +675,7 @@ const STATUS_CLS = {checking:"", placed:"green", paid:"green", shipped:"blue", d
 
 function attachListeners(){
   const db = FB.db;
-  db.ref("settings").on("value", s=>{ const v = s.val(); if(v){ S = v; } renderCurrent(); });
+  db.ref("settings").on("value", s=>{ const v = s.val(); if(v){ S = v; settingsKnown = true; settingsLoaded = true; } renderCurrent(); if(FB.user && !authed) handleAuthedUser(FB.user); /* v5.1: সেটিংস এলেই আটকে থাকা সাইন-ইন আবার চেষ্টা হয় */ });
   db.ref("products").on("value", s=>{ PRODUCTS = s.val() || {}; renderCurrent(); });
   db.ref("cats").on("value", s=>{ CATS = s.val() || {}; renderCurrent(); }, ()=>{});
   db.ref("banners").on("value", s=>{ BANNERS = s.val() || {}; renderCurrent(); });
@@ -660,6 +697,7 @@ function dbRemove(path){
 function productList(){ return Object.values(PRODUCTS).filter(p=>p && p.id).sort((a,b)=>(+a.id||0)-(+b.id||0)); }
 function catList(){ return Object.values(CATS).filter(c=>c && c.id).sort((a,b)=>(a.bn||"").localeCompare(b.bn||"", "bn")); }
 function orderList(){ return Object.values(ORDERS).filter(o=>o && o.id).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)); }
+function orderItems(o){ const it = (o && o.items) || []; return Array.isArray(it) ? it : Object.values(it); } /* v5: items অ্যারে না হয়ে অবজেক্ট হলেও চলে */
 /* ---------- v4: NEW ব্যাজ — কোন অর্ডার অ্যাডমিন দেখেছে (এই ডিভাইসে, localStorage) ---------- */
 const SEEN_ORDERS_KEY = "eb_admin_seen_orders";
 let SEEN_ORDERS = new Set();
@@ -703,7 +741,7 @@ function buildNav(){
   updateAccountUI();
 }
 function updateAccountUI(){ const em = $("drawerEmail"); if(em) em.textContent = (FB.user && FB.user.email) || "সাইন ইন হয়নি"; }
-function openAdminDrawer(){ $("adminDrawer").classList.add("show"); $("drawerBackdrop").classList.add("show"); $("menuBtn").classList.add("open"); document.body.classList.add("no-scroll"); }
+function openAdminDrawer(){ $("adminDrawer").classList.add("show"); $("drawerBackdrop").classList.add("show"); $("menuBtn").classList.add("open"); document.body.classList.add("no-scroll"); try{ history.pushState({view:CURRENT, drawer:true}, ""); }catch(e){} /* v5.1: ব্যাক করলে ড্রয়ার আগে বন্ধ হয় */ }
 function closeAdminDrawer(){ $("adminDrawer").classList.remove("show"); $("drawerBackdrop").classList.remove("show"); $("menuBtn").classList.remove("open"); document.body.classList.remove("no-scroll"); }
 function toggleAdminDrawer(){ $("adminDrawer").classList.contains("show") ? closeAdminDrawer() : openAdminDrawer(); }
 function drawerGo(v){
@@ -717,7 +755,7 @@ function initAdminTheme(){
   try{ t = localStorage.getItem("eb_admin_theme") || ((window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light"); }catch(e){}
   document.documentElement.setAttribute("data-theme", t);
 }
-function showView(v){
+function showView(v, opts){
   CURRENT = v;
   closeAdminDrawer();
   document.querySelectorAll("section.view").forEach(s=>s.classList.remove("on"));
@@ -725,7 +763,21 @@ function showView(v){
   buildNav();
   renderCurrent();
   window.scrollTo({top:0});
+  /* v5.1: ব্যাক বাটন — প্রতিটি ভিউ ইতিহাসে থাকে, তাই ব্যাক করলে আগের ভিউতে যায় (লগইনে নয়) */
+  try{
+    if(opts && opts.replace) history.replaceState({view:v}, "");
+    else if(!opts || !opts.fromPop) history.pushState({view:v}, "");
+  }catch(e){}
 }
+/* v5.1: ফোনের ব্যাক বাটন — মোডাল/ড্রয়ার আগে বন্ধ হয়, তারপর আগের ভিউ; ড্যাশবোর্ড থেকে ব্যাক করলে লগইনে যায় না */
+window.addEventListener("popstate", e=>{
+  if(!authed) return;
+  if(!$("mback").classList.contains("hidden")){ closeModal(); try{ history.pushState({view:CURRENT}, ""); }catch(err){} return; }
+  if($("adminDrawer").classList.contains("show")){ closeAdminDrawer(); try{ history.pushState({view:CURRENT}, ""); }catch(err){} return; }
+  const st = (e && e.state) || {};
+  if(st.view && st.view !== CURRENT && $("view-"+st.view)){ showView(st.view, {fromPop:true}); return; }
+  if(CURRENT !== "dash"){ showView("dash", {fromPop:true}); }
+});
 function renderCurrent(){
   if(!authed) return;
   buildNav(); /* নেভের অর্ডার ব্যাজ (যাচাই বাকি সংখ্যা) লাইভ আপডেটের জন্য */
@@ -761,13 +813,14 @@ function renderDash(){
     + '<div class="stat"><div class="n">'+checking+'</div><div class="l">পেমেন্ট যাচাই বাকি</div></div>'
     + '<div class="stat"><div class="n">'+lowStock+'</div><div class="l">কম স্টক (৫ বা কম)</div></div>'
     + '</div>'
-    + '<div class="card"><h3>সাম্প্রতিক অর্ডার</h3>'
+    + '<div class="dash-recent"><div class="sec-head"><div><h2>সাম্প্রতিক অর্ডার</h2></div></div><div class="card">'
     + (recent.length ? recent.map(o=>'<div class="item" onclick="openOrderDetail(\''+esc(o.id)+'\')" style="cursor:pointer"><div class="body"><div class="t">'+esc(o.id)+' — '+esc(o.customer?o.customer.name:"")+'</div><div class="s">'+dstr(o.date)+' • '+fmt(o.total)+'</div></div><span class="dash-badges">'+newBadgeHtml(o.id)+'<span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></span></div>').join("") : '<p class="empty">এখনো কোনো অর্ডার আসেনি</p>')
-    + '<div style="margin-top:12px"><button class="btn btn-brand btn-block" onclick="showView(\'orders\')">সব অর্ডার দেখুন</button></div></div>';
+    + '<div style="margin-top:12px"><button class="btn btn-brand btn-block" onclick="showView(\'orders\')">সব অর্ডার দেখুন</button></div></div></div>';
 }
 
 /* ---------- Products ---------- */
 let prodFilter = "", prodCatFilter = "all";
+let _focusSearch = false; /* v5: সার্চে টাইপ করলে রি-রেন্ডারের পর ফোকাস + কার্সর ধরে রাখা */
 function renderProducts(){
   const list = productList().filter(p=>{
     const q = prodFilter.trim().toLowerCase();
@@ -777,7 +830,7 @@ function renderProducts(){
   });
   $("view-products").innerHTML =
     '<div class="sec-head"><div><h2>পণ্য ('+productList().length+')</h2><p>ছবি, দাম, স্টক — সব এখান থেকে</p></div><button class="add-btn" title="নতুন পণ্য" aria-label="নতুন পণ্য" onclick="openProductEditor()">'+IC.plus+'</button></div>'
-    + '<div class="searchbar"><input class="inp" placeholder="পণ্য খুঁজুন…" value="'+esc(prodFilter)+'" oninput="prodFilter=this.value;renderProducts()"></div>'
+    + '<div class="searchbar"><input class="inp" placeholder="পণ্য খুঁজুন…" value="'+esc(prodFilter)+'" oninput="prodFilter=this.value;_focusSearch=true;renderProducts()"></div>'
     + '<div class="chips"><button class="'+(prodCatFilter==="all"?"on":"")+'" onclick="prodCatFilter=\'all\';renderProducts()">সবগুলো</button>'
     + catList().map(c=>'<button class="'+(prodCatFilter===c.id?"on":"")+'" onclick="prodCatFilter=\''+esc(c.id)+'\';renderProducts()">'+esc(c.bn||c.en)+'</button>').join("") + '</div>'
     + '<div class="card">' + (list.length ? list.map(p=>{
@@ -788,6 +841,7 @@ function renderProducts(){
         + '<div class="acts"><button class="icon-btn" title="এডিট" onclick="openProductEditor('+p.id+')">'+IC.edit+'</button>'
         + '<button class="icon-btn danger" title="মুছুন" onclick="deleteProduct('+p.id+')">'+IC.trash+'</button></div></div>';
     }).join("") : '<p class="empty">কোনো পণ্য নেই — উপরের + বোতাম চাপুন, বা সেটিংস থেকে সিড ডেটা পাঠান</p>') + '</div>';
+  if(_focusSearch){ _focusSearch = false; const _si = document.querySelector("#view-products .searchbar .inp"); if(_si){ _si.focus(); try{ _si.setSelectionRange(_si.value.length, _si.value.length); }catch(e){} } } /* v5: টাইপের পর ফোকাস ফেরত */
 }
 let PE = null; // product editor state {id?, main:{...}, gal:[{...}|null x3]}
 function openProductEditor(id){
@@ -819,20 +873,23 @@ function openProductEditor(id){
     + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" id="peSave" onclick="saveProduct()">সেভ করুন</button></div>');
   renderPeSlots();
 }
-function slotHtml(ph, label, onclick){
+function slotHtml(ph, label, onclick, onremove){
   return '<div class="slot"><div class="ph" onclick="'+onclick+'">'
     + (ph && ph.img ? '<img src="'+esc(ph.img)+'">' : '<div class="add">'+IC.upload+'<br>ছবি বাছুন</div>')
+    + (ph && ph.img && onremove ? '<button type="button" class="x" title="ছবি সরান" onclick="event.stopPropagation();'+onremove+'">×</button>' : '')
     + '</div><div class="cap">'+esc(label)+'</div></div>';
-}
+} /* v5: ছবি থাকলে × বোতামে সরানো যায় (onremove থাকলে) */
 function renderPeSlots(){
-  $("peMainSlot").innerHTML = slotHtml(PE.main, "মূল ছবি", "pickPeMain()");
-  $("peGalSlots").innerHTML = PE.gal.map((g,i)=>slotHtml(g, "ছবি "+(i+1), "pickPeGal("+i+")")).join("");
+  $("peMainSlot").innerHTML = slotHtml(PE.main, "মূল ছবি", "pickPeMain()", "clearPeMain()");
+  $("peGalSlots").innerHTML = PE.gal.map((g,i)=>slotHtml(g, "ছবি "+(i+1), "pickPeGal("+i+")", "clearPeGal("+i+")")).join("");
 }
 function pickPeMain(){
-  pickAndUpload(null, res=>{ if(res){ PE.main = res; renderPeSlots(); } });
+  pickAndUpload(document.querySelector("#peMainSlot .ph"), res=>{ if(res){ PE.main = res; renderPeSlots(); } }); /* v5: আপলোডের সময় স্লটেই "আপলোড হচ্ছে…" */
 }
+function clearPeMain(){ PE.main = null; renderPeSlots(); } /* v5: মূল ছবি সরান */
+function clearPeGal(i){ PE.gal[i] = null; renderPeSlots(); } /* v5: গ্যালারি ছবি সরান */
 function pickPeGal(i){
-  pickAndUpload(null, res=>{ if(res){ PE.gal[i] = res; renderPeSlots(); } });
+  pickAndUpload(document.querySelectorAll("#peGalSlots .ph")[i], res=>{ if(res){ PE.gal[i] = res; renderPeSlots(); } }); /* v5: আপলোডের সময় স্লটেই "আপলোড হচ্ছে…" */
 }
 function pickGalMulti(){
   const inp = $("filePickMulti"); inp.value = "";
@@ -919,9 +976,10 @@ function openCatEditor(id){
     + '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="color" id="ceRing" value="'+ringOf(c)+'" style="width:60px;height:42px;padding:3px;border:1px solid #d4d4d8;border-radius:10px;background:#fff;flex:none">'+ringSwatchesHtml()+'</div>'
     + '<p class="small muted">নিচের রংগুলো থেকে বাছুন, বা বাক্সে ট্যাপ করে নিজের রং দিন। কিছু না বদলালে এই ক্যাটাগরির ডিফল্ট রং থাকবে।</p>'
     + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" id="ceSave" onclick="saveCat()">সেভ করুন</button></div>');
-  $("ceSlot").innerHTML = slotHtml(CE.photo, "ক্যাটাগরির ছবি", "pickCePhoto()");
+  $("ceSlot").innerHTML = slotHtml(CE.photo, "ক্যাটাগরির ছবি", "pickCePhoto()", "clearCePhoto()");
 }
-function pickCePhoto(){ pickAndUpload(null, res=>{ if(res){ CE.photo = res; $("ceSlot").innerHTML = slotHtml(CE.photo, "ক্যাটাগরির ছবি", "pickCePhoto()"); } }); }
+function pickCePhoto(){ pickAndUpload(document.querySelector("#ceSlot .ph"), res=>{ if(res){ CE.photo = res; $("ceSlot").innerHTML = slotHtml(CE.photo, "ক্যাটাগরির ছবি", "pickCePhoto()", "clearCePhoto()"); } }); }
+function clearCePhoto(){ CE.photo = null; $("ceSlot").innerHTML = slotHtml(CE.photo, "ক্যাটাগরির ছবি", "pickCePhoto()", "clearCePhoto()"); } /* v5: ক্যাটাগরির ছবি সরান */
 async function saveCat(){
   const bn = $("ceBn").value.trim(), en = $("ceEn").value.trim();
   if(!bn || !en){ toast("বাংলা ও English নাম দুটোই দিন", true); return; }
@@ -989,9 +1047,10 @@ function openBannerEditor(kind, idx){
     + '<label class="lbl">সাব-টাইটেল (বাংলা, থাকলে)</label><input class="inp" id="beSub" value="'+esc(b?b.sub:"")+'">'
     + '<label class="lbl">সাব-টাইটেল (English, থাকলে)</label><input class="inp" id="beSubEn" value="'+esc(b?b.subEn:"")+'">'
     + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeModal()">বাতিল</button><button class="btn btn-brand" id="beSave" onclick="saveBanner()">সেভ করুন</button></div>');
-  $("beSlot").innerHTML = slotHtml(BE.photo, "পোস্টার ছবি", "pickBePhoto()");
+  $("beSlot").innerHTML = slotHtml(BE.photo, "পোস্টার ছবি", "pickBePhoto()", "clearBePhoto()");
 }
-function pickBePhoto(){ pickAndUpload(null, res=>{ if(res){ BE.photo = res; $("beSlot").innerHTML = slotHtml(BE.photo, "পোস্টার ছবি", "pickBePhoto()"); } }); }
+function pickBePhoto(){ pickAndUpload(document.querySelector("#beSlot .ph"), res=>{ if(res){ BE.photo = res; $("beSlot").innerHTML = slotHtml(BE.photo, "পোস্টার ছবি", "pickBePhoto()", "clearBePhoto()"); } }); }
+function clearBePhoto(){ BE.photo = null; $("beSlot").innerHTML = slotHtml(BE.photo, "পোস্টার ছবি", "pickBePhoto()", "clearBePhoto()"); } /* v5: পোস্টার ছবি সরান */
 async function saveBanner(){
   if(!BE.photo || !BE.photo.img){ toast("পোস্টার ছবি বাছুন (গ্যালারি থেকে)", true); return; }
   $("beSave").disabled = true;
@@ -1067,9 +1126,10 @@ function renderIntro(){
     + '<label class="lbl">ট্যাগলাইন (English, থাকলে)</label><input class="inp" id="ieTagEn" value="'+esc(intro.tagEn||"")+'" placeholder="Smart Choice, Better Life">'
     + '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px"><button class="btn btn-brand" id="ieSave" onclick="saveIntro()">সেভ করুন</button></div></div>'
     + '<div class="note"><b>মনে রাখবেন:</b> ছবি ও ভিডিও দুটোই খালি থাকলে সাইটে লোগো দিয়ে ফলব্যাক ইন্ট্রো আসবে (ইন্ট্রো কখনো পুরো বন্ধ হয় না)।</div>';
-  $("ieSlot").innerHTML = slotHtml(IE.photo, "ইন্ট্রো পোস্টার", "pickIePhoto()");
+  $("ieSlot").innerHTML = slotHtml(IE.photo, "ইন্ট্রো পোস্টার", "pickIePhoto()", "clearIePhoto()");
 }
-function pickIePhoto(){ pickAndUpload(null, res=>{ if(res){ IE.photo = res; $("ieSlot").innerHTML = slotHtml(IE.photo, "ইন্ট্রো পোস্টার", "pickIePhoto()"); } }); }
+function pickIePhoto(){ pickAndUpload(document.querySelector("#ieSlot .ph"), res=>{ if(res){ IE.photo = res; $("ieSlot").innerHTML = slotHtml(IE.photo, "ইন্ট্রো পোস্টার", "pickIePhoto()", "clearIePhoto()"); } }); }
+function clearIePhoto(){ IE.photo = null; $("ieSlot").innerHTML = slotHtml(IE.photo, "ইন্ট্রো পোস্টার", "pickIePhoto()", "clearIePhoto()"); } /* v5: ইন্ট্রো পোস্টার সরান */
 async function saveIntro(){
   $("ieSave").disabled = true;
   const obj = {
@@ -1101,9 +1161,10 @@ function renderPopup(){
     + '<button class="btn btn-danger" onclick="removePopup()">পপআপ পুরো মুছে ফেলুন</button>'
     + '<button class="btn btn-brand" id="weSave" onclick="savePopup()">সেভ করুন</button></div></div>'
     + (wp ? "" : '<div class="note"><b>এখন কোনো পপআপ সেট করা নেই</b> — তাই কাস্টমার সাইটে কোনো পপআপ আসছে না। উপরে লিখে সেভ করলেই আসবে।</div>');
-  $("weSlot").innerHTML = slotHtml(WE.photo, "পপআপ ছবি", "pickWePhoto()");
+  $("weSlot").innerHTML = slotHtml(WE.photo, "পপআপ ছবি", "pickWePhoto()", "clearWePhoto()");
 }
-function pickWePhoto(){ pickAndUpload(null, res=>{ if(res){ WE.photo = res; $("weSlot").innerHTML = slotHtml(WE.photo, "পপআপ ছবি", "pickWePhoto()"); } }); }
+function pickWePhoto(){ pickAndUpload(document.querySelector("#weSlot .ph"), res=>{ if(res){ WE.photo = res; $("weSlot").innerHTML = slotHtml(WE.photo, "পপআপ ছবি", "pickWePhoto()", "clearWePhoto()"); } }); }
+function clearWePhoto(){ WE.photo = null; $("weSlot").innerHTML = slotHtml(WE.photo, "পপআপ ছবি", "pickWePhoto()", "clearWePhoto()"); } /* v5: পপআপ ছবি সরান */
 async function savePopup(){
   $("weSave").disabled = true;
   const obj = {
@@ -1198,14 +1259,15 @@ function renderOrders(){
     '<div class="sec-head"><div><h2>অর্ডার ('+all.length+')</h2><p>স্ট্যাটাস বদলালেই কাস্টমারের ফোনে লাইভ আপডেট যাবে</p></div></div>'
     + (ordGroup ? '<div class="note"><b>দেখানো হচ্ছে: '+esc(ORD_GROUP_BN[ordGroup])+'</b> &nbsp;<button class="btn btn-sm" onclick="ordGroup=null;renderOrders()">সব অর্ডার দেখুন</button></div>' : '')
     + '<div class="note"><b>কোনো অর্ডার মুছা যাবে না — সব হিস্টরি থাকবে।</b> অর্ডার শুধু স্ট্যাটাস বদলে এগিয়ে যায় (নতুন → একটিভ → ডেলিভারি) বা বাতিল হয় — বাতিল অর্ডারও হিস্টরিতে থেকে যায়।</div>'
-    + '<div class="searchbar"><input class="inp" placeholder="অর্ডার ID / ফোন / নাম খুঁজুন…" value="'+esc(ordQuery)+'" oninput="ordQuery=this.value;renderOrders()"></div>'
+    + '<div class="searchbar"><input class="inp" placeholder="অর্ডার ID / ফোন / নাম খুঁজুন…" value="'+esc(ordQuery)+'" oninput="ordQuery=this.value;_focusSearch=true;renderOrders()"></div>'
     + '<div class="chips">' + chips.map(c=>'<button class="'+(ordFilter===c[0]?"on":"")+'" onclick="ordGroup=null;ordFilter=\''+c[0]+'\';renderOrders()">'+esc(c[1])+(c[0]!=="all"&&counts[c[0]]?" ("+counts[c[0]]+")":"")+'</button>').join("") + '</div>'
     + '<div class="card">' + (list.length ? list.map(o=>{
       return '<div class="item" onclick="openOrderDetail(\''+esc(o.id)+'\')" style="cursor:pointer"><div class="body"><div class="t">'+esc(o.id)+' — '+esc(o.customer?o.customer.name:"")+'</div>'
-        + '<div class="s">'+dstr(o.date)+' • '+(o.items||[]).length+'টি পণ্য • '+esc(o.payMethod||"")+'</div>'
+        + '<div class="s">'+dstr(o.date)+' • '+orderItems(o).length+'টি পণ্য • '+esc(o.payMethod||"")+'</div>'
         + '<div class="s"><b>'+fmt(o.total)+'</b>'+(o.trxId?' • TrxID: '+esc(o.trxId):"")+'</div></div>'
         + '<span class="dash-badges">'+newBadgeHtml(o.id)+'<span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></span></div>';
     }).join("") : '<p class="empty">এই ফিল্টারে কোনো অর্ডার নেই</p>') + '</div>';
+  if(_focusSearch){ _focusSearch = false; const _si = document.querySelector("#view-orders .searchbar .inp"); if(_si){ _si.focus(); try{ _si.setSelectionRange(_si.value.length, _si.value.length); }catch(e){} } } /* v5: টাইপের পর ফোকাস ফেরত */
 }
 function normTrx(s){ return String(s||"").trim().toUpperCase(); }
 function trxKey(s){ return normTrx(s).replace(/[^A-Z0-9]/g,""); }
@@ -1214,13 +1276,13 @@ function openOrderDetail(id){
   markOrderSeen(id); /* v4: অর্ডারটি দেখা হলো — NEW ব্যাজ উঠে যাবে */
   renderCurrent();
   const c = o.customer || {};
-  const items = (o.items||[]).map(i=>'<tr><td>'+esc(i.name)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:right">'+fmt(i.price)+'</td><td style="text-align:right">'+fmt((+i.price||0)*(+i.qty||0))+'</td></tr>').join("");
+  const items = orderItems(o).map(i=>'<tr><td>'+esc(i.name)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:right">'+fmt(i.price)+'</td><td style="text-align:right">'+fmt((+i.price||0)*(+i.qty||0))+'</td></tr>').join("");
   openModal('<button class="btn btn-sm mclose" onclick="closeModal()">'+IC.x+'</button>'
     + '<h3>অর্ডার '+esc(o.id)+'</h3><p class="muted small">'+dstrFull(o.date)+' • <span class="badge '+STATUS_CLS[o.status]+'">'+esc(STATUS_BN[o.status]||o.status)+'</span></p>'
     + '<div class="card" style="margin-top:12px"><h3>কাস্টমার</h3><dl class="kv">'
     + '<dt>নাম</dt><dd>'+esc(c.name||"")+'</dd>'
     + '<dt>মোবাইল</dt><dd><a href="tel:'+esc(c.phone||"")+'">'+esc(c.phone||"")+'</a></dd>'
-    + '<dt>ঠিকানা</dt><dd>'+esc(c.address||"")+', '+esc(c.upazila||"")+', '+esc(c.district||"")+'</dd>'
+    + '<dt>ঠিকানা</dt><dd>'+esc([c.address, c.upazila, c.district].filter(Boolean).join(", ")||"—")+'</dd>' /* v5: খালি অংশের জন্য বাড়তি কমা আসে না */
     + '<dt>এলাকা</dt><dd>'+esc(c.area||"")+'</dd>'
     + (c.email?'<dt>ইমেইল</dt><dd>'+esc(c.email)+'</dd>':"")
     + (c.note?'<dt>নোট</dt><dd>'+esc(c.note)+'</dd>':"")
@@ -1280,8 +1342,8 @@ function renderReviews(){
     '<div class="sec-head"><div><h2>রিভিউ ('+rows.length+')</h2><p>কাস্টমারদের রিভিউ — মুছলে সবার ফোন থেকে চলে যাবে</p></div></div>'
     + '<div class="card">' + (rows.length ? rows.map(x=>{
       const p = PRODUCTS[x.pid];
-      return '<div class="item"><div class="body"><div class="t">'+esc(prodName(p)||("পণ্য #"+x.pid))+' — '+esc(x.r.name||"")+' <span style="color:#f0a500;display:inline-flex;vertical-align:-2px">'+IC.star.replace("<svg", "<svg width=\"13\" height=\"13\"")+'</span>'+(x.r.stars||5)+'</div>'
-        + '<div class="s">'+esc(x.r.text||"")+'</div>'
+      return '<div class="item"><div class="body"><div class="t rv-title">'+esc(prodName(p)||("পণ্য #"+x.pid))+' — '+esc(x.r.name||"")+' <span style="color:#f0a500;display:inline-flex;vertical-align:-2px">'+IC.star.replace("<svg", "<svg width=\"13\" height=\"13\"")+'</span>'+(x.r.stars||5)+'</div>'
+        + '<div class="s rv-text">'+esc(x.r.text||"")+'</div>'
         + '<div class="s">'+(x.r.date?dstr(x.r.date):"")+(x.r.photos&&x.r.photos.length?' • '+x.r.photos.length+'টি ছবি':"")+(x.r.approved===false?' • <span class="badge grey">অনুমোদন বাকি</span>':"")+'</div></div>'
         + '<div class="acts">'
         + (x.r.approved===false ? '<button class="btn btn-sm btn-green" onclick="approveReview(\''+esc(x.pid)+'\',\''+esc(x.key)+'\',true)">অনুমোদন</button>' : '<button class="btn btn-sm" onclick="approveReview(\''+esc(x.pid)+'\',\''+esc(x.key)+'\',false)">লুকান</button>')
@@ -1308,7 +1370,7 @@ function renderQA(){
   $("view-qa").innerHTML =
     '<div class="sec-head"><div><h2>প্রশ্নোত্তর ('+rows.length+')</h2><p>কাস্টমারদের প্রশ্নের উত্তর দিন</p></div></div>'
     + (rows.length ? '<div class="card">' + rows.map(x=>{
-      return '<div class="item"><div class="body"><div class="t">Q: '+esc(x.q.q||"")+'</div><div class="s">A: '+esc(x.q.a||"উত্তর শীঘ্রই আসবে")+' • '+esc(prodName(PRODUCTS[x.pid])||("পণ্য #"+x.pid))+'</div></div>'
+      return '<div class="item"><div class="body"><div class="t qa-q">Q: '+esc(x.q.q||"")+'</div><div class="s qa-a">A: '+esc(x.q.a||"উত্তর শীঘ্রই আসবে")+' • '+esc(prodName(PRODUCTS[x.pid])||("পণ্য #"+x.pid))+'</div></div>'
         + '<div class="acts"><button class="icon-btn" onclick="answerQA(\''+esc(x.pid)+'\',\''+esc(x.key)+'\')">'+IC.edit+'</button>'
         + '<button class="icon-btn danger" onclick="deleteQA(\''+esc(x.pid)+'\',\''+esc(x.key)+'\')">'+IC.trash+'</button></div></div>';
     }).join("") + '</div>' : '<p class="empty">এখনো কোনো প্রশ্ন আসেনি</p>')
@@ -1355,7 +1417,7 @@ function renderSettings(){
     + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'contact\')">সেভ করুন</button></div></div>'
     + '<div class="card" id="sec-pay"><h3>৪. পেমেন্ট — বিকাশ</h3><p class="small muted">কাস্টমার ডেলিভারি চার্জ এই বিকাশ নম্বরে পাঠায়</p>'
     + '<div class="row2"><div><label class="lbl">বিকাশ নম্বর</label><input class="inp" data-k="bkashNumber" value="'+esc(sVal("bkashNumber","01XXXXXXXXX"))+'" placeholder="01XXXXXXXXX"></div>'
-    + '<div><label class="lbl">বিকাশ নাম (অ্যাকাউন্টের নাম)</label><input class="inp" data-k="bkashName" value="'+esc(sVal("bkashName","MR Electric Shop"))+'"></div></div>'
+    + '<div><label class="lbl">বিকাশ অ্যাকাউন্টের নাম</label><input class="inp" data-k="bkashName" value="'+esc(sVal("bkashName","MR Electric Shop"))+'"></div></div>'
     + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'pay\')">সেভ করুন</button></div></div>'
     + '<div class="card" id="sec-paymethods"><h3>৫. পেমেন্ট পদ্ধতি</h3><p class="small muted">চেকআউটে কোন পদ্ধতিগুলো দেখা যাবে</p>'
     + '<div class="tgl-row"><div><b>বিকাশ</b><p>চেকআউটে বিকাশ পেমেন্ট দেখাবে</p></div><label class="tgl"><input type="checkbox" data-k="payBkash" data-t="bool" '+(S.payBkash!==false?"checked":"")+'><i></i></label></div>'
@@ -1461,6 +1523,8 @@ document.addEventListener("DOMContentLoaded", ()=>{
   if(hl && dl && hl.getAttribute("src")) dl.src = hl.getAttribute("src");
   const ll = $("loginLogo");
   if(ll && hl && hl.getAttribute("src")) ll.src = hl.getAttribute("src");
+  const il = $("adminIntroLogo"); /* v5: ইন্ট্রোর লোগো — হেডারের লোগোই কপি হয়, data URI আবার লেখা হয় না */
+  if(il && hl && hl.getAttribute("src")) il.src = hl.getAttribute("src");
   fbInit();
 });
 </script>
