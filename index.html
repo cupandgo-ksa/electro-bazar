@@ -653,19 +653,15 @@ button:active{transform:scale(.96)}
 /* glass effect: real frosted glass (backdrop-filter) + sheen + highlight on every button */
 
 /* ---- v7: mockup style, wishlist, glass, premium texture ---- */
-/* DDD v16: full-screen intro — hosted poster fills the screen (cover, no stretch).
-   Shows FIRST on entry; home photos preload behind it, then the home opens.
-   Poster is a hosted URL only — never embedded, file stays light. */
+/* v21: intro is ALWAYS the logo design — embedded MR logo + black/gold +
+   the poster's 4 trust chips + three-dot loader. No poster image or video
+   is ever loaded or shown; the intro works fully offline. Shows FIRST on
+   entry; home photos preload behind it, then the home opens. */
 .intro-ov{position:fixed;inset:0;z-index:300;background:#141414;overflow:hidden;opacity:0;transition:opacity .5s ease;cursor:pointer}
 .intro-ov.show{opacity:1}
 .intro-ov.hide{opacity:0;pointer-events:none}
 .intro-ov-inner{text-align:center;padding:0 20px;animation:introUp .7s ease-out both}
 @keyframes introUp{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
-.intro-ov-media{max-width:min(88vw,520px);max-height:62vh;width:auto;height:auto;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:block;margin:0 auto}
-.intro-ov-media--poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;animation:introPosterIn .8s ease-out both}
-@keyframes introPosterIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
-.intro-ov-tag{margin-top:16px;font-size:17px;font-weight:700;font-style:italic;color:#f8b603;font-family:"Noto Serif Bengali","Noto Sans Bengali",serif} /* EEEE v20: stylish serif, smaller */
-.intro-ov-tag--poster{position:absolute;left:0;right:0;bottom:74px;margin:0;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .intro-ov-loading{position:absolute;left:0;right:0;bottom:28px;display:flex;align-items:center;justify-content:center;gap:8px}
 .intro-ov-loading .ld-dot{width:9px;height:9px;border-radius:50%;background:#f8b603;animation:dots3 1.2s ease-in-out infinite}
 .intro-ov-loading .ld-dot:nth-child(2){animation-delay:.15s}
@@ -679,11 +675,13 @@ button:active{transform:scale(.96)}
 .intro-fb-logo-wrap{position:relative;display:block;width:max-content;max-width:78vw;margin:0 auto;overflow:hidden;border-radius:14px;filter:drop-shadow(0 12px 32px rgba(248,182,3,.35))}
 .intro-fb-logo-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%);transform:translateX(-140%);animation:introShine 5.5s ease-in-out 1.2s infinite;pointer-events:none}
 @keyframes introShine{0%,55%{transform:translateX(-140%)}85%,100%{transform:translateX(140%)}}
-.intro-fb-trust{display:flex;justify-content:center;margin-top:24px}
-.intro-fb-trust .fb-trust{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:2px 3px;text-align:center;min-width:0}
-.intro-fb-trust .fb-trust+.fb-trust{border-left:1px solid rgba(248,182,3,.45)}
-.intro-fb-trust .fb-trust svg{width:28px;height:28px}
-.intro-fb-trust .ft-t{font-family:"Noto Serif Bengali","Noto Sans Bengali",serif;font-size:10.5px;line-height:1.35;color:#fff;font-weight:700}
+/* v22: 4 trust chips in ONE row — the poster's bottom row, all 4 side by
+   side. Smaller icons/font + wider row so the full wording still fits
+   at exactly 2 lines per chip at 390px. */
+.intro-fb-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0 8px;max-width:360px;margin:26px auto 0}
+.intro-fb-trust .fb-trust{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.intro-fb-trust .fb-trust svg{width:22px;height:22px}
+.intro-fb-trust .ft-t{font-family:"Noto Serif Bengali","Noto Sans Bengali",serif;font-size:10px;line-height:1.35;color:#fff;font-weight:700}
 main>section{animation:viewIn .36s ease}
 header .icon-btn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);color:#fff}
 header .icon-btn .ic{color:#fff}
@@ -743,7 +741,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
 .tm-track .tm-dot{color:var(--gold);margin-right:18px;font-weight:800}
 @keyframes tmScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .home-trust:hover .tm-track,.home-trust:active .tm-track{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.tm-track,.ann-track{animation:none}.pimg img,.hero-slide img,.ad-slide img,.cc-img img,.ccard-img img,.g-main img,.g-thumbs img{animation:none}.bell-btn .ic,.pay-first-notice,.free-badge,.badge-bump{animation:none}.header-top .logo::after{animation:none}.intro-ov-inner{animation:none}.intro-ov-media--poster,.intro-ov-loading .ld-dot,.intro-fb-logo,.intro-fb-logo-wrap::after{animation:none}#menuBtn .hb i{transition:none}main>section,.view{animation:none}}
+@media (prefers-reduced-motion:reduce){.tm-track,.ann-track{animation:none}.pimg img,.hero-slide img,.ad-slide img,.cc-img img,.ccard-img img,.g-main img,.g-thumbs img{animation:none}.bell-btn .ic,.pay-first-notice,.free-badge,.badge-bump{animation:none}.header-top .logo::after{animation:none}.intro-ov-inner{animation:none}.intro-ov-loading .ld-dot,.intro-fb-logo,.intro-fb-logo-wrap::after{animation:none}#menuBtn .hb i{transition:none}main>section,.view{animation:none}}
 /* ---- 5b. WA float smaller + hides while scrolling down ---- */
 .wa-float{width:44px;height:44px;transition:opacity .25s,transform .25s}
 .wa-float .ic{width:24px;height:24px}
@@ -1220,7 +1218,7 @@ const FB = {
   attachListeners(){
     FB.db.ref("products").on("value", snap=>{
       const v = snap.val();
-      if(v){ PRODUCTS = Object.values(v); DATA.products.saveLocal(PRODUCTS); renderProducts(); renderCatCircles(); }
+      if(v){ PRODUCTS = Object.values(v).filter(p=>p && p.id); DATA.products.saveLocal(PRODUCTS); renderProducts(); renderCatCircles(); }
     });
     FB.db.ref("banners").on("value", snap=>{
       const v = snap.val();
@@ -3395,74 +3393,39 @@ function closeModal(){ $("modalWrap").classList.add("hidden"); updateScrollLock(
 
 /* ---------- Init ---------- */
 
-/* ---------- DDD v16 / NNN v18 / PPP v19: intro ----------
-   Full-screen intro FIRST on entry; while it shows the home's photos
+/* ---------- v21: intro (logo only) ----------
+   The intro is ALWAYS the logo design: embedded MR logo (subtle shine) +
+   black/gold + the poster's 4 trust chips + three-dot loader at the bottom.
+   No poster image or video is ever loaded or shown — the intro works fully
+   offline and looks identical in the local file viewer and on the live site.
+   Shows on EVERY fresh page load (no session gate), stays at least ~3s
+   (hard cap ~5s), tap anywhere to skip. While it shows, the home's photos
    preload in the background, so the home opens with photos already cached.
-   The poster is a HOSTED ImgBB URL only — never embedded, the file stays
-   light. PPP v19: the intro shows on EVERY fresh page load (no session
-   gate — the once-per-session rule was hiding it), stays at least ~2s
-   (hard cap ~3.5s), tap to skip, and if the poster itself fails to load,
-   a FALLBACK intro (embedded logo + black/gold, no remote image) is shown
-   instead — the intro is never skipped and never a black screen.
-   Admin can replace the intro later from Firebase /settings/intro
-   (video or img). */
+   /settings/intro is kept for the admin's intro editor, but the intro
+   display no longer uses its img/video. No big tagline text, no loading
+   text at all — only the three-dot loader at the very bottom. */
 let introStarted = false;
 function maybeShowIntro(){
   if(introStarted) return; introStarted = true;
-  const intro = Object.assign({}, DEFAULT_SETTINGS.intro, (SETTINGS && SETTINGS.intro) || {});
-  const vid = (intro.video && String(intro.video).trim()) || "";
-  const img = (intro.img && String(intro.img).trim()) || "";
-  const media = vid || img;
-  const isVideo = !!vid;
-  const tag = lang==="bn" ? (intro.tag || "") : (intro.tagEn || intro.tag || "");
   let closed = false;
   const close = ()=>{ if(closed) return; closed = true; hideIntroOv(); };
-  if(isVideo){
-    buildIntroOv(media, true, tag);
-    const v = ($("introOv")||{}).querySelector ? $("introOv").querySelector("video") : null;
-    if(v){ v.onended = close; }
-    setTimeout(close, 5000); /* PPP-2 v20: video intro cap ~5s */
-    preloadHomePhotos(function(){});
-    return;
-  }
-  /* NNN v18: if the poster image fails or is too slow, show the FALLBACK
-     intro (embedded assets only) instead of skipping the intro entirely. */
-  const showFallback = ()=>{
-    buildFallbackIntroOv(tag);
-    const tShow = Date.now();
-    preloadHomePhotos(()=>{
-      const wait = Math.max(0, 3000 - (Date.now() - tShow));
-      setTimeout(close, wait);
-    });
-    setTimeout(close, 5000); /* PPP-2 v20: hard cap ~5s */
-  };
-  if(!media){ showFallback(); return; }
-  /* Image poster: show it only once it has actually loaded (max 2.5s wait). */
-  const pre = new Image();
-  let settled = false;
-  const preTimer = setTimeout(()=>{ if(!settled){ settled = true; showFallback(); } }, 2500);
-  pre.onload = ()=>{
-    if(settled) return; settled = true; clearTimeout(preTimer);
-    buildIntroOv(media, false, tag);
-    const tShow = Date.now();
-    preloadHomePhotos(()=>{
-      const wait = Math.max(0, 3000 - (Date.now() - tShow));
-      setTimeout(close, wait);
-    });
-    setTimeout(close, 5000); /* PPP-2 v20: hard cap ~5s */
-  };
-  pre.onerror = ()=>{ if(settled) return; settled = true; clearTimeout(preTimer); showFallback(); };
-  pre.src = media;
+  buildFallbackIntroOv();
+  const tShow = Date.now();
+  preloadHomePhotos(()=>{
+    const wait = Math.max(0, 3000 - (Date.now() - tShow));
+    setTimeout(close, wait);
+  });
+  setTimeout(close, 5000); /* PPP-2 v20: hard cap ~5s */
 }
-/* NNN v18: fallback intro — embedded logo only, no remote image, so the intro
-   always appears even when the poster cannot load (e.g. an offline viewer). */
+/* v21: the intro — embedded logo only, no remote image, so the intro
+   always appears exactly the same, online or offline (e.g. a local viewer). */
 /* FFFF v20 */
 const IC_TRUST_SHIELD='<svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gTs" x2="0" y2="1"><stop offset="0" stop-color="#ffd94d"/><stop offset="1" stop-color="#f0a500"/></linearGradient></defs><path d="M12 2.2 19.3 4.9v5.9c0 4.8-3.1 8.7-7.3 10.3-4.2-1.6-7.3-5.5-7.3-10.3V4.9L12 2.2z" fill="url(#gTs)"/><path d="m8.3 12.1 2.5 2.5 4.9-5" stroke="#141414" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const IC_TRUST_TRUCK='<svg viewBox="0 0 24 24" fill="none"><path d="M1 7.5h3M.6 10.8h3.4M1 14.1h3" stroke="url(#gTs)" stroke-width="1.7" stroke-linecap="round"/><rect x="5.8" y="5.8" width="8.6" height="8.6" rx="1" fill="url(#gTs)"/><path d="M15 8.2h3.1l2.7 2.9v3.3H15V8.2z" fill="url(#gTs)"/><circle cx="9.6" cy="16.6" r="2" fill="url(#gTs)"/><circle cx="18.2" cy="16.6" r="2" fill="url(#gTs)"/><circle cx="9.6" cy="16.6" r=".75" fill="#141414"/><circle cx="18.2" cy="16.6" r=".75" fill="#141414"/></svg>';
 const IC_TRUST_CASH='<svg viewBox="0 0 24 24" fill="none"><g transform="rotate(-6 13 6)"><rect x="7.5" y="2.8" width="11.5" height="6.8" rx="1.2" fill="url(#gTs)"/><circle cx="13.2" cy="6.2" r="2" fill="#141414"/><circle cx="13.2" cy="6.2" r=".9" fill="url(#gTs)"/></g><rect x="1.8" y="13.2" width="6" height="2.1" rx="1.05" transform="rotate(-10 5 14)" fill="url(#gTs)"/><rect x="1.6" y="15.6" width="6.2" height="2.1" rx="1.05"  fill="url(#gTs)"/><rect x="2.6" y="18" width="5.4" height="2" rx="1"  fill="url(#gTs)"/><rect x="4.5" y="15.5" width="15" height="5" rx="2.5" fill="url(#gTs)"/><rect x="16.8" y="12" width="2.3" height="5.5" rx="1.15" transform="rotate(18 18 14.5)" fill="url(#gTs)"/></svg>';
 const IC_TRUST_HEADSET='<svg viewBox="0 0 24 24" fill="none"><path d="M4.8 12.5a7.2 7.2 0 0 1 14.4 0" stroke="url(#gTs)" stroke-width="2.1" stroke-linecap="round"/><rect x="3.6" y="11.6" width="2.9" height="5" rx="1.45" fill="url(#gTs)"/><rect x="17.5" y="11.6" width="2.9" height="5" rx="1.45" fill="url(#gTs)"/><circle cx="12" cy="12.4" r="3" fill="url(#gTs)"/><path d="M4.6 21.8c.7-3.9 3.7-6.1 7.4-6.1s6.7 2.2 7.4 6.1z" fill="url(#gTs)"/><path d="M19 16.6v1.6c0 1.3-1 2.3-2.3 2.3h-1.9" stroke="url(#gTs)" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.3" cy="20.5" r="1.15" fill="url(#gTs)"/></svg>';
 const TRUST4=[{k:"trustShop",ic:IC_TRUST_SHIELD},{k:"trustDelivery",ic:IC_TRUST_TRUCK},{k:"trustCod",ic:IC_TRUST_CASH},{k:"trustSupport",ic:IC_TRUST_HEADSET}];
-function buildFallbackIntroOv(tag){
+function buildFallbackIntroOv(){
   const ov = document.createElement("div");
   ov.className = "intro-ov intro-ov--fallback"; ov.id = "introOv";
   const logoEl = document.querySelector(".logo-img");
@@ -3473,23 +3436,6 @@ function buildFallbackIntroOv(tag){
     + '<div class="intro-fb-trust">'+TRUST4.map(function(tr){var pp=t(tr.k).split("|");return '<span class="fb-trust">'+tr.ic+'<span class="ft-t">'+esc(pp[0]||"")+'<br>'+esc(pp[1]||"")+'</span></span>';}).join("")+'</div>'
     + '</div>'
     + '<div class="intro-ov-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>';
-  ov.onclick = ()=>hideIntroOv();
-  document.body.appendChild(ov);
-  requestAnimationFrame(()=>ov.classList.add("show"));
-}
-function buildIntroOv(media, isVideo, tag){
-  const ov = document.createElement("div");
-  ov.className = "intro-ov"; ov.id = "introOv";
-  if(isVideo){
-    ov.innerHTML = '<div class="intro-ov-inner">'
-      + '<video class="intro-ov-media" src="'+esc(resolveImg(media))+'" autoplay muted playsinline></video>'
-      + (tag ? '<div class="intro-ov-tag">'+esc(tag)+'</div>' : '')
-      + '</div>';
-  } else {
-    ov.innerHTML = '<img class="intro-ov-media--poster" src="'+esc(resolveImg(media))+'" alt="">'
-      + (tag ? '<div class="intro-ov-tag intro-ov-tag--poster">'+esc(tag)+'</div>' : '')
-      + '<div class="intro-ov-loading"><span class="ld-dot"></span><span class="ld-dot"></span><span class="ld-dot"></span></div>';
-  }
   ov.onclick = ()=>hideIntroOv();
   document.body.appendChild(ov);
   requestAnimationFrame(()=>ov.classList.add("show"));
