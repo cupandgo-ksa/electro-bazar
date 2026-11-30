@@ -1591,6 +1591,7 @@ tDistrict:"জেলার নাম লিখুন",
 tTrx:"বিকাশ TrxID লিখুন", tTrxBkash:"বিকাশ TrxID লিখুন", tTrxNagad:"নগদ TrxID লিখুন", tTrxRocket:"রকেট TrxID লিখুন",
 tSender:"যেই নম্বর থেকে টাকা পাঠিয়েছেন সেটি দিন",
 trxUsed:"এই ট্রানজেকশন আইডি ইতিমধ্যে ব্যবহার করা হয়েছে — সঠিক ট্রানজেকশন আইডি দিন",
+blockedNumber:"এই নাম্বার দিয়ে অর্ডার করা যাবে না — দোকানের সাথে যোগাযোগ করুন",
 payFirstTitle:"অর্ডার কনফার্ম করতে আগে ডেলিভারি চার্জ দিন",
 payFirstIn:"ঢাকার ভিতরে",
 payFirstOut:"ঢাকার বাইরে",
@@ -1742,6 +1743,7 @@ tDistrict:"Please enter your district",
 tTrx:"Please enter your bKash TrxID", tTrxBkash:"Please enter your bKash TrxID", tTrxNagad:"Please enter your Nagad TrxID", tTrxRocket:"Please enter your Rocket TrxID",
 tSender:"Please enter the number you sent money from",
 trxUsed:"This transaction ID has already been used — please enter the correct transaction ID",
+blockedNumber:"Orders cannot be placed with this number — please contact the shop",
 payFirstTitle:"Pay the delivery charge first to confirm your order",
 payFirstIn:"Inside Dhaka",
 payFirstOut:"Outside Dhaka",
@@ -3182,6 +3184,27 @@ function newOrderId(){
 }
 function normTrx(s){ return (s||"").replace(/[\s-]/g,"").toUpperCase(); }
 function trxKey(s){ return normTrx(s).replace(/[^A-Z0-9]/g,""); }
+/* ---------- v28: blocked customers (by phone) ----------
+   normalizePhone is the single source of truth for the block check —
+   the admin uses the exact same normalization, so a blocked number
+   always matches its 11-digit 01XXXXXXXXX form. */
+function normalizePhone(raw){
+  const d = String(raw||"").replace(/\D/g,"");
+  if(d.length===13 && d.slice(0,3)==="880") return "0"+d.slice(3);
+  if(d.length===11 && d.slice(0,2)==="01") return d;
+  return d;
+}
+async function isPhoneBlocked(raw){
+  const num = normalizePhone(raw);
+  if(!num || !FB.ready || !FB.db) return false; // cannot verify (offline) — fail open
+  try{
+    const snap = await Promise.race([
+      FB.db.ref("blockedNumbers/"+num).once("value"),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), 6000))
+    ]);
+    return !!(snap && snap.exists && snap.exists());
+  }catch(e){ console.warn("ব্লক যাচাই হয়নি:", e); return false; }
+}
 async function trxAlreadyUsed(key){
   if(!FB.ready || !FB.db || !key) return false; // cannot verify (offline) — admin verifies manually
   try{
@@ -3218,6 +3241,10 @@ async function placeOrder(){
         trx = $("fTrx").value.trim(), sender = $("fSender").value.trim();
   if(!name){ toast(t("tName")); $("fName").focus(); return; }
   if(!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,""))){ toast(t("tPhone")); $("fPhone").focus(); return; }
+  /* v28: blocked-number gate — a number the admin blocked can never order again.
+     Runs BEFORE any order write, TrxID mark or voucher consume. Fail open:
+     if the read errors (offline / rules not published yet), the order proceeds. */
+  if(await isPhoneBlocked(phone)){ toast(t("blockedNumber")); $("fPhone").focus(); return; }
   if(!district){ toast(t("tDistrict")); const db=$("ddDistrictBtn"); if(db) db.focus(); return; }
   if(!upazila){ toast(t("tUpazila")); return; }
   if(!address){ toast(t("tAddress")); $("fAddress").focus(); return; }

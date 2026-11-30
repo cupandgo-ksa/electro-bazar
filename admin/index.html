@@ -506,8 +506,10 @@ function normEmailList(v){
   else if(typeof v === "string") arr = v.split(",");
   return arr.map(x=>String(x||"").trim().toLowerCase()).filter(Boolean);
 }
+function adminEmailsRemoved(){ return normEmailList(S.adminEmailsRemoved); } /* v7.1: ডিফল্ট ইমেইল ডিলিট করলে এখানে যায় — তালিকা থেকে বাদ পড়ে */
 function getAdminEmails(){
-  return [...new Set(ADMIN_DEFAULT_EMAILS.concat(normEmailList(S.adminEmails)))];
+  const removed = adminEmailsRemoved();
+  return [...new Set(ADMIN_DEFAULT_EMAILS.concat(normEmailList(S.adminEmails)).filter(e=>removed.indexOf(e) === -1))];
 }
 function isAdminEmail(em){ return getAdminEmails().indexOf(String(em||"").trim().toLowerCase()) !== -1; }
 function authErrShow(msg){ const el = $("authErr"); if(el) el.textContent = msg; }
@@ -1530,7 +1532,7 @@ function renderSettings(){
     + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'lang\')">সেভ করুন</button></div></div>'
     + '<div class="card"><h3>৯. হেডলাইন, ইন্ট্রো ও পপআপ</h3><p class="small muted">এই তিনটির নিজস্ব এডিটর আছে — নিচের বোতামে যান</p>'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" onclick="showView(\'announce\')">হেডলাইন সেট করুন</button><button class="btn" onclick="showView(\'intro\')">ইন্ট্রো সেট করুন</button><button class="btn" onclick="showView(\'popup\')">পপআপ সেট করুন</button></div></div>'
-    + '<div class="card" id="sec-adminemails"><h3>১০. অ্যাডমিন অ্যাকাউন্ট</h3><p class="small muted">কোন জিমেইল দিয়ে অ্যাডমিন অ্যাকাউন্ট খোলা যাবে — নিচের দুটি ইমেইল সবসময় অ্যাডমিন (সরানো যায় না)</p>'
+    + '<div class="card" id="sec-adminemails"><h3>১০. অ্যাডমিন অ্যাকাউন্ট</h3><p class="small muted">কোন জিমেইল দিয়ে অ্যাডমিন অ্যাকাউন্ট খোলা যাবে — যেকোনো ইমেইল × চেপে ডিলিট করা যায়। নিজের ইমেইল ডিলিট করলে আপনি আর অ্যাডমিনে ঢুকতে পারবেন না।</p>'
     + '<div id="adminEmailList"></div>'
     + '<div style="display:flex;gap:8px;margin-top:12px"><input class="inp" id="adminEmailNew" type="email" placeholder="নতুন অ্যাডমিন ইমেইল" style="flex:1"><button class="btn btn-brand" onclick="adminEmailAdd()">যোগ করুন</button></div>'
     + '<div class="sec-save"><button class="btn btn-brand" onclick="saveAdminEmails()">সেভ করুন</button></div></div>'
@@ -1558,21 +1560,65 @@ function adminEmailExtras(){ return normEmailList(S.adminEmails).filter(e=>ADMIN
 function renderAdminEmailList(){
   const box = $("adminEmailList"); if(!box) return;
   if(adminEmailDraft === null) adminEmailDraft = adminEmailExtras();
-  let h = ADMIN_DEFAULT_EMAILS.map(e=>'<div class="aem-row"><span class="em">'+esc(e)+'</span><span class="tag">সবসময় অ্যাডমিন</span></div>').join("");
-  h += adminEmailDraft.map(e=>'<div class="aem-row"><span class="em">'+esc(e)+'</span><button class="x" onclick="adminEmailRemove(\''+esc(e)+'\')" title="সরান">✕</button></div>').join("");
+  const act = getAdminEmails();
+  let h = act.map(e=>{
+    const isDef = ADMIN_DEFAULT_EMAILS.indexOf(e) !== -1;
+    return '<div class="aem-row"><span class="em">'+esc(e)+'</span>' + (isDef ? '<span class="tag">ডিফল্ট</span>' : '') + '<button class="x" onclick="adminEmailDelete(\''+esc(e)+'\')" title="ডিলিট করুন">✕</button></div>';
+  }).join("");
+  if(!act.length) h = '<p class="small muted">কোনো অ্যাডমিন ইমেইল নেই — নিচে নতুন ইমেইল যোগ করুন।</p>';
   box.innerHTML = h;
 }
 function adminEmailAdd(){
   const inp = $("adminEmailNew"); if(!inp) return;
   const em = inp.value.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ toast("সঠিক ইমেইল দিন", true); return; }
+  const removed = adminEmailsRemoved();
+  if(removed.indexOf(em) !== -1){
+    /* v7.1: আগে ডিলিট করা ইমেইল আবার যোগ — removed তালিকা থেকে সরিয়ে দিলেই আবার অ্যাডমিন হয় */
+    const next = removed.filter(e=>e !== em);
+    dbUpdate("settings", {adminEmailsRemoved: next}).then(()=>{ S.adminEmailsRemoved = next.slice(); inp.value = ""; renderAdminEmailList(); toast("ইমেইলটি আবার অ্যাডমিন করা হয়েছে"); }).catch(()=>{});
+    return;
+  }
   if(adminEmailDraft === null) adminEmailDraft = adminEmailExtras();
   if(ADMIN_DEFAULT_EMAILS.indexOf(em) !== -1 || adminEmailDraft.indexOf(em) !== -1){ toast("এই ইমেইল আগেই আছে", true); return; }
   adminEmailDraft.push(em); inp.value = ""; renderAdminEmailList();
 }
-function adminEmailRemove(em){
-  if(adminEmailDraft === null) adminEmailDraft = adminEmailExtras();
-  adminEmailDraft = adminEmailDraft.filter(e=>e !== em); renderAdminEmailList();
+/* v7.1: অ্যাডমিন ইমেইল ডিলিট — ডিফল্ট ও এক্সট্রা দুটোই ডিলিট করা যায় (দোকান হস্তান্তরের সময় নিজের ইমেইলও সরানো যায়) */
+function adminEmailDelete(em){
+  em = String(em||"").trim().toLowerCase();
+  if(!em) return;
+  const isSelf = FB.user && String(FB.user.email||"").trim().toLowerCase() === em;
+  let msg = "এই জিমেইলটি (" + em + ") এডমিন তালিকা থেকে ডিলিট করবেন?";
+  if(isSelf) msg += " আপনি নিজের এই ইমেইলটি ডিলিট করছেন — এরপর আপনি আর এডমিনে ঢুকতে পারবেন না।";
+  confirmDlg("অ্যাডমিন ইমেইল ডিলিট", msg, "ডিলিট করুন", ()=>{ doAdminEmailDelete(em, isSelf); });
+}
+async function doAdminEmailDelete(em, isSelf){
+  const isDefault = ADMIN_DEFAULT_EMAILS.indexOf(em) !== -1;
+  try{
+    if(isDefault){
+      const rem = adminEmailsRemoved();
+      if(rem.indexOf(em) === -1) rem.push(em);
+      await dbUpdate("settings", {adminEmailsRemoved: rem});
+      S.adminEmailsRemoved = rem.slice();
+    } else {
+      if(adminEmailDraft === null) adminEmailDraft = adminEmailExtras();
+      const next = adminEmailDraft.filter(e=>e !== em);
+      await dbUpdate("settings", {adminEmails: next});
+      adminEmailDraft = next; S.adminEmails = next.slice();
+    }
+  }catch(e){ renderAdminEmailList(); return; } /* সেভ হয়নি — তালিকা আগের মতোই থাকবে */
+  /* v7.1: /admins/<uid> রেকর্ডও মোছার চেষ্টা — না পারলে চুপচাপ এড়িয়ে যায় (rules-এ অন্য অ্যাডমিনের রেকর্ড মোছা যায় না) */
+  try{
+    if(FB.db){
+      const snap = await FB.db.ref("admins").once("value");
+      const all = snap.val() || {};
+      const uid = Object.keys(all).find(k=>all[k] && String(all[k].email||"").trim().toLowerCase() === em);
+      if(uid){ try{ await FB.db.ref("admins/"+uid).remove(); }catch(e){} }
+    }
+  }catch(e){}
+  renderAdminEmailList();
+  if(isSelf){ toast("নিজের ইমেইল ডিলিট হয়েছে — সাইন আউট হচ্ছে"); setTimeout(()=>{ signOutAdmin(); }, 900); }
+  else toast("অ্যাডমিন ইমেইল ডিলিট হয়েছে");
 }
 function saveAdminEmails(){
   if(adminEmailDraft === null) adminEmailDraft = adminEmailExtras();
