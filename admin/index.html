@@ -263,16 +263,25 @@ section.view.on{display:block}
 .gate-card .login-logo{width:230px;max-width:76%;height:auto;display:block;margin:0 auto 12px;filter:drop-shadow(0 8px 20px rgba(248,182,3,.28))}
 .gate-card .gate-pill{display:inline-block;background:linear-gradient(135deg,#ffd34d,#f8b603);color:#141414;font-size:12.5px;font-weight:800;border-radius:12px;padding:4px 14px;margin-bottom:12px}
 .gate-card .sub{text-align:center;color:rgba(255,255,255,.75);font-size:14px;margin:0 0 22px;line-height:1.7}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 16px;border:none;border-radius:14px;background:linear-gradient(135deg,#ffd34d,#f8b603 55%,#e09a00);color:#141414;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(248,182,3,.35),0 1px 0 rgba(255,255,255,.55) inset;transition:transform .15s,box-shadow .15s}
-.gbtn:active{transform:scale(.98)}
-.gbtn:disabled{opacity:.65;cursor:wait}
-.gbtn .g-chip{width:30px;height:30px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.gbtn .g-chip svg{width:19px;height:19px;display:block}
+.abtn{display:flex;align-items:center;justify-content:center;width:100%;padding:14px 16px;border:none;border-radius:14px;background:linear-gradient(135deg,#ffd34d,#f8b603 55%,#e09a00);color:#141414;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(248,182,3,.35),0 1px 0 rgba(255,255,255,.55) inset;transition:transform .15s,box-shadow .15s}
+.abtn:active{transform:scale(.98)}
+.abtn:disabled{opacity:.65;cursor:wait}
+/* v7: ইমেইল/পাসওয়ার্ড লগইন ফর্ম — গেট সবসময় গাঢ়, তাই ইনপুটও গাঢ় */
+.auth-form{display:flex;flex-direction:column;gap:10px;text-align:left}
+.ainp{width:100%;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:12px 14px;background:rgba(255,255,255,.08);color:#fff;font-size:15px;outline:none}
+.ainp::placeholder{color:rgba(255,255,255,.55)}
+.ainp:focus{border-color:#f8b603;box-shadow:0 0 0 3px rgba(248,182,3,.25)}
+.auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:2px}
+.auth-links a{color:#f8b603;font-size:13px;font-weight:600;text-decoration:none}
+.auth-links a:active{opacity:.7}
+.ok-text{color:#4ade80;font-size:13.5px;text-align:center;min-height:20px;margin-top:8px}
 .gate-note{font-size:12.5px;color:rgba(255,255,255,.55);text-align:center;margin-top:16px;line-height:1.7}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-/* ---------- v5: পোস্ট-লগইন ইন্ট্রো (পাবলিক সাইটের ইন্ট্রোর মতো — কালো + সোনালি, তিন-ডট লোডার) ---------- */
+/* ---------- v6: এন্ট্রি ইন্ট্রো (পাবলিক সাইটের ইন্ট্রোর মতো — কালো + সোনালি, তিন-ডট লোডার) ---------- */
 .admin-intro{position:fixed;inset:0;z-index:300;background:#141414;background-image:radial-gradient(720px 340px at 50% -8%,rgba(248,182,3,.28),transparent 70%),radial-gradient(520px 320px at 88% 112%,rgba(248,182,3,.12),transparent 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .4s ease}
 .admin-intro.show{opacity:1}
+.admin-intro.dots-only .admin-intro-inner{display:none} /* v6: সাইন-ইনের পর শুধু থ্রি-ডট — লোগো/টাইটেল নয় */
+.admin-intro.dots-only .admin-intro-loading{top:50%;bottom:auto;transform:translateY(-50%)}
 .admin-intro-inner{text-align:center;padding:0 20px;animation:adminIntroUp .6s ease-out both}
 @keyframes adminIntroUp{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 .admin-intro-logo-wrap{position:relative;display:block;width:max-content;max-width:78vw;margin:0 auto;overflow:hidden;border-radius:14px;filter:drop-shadow(0 12px 32px rgba(248,182,3,.35))}
@@ -307,17 +316,32 @@ table.tbl th{color:var(--muted);font-size:12.5px}
 </head>
 <body>
 
-<!-- ================= GOOGLE LOGIN GATE ================= -->
-<div id="googleGate" class="gate">
+<!-- ================= v7: EMAIL + PASSWORD LOGIN GATE ================= -->
+<div id="authGate" class="gate">
   <div class="gate-card">
     <img class="login-logo" id="loginLogo" src="" alt="MR Electric Shop">
     <span class="gate-pill">অ্যাডমিন প্যানেল</span>
     <p class="sub">শুধুমাত্র দোকানের অ্যাডমিনের জন্য।</p>
-    <button class="gbtn" id="googleSignInBtn" onclick="authGoogleSignIn()">
-      <span class="g-chip"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303C33.654,32.657,29.223,36,24,36c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg></span>
-      <span id="googleBtnLabel">Google দিয়ে সাইন ইন</span>
-    </button>
+    <div id="authModeSignin" class="auth-form">
+      <input class="ainp" id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="জিমেইল (ইমেইল)" onkeydown="if(event.key==='Enter')authEmailSignIn()">
+      <input class="ainp" id="authPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" onkeydown="if(event.key==='Enter')authEmailSignIn()">
+      <button class="abtn" id="authSignInBtn" onclick="authEmailSignIn()">সাইন ইন</button>
+      <div class="auth-links"><a href="#" onclick="showAuthMode('create');return false;">নতুন অ্যাকাউন্ট তৈরি করুন</a><a href="#" onclick="showAuthMode('forgot');return false;">পাসওয়ার্ড ভুলে গেছেন?</a></div>
+    </div>
+    <div id="authModeCreate" class="auth-form hidden">
+      <input class="ainp" id="authNewEmail" type="email" inputmode="email" autocomplete="username" placeholder="জিমেইল (ইমেইল)">
+      <input class="ainp" id="authNewPass" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <input class="ainp" id="authNewPass2" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড আবার দিন" onkeydown="if(event.key==='Enter')authEmailCreate()">
+      <button class="abtn" id="authCreateBtn" onclick="authEmailCreate()">অ্যাকাউন্ট তৈরি করুন</button>
+      <div class="auth-links"><a href="#" onclick="showAuthMode('signin');return false;">সাইন ইন-এ ফিরুন</a></div>
+    </div>
+    <div id="authModeForgot" class="auth-form hidden">
+      <input class="ainp" id="authForgotEmail" type="email" inputmode="email" autocomplete="username" placeholder="জিমেইল (ইমেইল)" onkeydown="if(event.key==='Enter')authForgotPassword()">
+      <button class="abtn" id="authForgotBtn" onclick="authForgotPassword()">রিসেট লিংক পাঠান</button>
+      <div class="auth-links"><a href="#" onclick="showAuthMode('signin');return false;">সাইন ইন-এ ফিরুন</a></div>
+    </div>
     <p class="err-text" id="authErr"></p>
+    <p class="ok-text" id="authOk"></p>
     <p class="gate-note">শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে ঢোকা যায়।</p>
   </div>
 </div>
@@ -366,8 +390,8 @@ table.tbl th{color:var(--muted);font-size:12.5px}
 
 <div id="toast"></div>
 
-<!-- ================= v5: POST-LOGIN INTRO (শুধু সফল Google সাইন-ইনের পরেই, ~২ সেকেন্ড; ট্যাপে বাদ) ================= -->
-<div id="adminIntro" class="admin-intro hidden" onclick="skipAdminIntro()">
+<!-- ================= v7: ইন্ট্রো ক্রম — প্রত্যেক এন্ট্রিতে ফুল ইন্ট্রো (লোগো+টাইটেল+ডট, ~২s, ট্যাপে বাদ); তারপর লগইন গেট (সাইন-ইন করা না থাকলে) বা ড্যাশবোর্ড (সাইন-ইন করা থাকলে); নতুন সাইন-ইনের পর শুধু থ্রি-ডট (~১.২s) → ড্যাশবোর্ড ================= -->
+<div id="adminIntro" class="admin-intro show" onclick="skipAdminIntro()">
   <div class="admin-intro-inner">
     <span class="admin-intro-logo-wrap"><img class="admin-intro-logo" id="adminIntroLogo" src="" alt="MR Electric Shop"></span>
     <div class="admin-intro-title">অ্যাডমিন প্যানেল</div>
@@ -393,7 +417,7 @@ const DEMO_VOUCHERS=[{code:"MR10",title:"১০% ছাড়",titleEn:"10% OFF"
    ড্যাশবোর্ডের বাড়তি কার্ড ও ফুটার নোট সরানো (ওগুলো হ্যামবার্গার ড্রয়ারেই আছে)।
    সেটিংস থেকে ছবি হোস্ট / ইন্ট্রো সময় / ব্যাক বাটন বার্তা সরানো (মান Firebase-এই থাকে);
    সব "যোগ করুন" বোতাম ছোট "+" আইকন; ব্যানার সারিতে শিরোনাম পুরো দেখা যায়।
-   v5 (2026-11-30): সফল Google সাইন-ইনের পরেই সুন্দর ইন্ট্রো (~২ সেকেন্ড, লোগো + তিন-ডট লোডার,
+   v5 (2026-11-30): সফল সাইন-ইনের পরেই সুন্দর ইন্ট্রো (~২ সেকেন্ড, লোগো + তিন-ডট লোডার,
    ট্যাপে বাদ; রিলোডে ইন্ট্রো আসে না); পুরো ফাইল অডিটের ছোট ছোট ঠিকঠাক (নিচে v5 চিহ্নিত)।
    ===================================================================== */
 const $ = id => document.getElementById(id);
@@ -462,7 +486,6 @@ function fbInit(){
     FB.app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     FB.db = firebase.database(); FB.auth = firebase.auth(); FB.ready = true;
     FB.auth.onAuthStateChanged(u=>{ FB.user = u; if(u){ handleAuthedUser(u); } });
-    FB.auth.getRedirectResult().then(()=>{}).catch(e=>{ if(e && e.code) googleErrShow(googleErrText(e)); });
     setSync("Firebase প্রস্তুত — সাইন ইন করুন");
   }catch(e){ setSync("Firebase চালু হয়নি"); console.warn(e); }
 }
@@ -473,7 +496,7 @@ function setSync(txt, on){
   if(d2) d2.classList.toggle("on", !!on);
 }
 
-/* ---------- Firebase Auth — Google sign-in only ---------- */
+/* ---------- v7: Firebase Auth — ইমেইল + পাসওয়ার্ড (Google সাইন-ইন নেই) ---------- */
 const ADMIN_DEFAULT_EMAILS = ["cocashikking09876@gmail.com", "islamiclibrary2.0@gmail.com"];
 let settingsLoaded = false;
 function normEmailList(v){
@@ -487,21 +510,32 @@ function getAdminEmails(){
   return [...new Set(ADMIN_DEFAULT_EMAILS.concat(normEmailList(S.adminEmails)))];
 }
 function isAdminEmail(em){ return getAdminEmails().indexOf(String(em||"").trim().toLowerCase()) !== -1; }
-function googleErrShow(msg){ const el = $("authErr"); if(el) el.textContent = msg; }
-function googleErrText(e){
+function authErrShow(msg){ const el = $("authErr"); if(el) el.textContent = msg; }
+function authOkShow(msg){ const el = $("authOk"); if(el) el.textContent = msg; }
+function authMsgClear(){ authErrShow(""); authOkShow(""); }
+function authErrText(e){
   if(!e) return "সাইন ইন হয়নি — আবার চেষ্টা করুন";
-  if(e.code === "auth/operation-not-allowed") return "Google সাইন-ইন চালু করা হয়নি — Firebase কনসোলে Google প্রোভাইডার চালু করুন";
-  if(e.code === "auth/unauthorized-domain") return "এই ডোমেইন থেকে Google সাইন-ইন অনুমোদিত নয়";
-  if(e.code === "auth/popup-closed-by-user") return "পপআপ বন্ধ হয়ে গেছে — আবার চেষ্টা করুন";
-  if(e.code === "auth/cancelled-popup-request") return "আবার চেষ্টা করুন";
+  if(e.code === "auth/operation-not-allowed") return "ইমেইল/পাসওয়ার্ড সাইন-ইন চালু করা হয়নি — Firebase কনসোলে চালু করুন";
+  if(e.code === "auth/invalid-email") return "সঠিক ইমেইল লিখুন";
+  if(e.code === "auth/user-not-found") return "এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট নেই — নতুন অ্যাকাউন্ট তৈরি করুন";
+  if(e.code === "auth/wrong-password") return "পাসওয়ার্ড ভুল হয়েছে — আবার চেষ্টা করুন";
+  if(e.code === "auth/invalid-credential") return "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে — আবার চেষ্টা করুন";
+  if(e.code === "auth/email-already-in-use") return "এই ইমেইল দিয়ে অ্যাকাউন্ট আগেই আছে — সাইন ইন করুন";
+  if(e.code === "auth/weak-password") return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে";
+  if(e.code === "auth/too-many-requests") return "অনেকবার ভুল চেষ্টা হয়েছে — কিছুক্ষণ পর আবার চেষ্টা করুন";
+  if(e.code === "auth/user-disabled") return "এই অ্যাকাউন্ট বন্ধ করা হয়েছে";
   if(e.code === "auth/network-request-failed") return "ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন";
-  if(e.code === "auth/operation-not-supported-in-this-environment") return "এই ব্রাউজার থেকে Google সাইন-ইন করা যাবে না — লাইভ লিংকটি Chrome-এ খুলুন";
   return "সাইন ইন হয়নি: " + (e.message || e.code || "অজানা ত্রুটি");
 }
 /* অ্যাডমিনের সাইন-ইন Firebase-এ সংরক্ষণ — /admins/<uid> (rules-এ না থাকলে চুপচাপ এড়িয়ে যায়, সাইন-ইন আটকায় না) */
 function recordAdminSignIn(u){
   if(!FB.db || !u || !u.uid) return;
-  try{ FB.db.ref("admins/"+u.uid).set({email:u.email||"", lastSignIn:Date.now(), provider:"google"}).catch(()=>{}); }catch(e){}
+  try{ FB.db.ref("admins/"+u.uid).set({email:u.email||"", lastSignIn:Date.now(), provider:"password"}).catch(()=>{}); }catch(e){}
+}
+/* v7: নতুন অ্যাকাউন্ট তৈরির রেকর্ড — /admins/<uid> (ব্যর্থ হলে চুপচাপ এড়িয়ে যায়, সাইন-ইন আটকায় না) */
+function recordAdminCreated(u){
+  if(!FB.db || !u || !u.uid) return;
+  try{ FB.db.ref("admins/"+u.uid).set({email:u.email||"", createdAt:Date.now(), lastSignIn:Date.now(), provider:"password"}).catch(()=>{}); }catch(e){}
 }
 let authChecking = false;
 let settingsKnown = false; /* v5.1: সেটিংস (allowlist) সত্যিই লোড হয়েছে কি না — না জানা থাকলে কাউকে সাইন-আউট করা যাবে না */
@@ -524,73 +558,125 @@ async function handleAuthedUser(u){
       /* allowlist সত্যিই লোড হয়েছে, আর এই ইমেইল তাতে নেই — তবেই সাইন-আউট */
       const em = u.email || "";
       try{ await FB.auth.signOut(); }catch(e){}
-      FB.user = null; _freshSignIn = false; /* v5: অ্যাডমিন নয় — ইন্ট্রো নয় */
-      googleErrShow("এই অ্যাকাউন্টে অ্যাডমিন অ্যাক্সেস নেই" + (em ? " — " + em : ""));
+      FB.user = null; _freshSignIn = false; /* v7: অ্যাডমিন নয় */
+      authErrShow("এই অ্যাকাউন্টে অ্যাডমিন অ্যাক্সেস নেই" + (em ? " — " + em : ""));
     } else {
       /* allowlist লোড হয়নি (অফলাইন/ধীর) — সেশন নষ্ট না করে শুধু জানানো; সেটিংস এলে/আবার চেষ্টায় ঢোকা যাবে */
-      googleErrShow("অ্যাডমিন তালিকা লোড হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন");
+      authErrShow("অ্যাডমিন তালিকা লোড হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন");
     }
-  }catch(e){ googleErrShow("সাইন ইন হয়নি — আবার চেষ্টা করুন"); }
+  }catch(e){ authErrShow("সাইন ইন হয়নি — আবার চেষ্টা করুন"); }
   finally{ authChecking = false; }
 }
-async function authGoogleSignIn(){
-  if(!FB.auth){ googleErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
-  const btn = $("googleSignInBtn"), lbl = $("googleBtnLabel");
-  if(btn) btn.disabled = true; if(lbl) lbl.textContent = "সাইন ইন হচ্ছে…";
-  googleErrShow("");
+/* ---------- v7: ইমেইল + পাসওয়ার্ড লগইন ---------- */
+function validEmail(em){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(em||"").trim()); }
+function showAuthMode(mode){
+  ["signin","create","forgot"].forEach(function(m){ const el = $("authMode"+m.charAt(0).toUpperCase()+m.slice(1)); if(el) el.classList.toggle("hidden", m!==mode); });
+  authMsgClear();
+  const focusId = mode==="create" ? "authNewEmail" : mode==="forgot" ? "authForgotEmail" : "authEmail";
+  const f = $(focusId); if(f) f.focus();
+}
+async function authEmailSignIn(){
+  if(!FB.auth){ authErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
+  const em = ($("authEmail")||{}).value || "", pw = ($("authPass")||{}).value || "";
+  if(!validEmail(em)){ authErrShow("সঠিক ইমেইল লিখুন"); return; }
+  if(!pw){ authErrShow("পাসওয়ার্ড লিখুন"); return; }
+  const btn = $("authSignInBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "সাইন ইন হচ্ছে…"; }
+  authMsgClear();
   try{
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({prompt:"select_account"});
-    let result = null;
-    try{ result = await FB.auth.signInWithPopup(provider); }
-    catch(e){
-      if(e && e.code === "auth/popup-blocked"){ await FB.auth.signInWithRedirect(provider); return; }
-      throw e;
-    }
-    if(result && result.user){ _freshSignIn = true; /* v5: সফল Google সাইন-ইন — ড্যাশবোর্ডে যাওয়ার আগে ইন্ট্রো দেখাবে */ handleAuthedUser(result.user); }
+    const result = await FB.auth.signInWithEmailAndPassword(em.trim(), pw);
+    if(result && result.user){ _freshSignIn = true; /* v7: নতুন সাইন-ইন — ড্যাশবোর্ডে যাওয়ার আগে শুধু থ্রি-ডট দেখাবে */ handleAuthedUser(result.user); }
+  }catch(e){ authErrShow(authErrText(e)); }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = "সাইন ইন"; } }
+}
+async function authEmailCreate(){
+  if(!FB.auth){ authErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
+  const em = (($("authNewEmail")||{}).value || "").trim().toLowerCase();
+  const pw = ($("authNewPass")||{}).value || "", pw2 = ($("authNewPass2")||{}).value || "";
+  if(!validEmail(em)){ authErrShow("সঠিক ইমেইল লিখুন"); return; }
+  if(pw.length < 6){ authErrShow("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"); return; }
+  if(pw !== pw2){ authErrShow("দুইবারের পাসওয়ার্ড মিলছে না — আবার লিখুন"); return; }
+  const btn = $("authCreateBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে…"; }
+  authMsgClear();
+  try{
+    /* v7: অ্যাকাউন্ট খোলার আগেই allowlist যাচাই — তালিকা না জানা থাকলে খোলা যাবে না */
+    if(FB.db && !settingsLoaded) await settingsLoadPromise();
+    if(!settingsKnown){ authErrShow("অ্যাডমিন তালিকা লোড হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন"); return; }
+    if(!isAdminEmail(em)){ authErrShow("এই ইমেইল দিয়ে অ্যাডমিন অ্যাকাউন্ট খোলা যাবে না"); return; }
+    const result = await FB.auth.createUserWithEmailAndPassword(em, pw);
+    if(result && result.user){ recordAdminCreated(result.user); _freshSignIn = true; handleAuthedUser(result.user); }
+  }catch(e){ authErrShow(authErrText(e)); }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = "অ্যাকাউন্ট তৈরি করুন"; } }
+}
+async function authForgotPassword(){
+  if(!FB.auth){ authErrShow("Firebase লোড হয়নি — লাইভ লিংক থেকে খুলুন (এই ফাইল ভিউয়ারে ইন্টারনেট চলে না)"); return; }
+  const em = (($("authForgotEmail")||{}).value || "").trim();
+  if(!validEmail(em)){ authErrShow("সঠিক ইমেইল লিখুন"); return; }
+  const btn = $("authForgotBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…"; }
+  authMsgClear();
+  try{
+    await FB.auth.sendPasswordResetEmail(em);
+    authOkShow("পাসওয়ার্ড রিসেটের লিংক আপনার জিমেইলে পাঠানো হয়েছে — ওই লিংক থেকে নতুন পাসওয়ার্ড দিন");
   }catch(e){
-    googleErrShow(googleErrText(e));
-  }finally{
-    if(btn) btn.disabled = false; if(lbl) lbl.textContent = "Google দিয়ে সাইন ইন";
+    if(e && (e.code === "auth/user-not-found" || e.code === "auth/invalid-credential")) authErrShow("এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট নেই");
+    else authErrShow(authErrText(e));
   }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = "রিসেট লিংক পাঠান"; } }
 }
 function signOutAdmin(){
   if(FB.auth) FB.auth.signOut();
   location.reload();
 }
 let authed = false;
-let _freshSignIn = false; /* v5: শুধু এই পেজ লোডে সফল Google সাইন-ইন হলেই true — in-memory, রিলোডে মুছে যায় */
+let _freshSignIn = false; /* v7: শুধু এই পেজ লোডে নতুন সাইন-ইন হলেই true — in-memory, রিলোডে মুছে যায়; সাইন-ইনের পর শুধু থ্রি-ডট দেখাবে */
 function afterAuth(){
   if(authed) return; authed = true;
-  const g = $("googleGate"); if(g) g.classList.add("hidden");
+  const g = $("authGate"); if(g) g.classList.add("hidden");
   $("app").classList.remove("hidden");
   setSync("সংযুক্ত", true);
   buildNav();
   attachListeners();
   showView("dash", {replace:true});
-  if(_freshSignIn){ _freshSignIn = false; showAdminIntro(); } /* v5: শুধু এইমাত্র সাইন-ইন করলেই ইন্ট্রো; রিলোডে নয় — ডেটা ইন্ট্রোর নিচেই লোড হচ্ছে */
+  if(_freshSignIn){
+    /* v7: এইমাত্র সাইন-ইন — এন্ট্রি ইন্ট্রো সরিয়ে শুধু থ্রি-ডট (~১.২s), তারপর ড্যাশবোর্ড — ডেটা নিচেই লোড হচ্ছে */
+    _freshSignIn = false; introHide(); showSignInDots();
+  }
+  /* v7: সেভড সেশন (রিফ্রেশ) — ফুল এন্ট্রি ইন্ট্রো (লোগো+টাইটেল+ডট) তার ২s টাইমারেই ফেড হবে; ড্যাশবোর্ড নিচে লোড হচ্ছে */
 }
 
-/* ---------- v5: পোস্ট-লগইন ইন্ট্রো — সফল সাইন-ইনের পরেই একবার, ~২ সেকেন্ড ----------
-   ট্যাপ করলেই বাদ যায়; ২,০০০ ms পর নিজে ফেড আউট হয় (fade .4s — মোট ~২.৪s, ক্যাপ ২,৫০০ ms-এর ভেতরে)।
-   ড্যাশবোর্ডের Firebase লিসেনার ইন্ট্রো দেখানোর আগেই চালু হয়েছে, তাই ফেডের পর আর অপেক্ষা নেই। */
-let _introTimer = null;
-function showAdminIntro(){
+/* ---------- v7: ইন্ট্রো ক্রম — প্রত্যেক এন্ট্রিতে ফুল ইন্ট্রো (লোগো+টাইটেল+ডট, ~২s) → তারপর গেট (সাইন-ইন করা না থাকলে) বা ড্যাশবোর্ড (সাইন-ইন করা থাকলে); নতুন সাইন-ইনের পর শুধু থ্রি-ডট (~১.২s) → ড্যাশবোর্ড ----------
+   এন্ট্রি ইন্ট্রো HTML-এই show অবস্থায় থাকে (first paint থেকে)।
+   ট্যাপ করলেই বাদ যায়; ২,০০০ ms পর নিজে ফেড আউট হয় (fade .4s)। ড্যাশবোর্ডের লিসেনার নিচেই লোড হচ্ছে, ফেডের পর আর অপেক্ষা নেই। */
+let _introTimer = null, _introHideTimer = null;
+function introShow(dotsOnly){
   const el = $("adminIntro"); if(!el) return;
+  if(_introHideTimer){ clearTimeout(_introHideTimer); _introHideTimer = null; }
+  if(_introTimer){ clearTimeout(_introTimer); _introTimer = null; }
   const logo = $("adminIntroLogo"), hdr = $("hdrLogo");
   if(logo && !logo.getAttribute("src") && hdr && hdr.getAttribute("src")) logo.src = hdr.getAttribute("src");
+  el.classList.toggle("dots-only", !!dotsOnly);
   el.classList.remove("hidden");
   void el.offsetWidth; /* reflow — যাতে fade-in transition চলে */
   el.classList.add("show");
-  _introTimer = setTimeout(hideAdminIntro, 2000); /* ~২ সেকেন্ড দেখিয়ে ফেড আউট */
 }
-function hideAdminIntro(){
+function introHide(){
   const el = $("adminIntro"); if(!el) return;
   if(_introTimer){ clearTimeout(_introTimer); _introTimer = null; }
   el.classList.remove("show");
-  setTimeout(()=>{ el.classList.add("hidden"); }, 450); /* fade-out (.4s) শেষে সরিয়ে ফেলা */
+  if(_introHideTimer) clearTimeout(_introHideTimer);
+  _introHideTimer = setTimeout(()=>{ el.classList.add("hidden"); _introHideTimer = null; }, 450); /* fade-out (.4s) শেষে সরিয়ে ফেলা */
 }
-function skipAdminIntro(){ hideAdminIntro(); } /* ট্যাপ করলেই বাদ */
+function showAdminIntro(){ introShow(false); _introTimer = setTimeout(introHide, 2000); } /* এন্ট্রি ইন্ট্রো ~২s */
+function showSignInDots(){ introShow(true); _introTimer = setTimeout(introHide, 1200); } /* সাইন-ইনের পর শুধু থ্রি-ডট ~১.২s */
+function maybeShowEntryIntro(){
+  /* v7: প্রত্যেক এন্ট্রিতে ফুল ইন্ট্রো চলছে (HTML-এই show) — ২s পর ফেড; সাইন-ইন করা থাকলে ড্যাশবোর্ড নিচে লোড হচ্ছে */
+  const el = $("adminIntro"); if(!el) return;
+  if(_introTimer) clearTimeout(_introTimer);
+  _introTimer = setTimeout(introHide, 2000);
+}
+function skipAdminIntro(){ introHide(); } /* ট্যাপ করলেই বাদ */
 
 /* ---------- Image upload chain: ImgBB -> Cloudinary -> Firebase Storage ---------- */
 function downscaleImage(dataUrl, max, cb, q){
@@ -1444,7 +1530,7 @@ function renderSettings(){
     + '<div class="sec-save"><button class="btn btn-brand" onclick="saveSec(\'lang\')">সেভ করুন</button></div></div>'
     + '<div class="card"><h3>৯. হেডলাইন, ইন্ট্রো ও পপআপ</h3><p class="small muted">এই তিনটির নিজস্ব এডিটর আছে — নিচের বোতামে যান</p>'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" onclick="showView(\'announce\')">হেডলাইন সেট করুন</button><button class="btn" onclick="showView(\'intro\')">ইন্ট্রো সেট করুন</button><button class="btn" onclick="showView(\'popup\')">পপআপ সেট করুন</button></div></div>'
-    + '<div class="card" id="sec-adminemails"><h3>১০. অ্যাডমিন অ্যাকাউন্ট</h3><p class="small muted">কোন Google অ্যাকাউন্ট দিয়ে অ্যাডমিনে ঢোকা যাবে — নিচের দুটি ইমেইল সবসময় অ্যাডমিন (সরানো যায় না)</p>'
+    + '<div class="card" id="sec-adminemails"><h3>১০. অ্যাডমিন অ্যাকাউন্ট</h3><p class="small muted">কোন জিমেইল দিয়ে অ্যাডমিন অ্যাকাউন্ট খোলা যাবে — নিচের দুটি ইমেইল সবসময় অ্যাডমিন (সরানো যায় না)</p>'
     + '<div id="adminEmailList"></div>'
     + '<div style="display:flex;gap:8px;margin-top:12px"><input class="inp" id="adminEmailNew" type="email" placeholder="নতুন অ্যাডমিন ইমেইল" style="flex:1"><button class="btn btn-brand" onclick="adminEmailAdd()">যোগ করুন</button></div>'
     + '<div class="sec-save"><button class="btn btn-brand" onclick="saveAdminEmails()">সেভ করুন</button></div></div>'
@@ -1466,7 +1552,7 @@ function saveSec(sec){
   dbUpdate("settings", obj);
 }
 
-/* ---------- অ্যাডমিন অ্যাকাউন্ট (Google allowlist) ---------- */
+/* ---------- অ্যাডমিন অ্যাকাউন্ট (allowlist) ---------- */
 let adminEmailDraft = null;
 function adminEmailExtras(){ return normEmailList(S.adminEmails).filter(e=>ADMIN_DEFAULT_EMAILS.indexOf(e) === -1); }
 function renderAdminEmailList(){
@@ -1523,8 +1609,9 @@ document.addEventListener("DOMContentLoaded", ()=>{
   if(hl && dl && hl.getAttribute("src")) dl.src = hl.getAttribute("src");
   const ll = $("loginLogo");
   if(ll && hl && hl.getAttribute("src")) ll.src = hl.getAttribute("src");
-  const il = $("adminIntroLogo"); /* v5: ইন্ট্রোর লোগো — হেডারের লোগোই কপি হয়, data URI আবার লেখা হয় না */
+  const il = $("adminIntroLogo"); /* v6: ইন্ট্রোর লোগো — হেডারের লোগোই কপি হয়, data URI আবার লেখা হয় না */
   if(il && hl && hl.getAttribute("src")) il.src = hl.getAttribute("src");
+  maybeShowEntryIntro(); /* v6: এন্ট্রি ইন্ট্রো (ফ্ল্যাগ না থাকলে) — HTML-এই show অবস্থায় আছে, শুধু ২s টাইমার */
   fbInit();
 });
 </script>
