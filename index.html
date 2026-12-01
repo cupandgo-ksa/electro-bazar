@@ -309,6 +309,9 @@ header{position:sticky;top:0;z-index:60;background:#141414;box-shadow:0 2px 12px
 .drawer .foot{border-top:1px solid var(--line);padding:14px 16px}
 .sum-row{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
 .sum-row.total{font-size:17px;font-weight:800;border-top:1px dashed var(--line);margin-top:6px;padding-top:9px}
+.rev-order-btn{flex:none;border:1.5px solid rgba(248,182,3,.6);background:rgba(248,182,3,.12);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.rev-order-btn:active{transform:scale(.97)}
+.rev-order-done{flex:none;font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 .empty .big{width:72px;height:72px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--muted)}
 .empty .big svg{width:34px;height:34px}
@@ -1286,6 +1289,7 @@ function fbChanged(key, v){
   if(__fbSig[key] === s) return false;
   __fbSig[key] = s; return true;
 }
+let fbConnected = null; /* v33: Firebase .info/connected — null = unknown yet */
 const FB = {
   ready:false, app:null, db:null, auth:null, _retry:0,
   init(){
@@ -1303,6 +1307,9 @@ const FB = {
       FB.app = firebase.initializeApp(FIREBASE_CONFIG);
       FB.db = firebase.database();
       FB.ready = true;
+      /* v33: track real connectivity so the inbox only claims "no internet"
+         when the device is actually offline (see isOfflineNow). */
+      try{ FB.db.ref(".info/connected").on("value", function(sn){ fbConnected = !!sn.val(); }); }catch(e){}
       FB.attachListeners();
       /* v27: customer Google sign-in — any Google account may sign in;
          no allowlist here (that applies to the ADMIN only). Persistence
@@ -1352,6 +1359,14 @@ const FB = {
       if(!fbChanged("reviews", snap.val())) return;
       REMOTE_REVIEWS = snap.val() || {};
       if(currentDetailId!=null && !$("view-product").classList.contains("hidden")) renderReviews(currentDetailId);
+    });
+    /* v33: live /qa — the shopkeeper's answers reach the customer. The admin
+       writes qa/<pid>/<key> = {q, a, name, createdAt}; the customer site
+       never writes answers, it only reads them. */
+    FB.db.ref("qa").on("value", snap=>{
+      if(!fbChanged("qa", snap.val())) return;
+      REMOTE_QA = snap.val() || {};
+      if(currentDetailId!=null && !$("view-product").classList.contains("hidden")) renderQA(currentDetailId);
     });
   }
 };
@@ -1581,7 +1596,7 @@ aboutText:"এমআর ইলেকট্রিক শপ — আসল ইল�
 language:"ভাষা", theme:"থিম", themeLight:"হালকা", themeDark:"গাঢ়", 
 new:"নতুন", aboutUs:"আমাদের সম্পর্কে",
 reviews:"রিভিউ", writeReview:"রিভিউ লিখুন", yourName:"আপনার নাম", yourReview:"আপনার রিভিউ লিখুন",
-addPhoto:"ছবি যোগ করুন", submitReview:"রিভিউ জমা দিন", reviewThanks:"ধন্যবাদ! আপনার রিভিউ যোগ হয়েছে।",
+addPhoto:"ছবি যোগ করুন", submitReview:"রিভিউ জমা দিন", reviewThanks:"ধন্যবাদ! আপনার রিভিউ যোগ হয়েছে।", reviewOrderBtn:"রিভিউ দিন", reviewedLabel:"রিভিউ দেওয়া হয়েছে",
 noReviews:"এখনো কোনো রিভিউ নেই — প্রথম রিভিউটি আপনিই দিন।", rateIt:"স্টার দিন", fillReview:"নাম ও রিভিউ লিখুন",
 withPhotos:"ছবিসহ রিভিউ", allReviews:"সব রিভিউ",
 freeDelivery:"ফ্রি ডেলিভারি", vouchers:"ভাউচার", collect:"সংগ্রহ করুন", collected:"সংগৃহীত", voucherCollected:"ভাউচার সংগ্রহ হয়েছে",
@@ -1596,7 +1611,7 @@ returnLink:"রিটার্ন", refundLink:"রিফান্ড", exchange
 hotline:"হটলাইন:",
 copyright:"© 2026 এমআর ইলেকট্রিক শপ — সর্বস্বত্ব সংরক্ষিত",
 myCart:"আমার কার্ট", menu:"মেনু", home:"হোম", offers:"অফার", trackOrder:"অর্ডার ট্র্যাক করুন", liveTrack:"লাইভ ট্র্যাকিং", liveNow:"লাইভ", viewAllOrders:"সব অর্ডার দেখুন",
-lookupTitle:"অর্ডার বিবরণ", lookupLoading:"অর্ডার খোঁজা হচ্ছে…", lookupNotFound:"অর্ডারটি পাওয়া যায়নি", lookupNotFoundSub:"অর্ডার আইডিটি ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।", lookupOffline:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন", lookupRetry:"আবার চেষ্টা করুন", lookupGoShop:"দোকানে যান", lookupCustomer:"কাস্টমার", lookupItems:"পণ্য", lookupAddress:"ঠিকানা", lookupSender:"পাঠানো নম্বর", lookupEach:"প্রতিটি", inboxBtn:"ইনবক্স", inboxTitle:"ইনবক্স", inboxSub:"দোকানকে মেসেজ করুন — আমরা শীঘ্রই উত্তর দেবো।", inboxEmpty:"এখনো কোনো মেসেজ নেই — নিচে লিখে পাঠান।", inboxLoading:"মেসেজ লোড হচ্ছে…", inboxOffline:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন", inboxRetry:"আবার চেষ্টা করুন", inboxPh:"মেসেজ লিখুন…", inboxSend:"পাঠান", inboxYou:"আপনি", inboxShop:"দোকান", inboxNeedName:"আপনার নাম ও মোবাইল নম্বর দিন — দোকান জানবে কে লিখেছে।", inboxNamePh:"আপনার নাম", inboxPhonePh:"মোবাইল নম্বর", inboxSendFail:"মেসেজ পাঠানো যায়নি — আবার চেষ্টা করুন", inboxBack:"চেকআউটে ফিরুন", inboxChange:"বদলান",
+lookupTitle:"অর্ডার বিবরণ", lookupLoading:"অর্ডার খোঁজা হচ্ছে…", lookupNotFound:"অর্ডারটি পাওয়া যায়নি", lookupNotFoundSub:"অর্ডার আইডিটি ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।", lookupOffline:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন", lookupRetry:"আবার চেষ্টা করুন", lookupGoShop:"দোকানে যান", lookupCustomer:"কাস্টমার", lookupItems:"পণ্য", lookupAddress:"ঠিকানা", lookupSender:"পাঠানো নম্বর", lookupEach:"প্রতিটি", inboxBtn:"ইনবক্স", inboxTitle:"ইনবক্স", inboxSub:"দোকানকে মেসেজ করুন — আমরা শীঘ্রই উত্তর দেবো।", inboxEmpty:"এখনো কোনো মেসেজ নেই — নিচে লিখে পাঠান।", inboxLoading:"মেসেজ লোড হচ্ছে…", inboxOffline:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করুন", inboxRetry:"আবার চেষ্টা করুন", inboxPh:"মেসেজ লিখুন…", inboxSend:"পাঠান", inboxYou:"আপনি", inboxShop:"দোকান", inboxNeedName:"আপনার নাম ও মোবাইল নম্বর দিন — দোকান জানবে কে লিখেছে।", inboxNamePh:"আপনার নাম", inboxPhonePh:"মোবাইল নম্বর", inboxSendFail:"মেসেজ পাঠানো যায়নি — আবার চেষ্টা করুন", inboxLoadFail:"মেসেজ লোড হয়নি — আবার চেষ্টা করুন", inboxBack:"চেকআউটে ফিরুন", inboxChange:"বদলান",
 policies:"নীতিমালা", terms:"শর্তাবলী", privacy:"গোপনীয়তা নীতি", returnPolicy:"রিটার্ন নীতি", payment:"পেমেন্ট", contactUs:"যোগাযোগ করুন",
 close:"বন্ধ করুন",
 navHome:"হোম", navShop:"শপ", navWishlist:"উইশলিস্ট", navCart:"কার্ট", navAccount:"অ্যাকাউন্ট", account:"অ্যাকাউন্ট",
@@ -1734,7 +1749,7 @@ aboutText:"MR Electric Shop — genuine electrical products at the best prices, 
 language:"Language", theme:"Theme", themeLight:"Light", themeDark:"Dark", 
 new:"New", aboutUs:"About Us",
 reviews:"Reviews", writeReview:"Write a Review", yourName:"Your Name", yourReview:"Write your review",
-addPhoto:"Add Photo", submitReview:"Submit Review", reviewThanks:"Thank you! Your review has been added.",
+addPhoto:"Add Photo", submitReview:"Submit Review", reviewThanks:"Thank you! Your review has been added.", reviewOrderBtn:"Write a Review", reviewedLabel:"Reviewed",
 noReviews:"No reviews yet — be the first to review.", rateIt:"Tap a star to rate", fillReview:"Please enter your name and review",
 withPhotos:"With photos", allReviews:"All reviews",
 freeDelivery:"FREE DELIVERY", vouchers:"Vouchers", collect:"Collect", collected:"Collected", voucherCollected:"Voucher collected",
@@ -1749,7 +1764,7 @@ returnLink:"Return", refundLink:"Refund", exchangeLink:"Exchange", cancelLink:"C
 hotline:"Hotline:",
 copyright:"© 2026 MR Electric Shop — All rights reserved",
 myCart:"My Cart", menu:"Menu", home:"Home", offers:"Offers", trackOrder:"Track Order", liveTrack:"Live Tracking", liveNow:"LIVE", viewAllOrders:"View All Orders",
-lookupTitle:"Order Details", lookupLoading:"Looking up your order…", lookupNotFound:"Order not found", lookupNotFoundSub:"Please check the order ID and try again.", lookupOffline:"No internet connection — please try again", lookupRetry:"Try again", lookupGoShop:"Go to Shop", lookupCustomer:"Customer", lookupItems:"Items", lookupAddress:"Address", lookupSender:"Sender number", lookupEach:"each", inboxBtn:"Inbox", inboxTitle:"Inbox", inboxSub:"Message the shop — we will reply soon.", inboxEmpty:"No messages yet — write below to send.", inboxLoading:"Loading messages…", inboxOffline:"No internet connection — please try again", inboxRetry:"Try again", inboxPh:"Write a message…", inboxSend:"Send", inboxYou:"You", inboxShop:"Shop", inboxNeedName:"Enter your name and mobile so the shop knows who wrote.", inboxNamePh:"Your name", inboxPhonePh:"Mobile number", inboxSendFail:"Message could not be sent — please try again", inboxBack:"Back to checkout", inboxChange:"Change",
+lookupTitle:"Order Details", lookupLoading:"Looking up your order…", lookupNotFound:"Order not found", lookupNotFoundSub:"Please check the order ID and try again.", lookupOffline:"No internet connection — please try again", lookupRetry:"Try again", lookupGoShop:"Go to Shop", lookupCustomer:"Customer", lookupItems:"Items", lookupAddress:"Address", lookupSender:"Sender number", lookupEach:"each", inboxBtn:"Inbox", inboxTitle:"Inbox", inboxSub:"Message the shop — we will reply soon.", inboxEmpty:"No messages yet — write below to send.", inboxLoading:"Loading messages…", inboxOffline:"No internet connection — please try again", inboxRetry:"Try again", inboxPh:"Write a message…", inboxSend:"Send", inboxYou:"You", inboxShop:"Shop", inboxNeedName:"Enter your name and mobile so the shop knows who wrote.", inboxNamePh:"Your name", inboxPhonePh:"Mobile number", inboxSendFail:"Message could not be sent — please try again", inboxLoadFail:"Messages did not load — please try again", inboxBack:"Back to checkout", inboxChange:"Change",
 policies:"Policies", terms:"Terms & Conditions", privacy:"Privacy Policy", returnPolicy:"Return Policy", payment:"Payment", contactUs:"Contact Us",
 close:"Close",
 navHome:"Home", navShop:"Shop", navWishlist:"Wishlist", navCart:"Cart", navAccount:"Account", account:"Account",
@@ -2740,6 +2755,7 @@ function demoReviews(pid){
   return out;
 }
 let REMOTE_REVIEWS = {};
+let REMOTE_QA = {}; /* v33: Firebase /qa — admin answers, live */
 function loadUserReviews(){ try{ return JSON.parse(localStorage.getItem(LS.reviews)||"{}"); }catch(e){ return {}; } }
 function userReviews(pid){
   const local = loadUserReviews()[pid] || [];
@@ -2863,6 +2879,12 @@ function submitReview(e){
   const done = (urls)=>{
     const rev = {name:name, stars:revStars, text:text, photos:urls, date:Date.now()};
     saveUserReview(p.id, rev);
+    /* v33: this review came from a delivered order — mark that item reviewed
+       for that order so the button never shows again for it. */
+    if(pendingOrderReview && pendingOrderReview.pid === p.id){
+      markOrderItemReviewed(pendingOrderReview.orderId, p.id);
+      pendingOrderReview = null;
+    }
     revStars = 0; revPhotos = [];
     $("revName").value = ""; $("revText").value = ""; $("revPhotoPrev").innerHTML = "";
     document.querySelectorAll("#starPick .star").forEach(el=>el.classList.remove("on"));
@@ -2877,6 +2899,27 @@ function submitReview(e){
   } else done(photos);
 }
 
+/* ---------- v33: delivered-order review (fix 6) ----------
+   When an order's delivery is DONE, a "Write a Review" button appears next
+   to EACH item in the order detail view (?order= lookup + My Orders track
+   view). It opens the review form for THAT product. Once reviewed for that
+   order, the button is replaced by a small "Reviewed" label — tracked per
+   device/order in localStorage (eb_reviewed_<orderId>_<pid>). Only for
+   delivered orders — never pending/shipped/cancelled. */
+let pendingOrderReview = null;
+function isOrderItemReviewed(orderId, pid){ try{ return localStorage.getItem("eb_reviewed_"+orderId+"_"+pid) === "1"; }catch(e){ return false; } }
+function markOrderItemReviewed(orderId, pid){ try{ localStorage.setItem("eb_reviewed_"+orderId+"_"+pid, "1"); }catch(e){} }
+function orderReviewBtnHtml(orderId, pid){
+  if(isOrderItemReviewed(orderId, pid)) return '<span class="rev-order-done">'+esc(t("reviewedLabel"))+'</span>';
+  return '<button class="rev-order-btn" onclick="openOrderReview(\''+esc(orderId)+'\','+Number(pid)+')">'+esc(t("reviewOrderBtn"))+'</button>';
+}
+function openOrderReview(orderId, pid){
+  pendingOrderReview = {orderId: orderId, pid: pid};
+  showProduct(pid);
+  setDetailTab("ratings");
+  setTimeout(function(){ const f = document.querySelector(".rev-form"); if(f) f.scrollIntoView({behavior:"smooth", block:"start"}); }, 80);
+}
+
 /* ---------- Q&A ---------- */
 const QA_POOL = [
   {q:{bn:"এই পণ্যের ওয়ারেন্টি কতদিন?",en:"How long is the warranty for this product?"}, a:{bn:"ওয়ারেন্টি পণ্যের বিবরণে লেখা আছে — সাধারণত ৬ মাস থেকে ১ বছর।",en:"The warranty is written in the product description — usually 6 months to 1 year."}},
@@ -2886,9 +2929,19 @@ const QA_POOL = [
 function demoQA(pid){ const out=[]; for(let i=0;i<2;i++){ const x=QA_POOL[(pid+i)%QA_POOL.length]; out.push({q:L(x.q), a:L(x.a)}); } return out; }
 function loadUserQA(){ try{ return JSON.parse(localStorage.getItem(LS.qa)||"{}"); }catch(e){ return {}; } }
 let qaExpanded = false;
+function normQ(q){ return String(q||"").trim().toLowerCase(); }
 function renderQA(pid){
   const box = $("qaList"); if(!box) return;
-  const list = demoQA(pid).concat(loadUserQA()[pid]||[]);
+  /* v33: demo Q&As + the admin's live answers from Firebase /qa + the
+     customer's own questions (localStorage). Same question shown once:
+     the remote (answered) copy wins over the local unanswered one, so a
+     customer sees the answer as soon as the shopkeeper writes it. */
+  const seen = {}, list = [];
+  const addQ = function(q, a){ const k = normQ(q); if(!k || seen[k]) return; seen[k] = 1; list.push({q:q, a:a||""}); };
+  demoQA(pid).forEach(function(x){ addQ(x.q, x.a); });
+  const rem = (REMOTE_QA && REMOTE_QA[pid]) ? REMOTE_QA[pid] : {};
+  Object.keys(rem).forEach(function(k){ const x = rem[k]; if(x) addQ(x.q, x.a); });
+  (loadUserQA()[pid]||[]).forEach(function(x){ addQ(x.q, x.a); });
   const items = list.map(x=>'<div class="qa-item"><div class="q">Q: '+esc(x.q)+'</div><div class="a">A: '+esc(x.a || t("qaSoon"))+'</div></div>');
   const vis = qaExpanded ? items : items.slice(0,2);
   box.innerHTML = vis.join("") + ((list.length>2 && !qaExpanded) ? '<button class="see-more" onclick="qaExpanded=true;renderQA(currentDetailId)">'+esc(tf("seeMoreN", list.length-2))+'</button>' : "");
@@ -4021,7 +4074,10 @@ function renderTrackView(){
     box.innerHTML = '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("tNotFound"))+'</p><button class="btn btn-brand" onclick="goHome()">'+esc(t("shopStart"))+'</button></div>';
     return;
   }
-  const items = (o.items||[]).map(i=>esc(i.name)+' × '+i.qty).join("<br>");
+  const items = (o.items||[]).map(function(i){
+    const rb = (o.status === "delivered" && i.id != null) ? orderReviewBtnHtml(o.id, i.id) : "";
+    return '<div class="sum-row" style="font-size:13px"><span style="color:var(--muted)">'+esc(i.name||"")+' × '+(Number(i.qty)||0)+'</span>'+rb+'</div>';
+  }).join("");
   box.innerHTML = '<div class="order-card"><div class="oc-head"><b>'+esc(o.id)+'</b><span class="status-pill '+STATUS_CLS[o.status]+'">'+esc(statusText(o.status))+'</span></div>'
     + '<div class="oc-meta">'+new Date(o.date).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"})+'</div></div>'
     + trackStepsHtml(o)
@@ -4030,7 +4086,7 @@ function renderTrackView(){
     + ((o.discount||0)>0 ? '<div class="sum-row"><span>'+esc(t("discLine"))+(o.promoCode?' ('+esc(o.promoCode)+')':'')+'</span><b style="color:var(--green)">−'+fmt(o.discount)+'</b></div>' : '')
     + '<div class="sum-row"><span>'+esc(t("deliveryChargeLbl"))+'</span><b>'+((o.delivery||0)===0?esc(t("free")):fmt(o.delivery))+'</b></div>'
     + '<div class="sum-row"><span>'+esc(t("total"))+'</span><b>'+fmt(o.total)+'</b></div>'
-    + '<div style="margin-top:8px;font-size:13px;color:var(--muted)">'+items+'</div></div>';
+    + '<div style="margin-top:8px">'+items+'</div></div>';
 }
 
 
@@ -4041,7 +4097,15 @@ function renderTrackView(){
    {from:"customer"|"admin", name, phone, text, ts}. The shop's replies
    show as "দোকান" (Shop) — the public page never says "admin". */
 let inboxRef = null, inboxMsgs = [], inboxTimer = null;
-let inboxLoaded = false, inboxOffline = false, inboxEditingIdentity = false;
+let inboxLoaded = false, inboxOffline = false, inboxFailed = false, inboxEditingIdentity = false;
+/* v33: "No internet" is only honest when the device is actually offline —
+   navigator.onLine === false, or Firebase itself reports disconnected.
+   A denied/failed read while online is a load failure, not "no internet". */
+function isOfflineNow(){
+  try{ if(typeof navigator !== "undefined" && navigator.onLine === false) return true; }catch(e){}
+  if(fbConnected === false) return true;
+  return false;
+}
 function inboxThreadId(){ return getDeviceId(); }
 function getInboxIdentity(){
   try{ const raw = localStorage.getItem("eb_inbox_id_v1"); if(raw){ const o = JSON.parse(raw); if(o && o.name && o.phone) return o; } }catch(e){}
@@ -4080,6 +4144,10 @@ function renderInboxMessages(){
     list.innerHTML = '<div class="form-card" style="text-align:center"><p style="font-weight:800;font-size:17px">'+esc(t("inboxOffline"))+'</p><button class="btn btn-brand" style="margin-top:10px" onclick="renderInbox()">'+esc(t("inboxRetry"))+'</button></div>';
     return;
   }
+  if(inboxFailed){
+    list.innerHTML = '<div class="form-card" style="text-align:center"><p style="font-weight:800;font-size:17px">'+esc(t("inboxLoadFail"))+'</p><button class="btn btn-brand" style="margin-top:10px" onclick="renderInbox()">'+esc(t("inboxRetry"))+'</button></div>';
+    return;
+  }
   const msgs = inboxMsgs.slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
   if(!msgs.length){
     list.innerHTML = '<div class="form-card" style="text-align:center"><p class="sub">'+esc(t("inboxEmpty"))+'</p></div>';
@@ -4113,6 +4181,7 @@ function renderInbox(){
 }
 function attachInboxListener(){
   detachInboxListener();
+  inboxLoaded = false; inboxOffline = false; inboxFailed = false;
   if(inboxTimer){ clearTimeout(inboxTimer); inboxTimer = null; }
   const started = Date.now();
   const tryAttach = function(){
@@ -4122,16 +4191,16 @@ function attachInboxListener(){
         inboxRef.on("value", function(snap){
           const v = snap.val() || {};
           inboxMsgs = Object.keys(v).map(function(k){ return v[k]; }).filter(function(m){ return m && m.text; });
-          inboxLoaded = true; inboxOffline = false;
+          inboxLoaded = true; inboxOffline = false; inboxFailed = false;
           renderInboxMessages();
-        }, function(){ inboxOffline = true; inboxLoaded = true; renderInboxMessages(); });
-      }catch(e){ inboxRef = null; inboxOffline = true; inboxLoaded = true; renderInboxMessages(); }
+        }, function(){ if(isOfflineNow()){ inboxOffline = true; } else { inboxFailed = true; } inboxLoaded = true; renderInboxMessages(); });
+      }catch(e){ inboxRef = null; if(isOfflineNow()){ inboxOffline = true; } else { inboxFailed = true; } inboxLoaded = true; renderInboxMessages(); }
       return;
     }
     /* Firebase SDK still loading (slow phone) — wait a little longer,
        but never forever: after 15s the inbox is offline. */
     if(Date.now() - started < 15000){ inboxTimer = setTimeout(tryAttach, 500); return; }
-    inboxOffline = true; inboxLoaded = true; renderInboxMessages();
+    if(isOfflineNow()){ inboxOffline = true; } else { inboxFailed = true; } inboxLoaded = true; renderInboxMessages();
   };
   tryAttach();
 }
@@ -4154,7 +4223,7 @@ function checkInboxUnread(){
     FB.db.ref("inbox/"+inboxThreadId()+"/messages").once("value").then(function(snap){
       const v = snap.val() || {};
       inboxMsgs = Object.keys(v).map(function(k){ return v[k]; }).filter(function(m){ return m && m.text; });
-      inboxLoaded = true; inboxOffline = false;
+      inboxLoaded = true; inboxOffline = false; inboxFailed = false;
       updateInboxBadge();
       if(CURRENT_VIEW==="inbox") renderInboxMessages();
     }).catch(function(){ /* denied/offline — no badge, no error */ });
@@ -4174,7 +4243,7 @@ function sendInboxMessage(){
     id = {name: nm, phone: ph};
     renderInboxIdentity();
   }
-  if(!FB.ready || !FB.db){ toast(t("inboxOffline")); return; }
+  if(!FB.ready || !FB.db){ toast(isOfflineNow() ? t("inboxOffline") : t("inboxLoadFail")); return; }
   const btn = $("inboxSendBtn"); if(btn) btn.disabled = true;
   try{
     const r = FB.db.ref("inbox/"+inboxThreadId()+"/messages").push({from:"customer", name:id.name, phone:id.phone, text:text, ts:Date.now()});
@@ -4316,7 +4385,9 @@ function renderLookupDetails(o){
   try{ dStr = o.date ? new Date(o.date).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium",timeStyle:"short"}) : ""; }catch(e){ dStr = ""; }
   const items = (o.items||[]).map(function(i){
     const qty = Number(i.qty)||0, price = Number(i.price)||0;
-    return '<div class="sum-row"><span>'+esc(i.name||"")+' × '+qty+'<br><span style="color:var(--muted);font-size:12.5px">'+fmt(price)+' '+esc(t("lookupEach"))+'</span></span><b>'+fmt(price*qty)+'</b></div>';
+    const rb = (o.status === "delivered" && i.id != null) ? orderReviewBtnHtml(o.id, i.id) : "";
+    const right = rb ? '<span style="display:flex;align-items:center;gap:8px"><b>'+fmt(price*qty)+'</b>'+rb+'</span>' : '<b>'+fmt(price*qty)+'</b>';
+    return '<div class="sum-row"><span>'+esc(i.name||"")+' × '+qty+'<br><span style="color:var(--muted);font-size:12.5px">'+fmt(price)+' '+esc(t("lookupEach"))+'</span></span>'+right+'</div>';
   }).join("");
   const sub = (o.subtotal!=null) ? Number(o.subtotal)||0 : (o.items||[]).reduce(function(s,i){ return s + (Number(i.price)||0)*(Number(i.qty)||0); },0);
   const tot = (o.total!=null) ? Number(o.total)||0 : sub + (Number(o.delivery)||0) - (Number(o.discount)||0);
