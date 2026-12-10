@@ -479,7 +479,9 @@ try{
   if(__mrSaved){
     window.__mrSavedLoginEntry=true;window.__mrSavedLoginStart=Date.now();
     var __ov=document.getElementById("savedLoginLoading"),__tx=document.getElementById("savedLoginLoadingText");
-    if(__tx)__tx.textContent=(localStorage.getItem("eb_admin_lang_v2")==="bn")?"লোড হচ্ছে...":"Loading...";
+    var __bn=(localStorage.getItem("eb_admin_lang_v2")==="bn");
+    if(__tx)__tx.textContent=__bn?"লোড হচ্ছে...":"Loading...";
+    if(__ov)__ov.setAttribute("aria-label",__bn?"লোড হচ্ছে":"Loading");
     if(__ov){__ov.classList.remove("hidden");setTimeout(function(){__ov.classList.add("sll-hide");setTimeout(function(){__ov.classList.add("hidden");},500);},15000);}
   }
 }catch(e){}</script>
@@ -662,6 +664,7 @@ function setAdminLang(l){
   if(l !== "en" && l !== "bn") return;
   ADMIN_LANG = l;
   try{ localStorage.setItem("eb_admin_lang_v2", l); }catch(e){}
+  try{ var _lt=document.getElementById("savedLoginLoadingText"),_lo=document.getElementById("savedLoginLoading"); if(_lt)_lt.textContent=(l==="bn")?"লোড হচ্ছে...":"Loading..."; if(_lo)_lo.setAttribute("aria-label",(l==="bn")?"লোড হচ্ছে":"Loading"); }catch(e){}
   applyStaticLang();
   try{ var app = document.getElementById("app"); if(app && !app.classList.contains("hidden")){ buildNav(); renderCurrent(); } }catch(e){}
 }
