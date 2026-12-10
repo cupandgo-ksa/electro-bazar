@@ -2577,6 +2577,80 @@ function computeCustomersReport(){
   const byDistrict = Object.keys(byDistMap).map(k=>({dist:k, n:byDistMap[k]})).sort((a,b)=>b.n-a.n);
   return {total:all.length, newN:all.length-ret, retN:ret, topSpend:topSpend, topOrders:topOrders, byDistrict:byDistrict};
 }
+
+/* ---------- customer password reset (admin-assisted) ----------
+   Admin generates a one-time code for the customer's OLD account (same
+   uid, orders preserved) and sends it by WhatsApp. Code record is
+   admin-only in the rules; the public reset record carries uid/name/
+   expiry only. Customer sets a new password with phone + code. */
+function pwResetL(bn,en){ return ADMIN_LANG==="bn"?bn:en; }
+let pwResetReqs=null, pwResetLast=null;
+async function loadPwResetReqs(){
+  const box=document.getElementById("pwResetReqs"); if(!box) return;
+  if(!FB.ready||!FB.db){ box.innerHTML='<p class="small muted">'+pwResetL("সংযোগ হচ্ছে…","Connecting…")+'</p>'; return; }
+  try{
+    const snap=await FB.db.ref("passwordResetRequests").once("value");
+    const v=snap.val()||{};
+    pwResetReqs=Object.values(v).filter(r=>r&&r.phone&&r.status!=="done").sort((a,b)=>(b.at||0)-(a.at||0));
+  }catch(e){ pwResetReqs=[]; }
+  renderPwResetReqs();
+}
+function renderPwResetReqs(){
+  const box=document.getElementById("pwResetReqs"); if(!box) return;
+  if(!pwResetReqs||!pwResetReqs.length){ box.innerHTML='<p class="small muted">'+pwResetL("কোনো রিসেট অনুরোধ নেই।","No reset requests.")+'</p>'; return; }
+  box.innerHTML=pwResetReqs.map(r=>'<div class="item"><div class="body"><div class="t">'+esc(r.name||r.phone)+'</div><div class="s">'+esc(r.phone)+' • '+new Date(r.at||Date.now()).toLocaleString(adminLocale())+'</div></div>'
+    +'<button class="btn btn-brand btn-sm" onclick="admGenResetCode(\''+esc(r.phone)+'\')">'+pwResetL("কোড তৈরি করুন","Generate code")+'</button></div>').join("");
+}
+async function admFindCustomerUid(phone){
+  let uid="",name="";
+  orderList().forEach(o=>{ const ph=normalizePhone((o.customer||{}).phone); if(ph===phone){ if(o.uid)uid=o.uid; if(o.customer&&o.customer.name)name=o.customer.name; } });
+  if(!uid&&FB.ready&&FB.db){
+    try{ const snap=await FB.db.ref("customerCredentials/"+phone).once("value"); const r=snap.val(); if(r){uid=r.uid||"";name=name||r.name||"";} }catch(e){}
+  }
+  if(!uid&&FB.ready&&FB.db){
+    try{ const snap=await FB.db.ref("customers").once("value"); const v=snap.val()||{};
+      Object.keys(v).forEach(k=>{ const c=v[k]||{}; if(normalizePhone(c.phone)===phone){uid=k;name=name||c.name||"";} });
+    }catch(e){}
+  }
+  return {uid:uid,name:name};
+}
+async function admGenResetCode(phoneRaw){
+  const phone=normalizePhone(phoneRaw||((document.getElementById("pwResetPhone")||{}).value||""));
+  if(!phone){ toast(pwResetL("সঠিক ফোন নম্বর দিন","Enter a valid phone number"),true); return; }
+  if(!FB.ready||!FB.db){ toast(pwResetL("সংযোগ নেই","No connection"),true); return; }
+  const found=await admFindCustomerUid(phone);
+  if(!found.uid){ toast(pwResetL("এই নম্বরে পুরোনো অ্যাকাউন্ট পাওয়া যায়নি","No old account found for this number"),true); return; }
+  const alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const rnd=crypto.getRandomValues(new Uint8Array(8));
+  const code=Array.from(rnd).map(b=>alphabet[b%alphabet.length]).join("");
+  const expiry=Date.now()+30*60*1000;
+  try{
+    await FB.db.ref("passwordResetCodes/"+phone).set({code:code,uid:found.uid,expiry:expiry,createdAt:Date.now()});
+    await FB.db.ref("passwordResets/"+phone).set({uid:found.uid,name:found.name||"",phone:phone,expiry:expiry,createdAt:Date.now()});
+    try{ await FB.db.ref("passwordResetRequests/"+phone+"/status").set("done"); }catch(e){}
+  }catch(e){ toast(pwResetL("কোড তৈরি হয়নি — আবার চেষ্টা করুন","Code not created — try again"),true); return; }
+  pwResetLast={phone:phone,code:code,name:found.name||""};
+  const out=document.getElementById("pwResetOut");
+  if(out){
+    const wa="https://wa.me/880"+phone.slice(1)+"?text="+encodeURIComponent("আসসালামু আলাইকুম, আপনার পাসওয়ার্ড রিসেট কোড: "+code.slice(0,4)+"-"+code.slice(4)+" (৩০ মিনিটের মধ্যে ব্যবহার করুন)। ওয়েবসাইটে Forgot Password-এ ফোন নম্বর, এই কোড আর নতুন পাসওয়ার্ড দিন।");
+    out.innerHTML='<div style="text-align:center;padding:14px;border:1px solid rgba(248,182,3,.55);border-radius:14px;background:linear-gradient(145deg,#1b1b1b,#2a2103);color:#f3ead2">'
+      +'<div class="small">'+esc(found.name||phone)+' • '+esc(phone)+'</div>'
+      +'<div style="font-size:30px;font-weight:900;letter-spacing:4px;color:#f8b603;margin:8px 0">'+code.slice(0,4)+'-'+code.slice(4)+'</div>'
+      +'<div class="small">'+pwResetL("৩০ মিনিটের মধ্যে একবার ব্যবহার করা যাবে","One-time use within 30 minutes")+'</div>'
+      +'<div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn btn-green" target="_blank" rel="noopener" href="'+wa+'">WhatsApp</a>'
+      +'<button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+code+'\');toast(\'Copied\')">Copy</button></div></div>';
+  }
+  loadPwResetReqs();
+}
+function admPwResetPanel(){
+  setTimeout(loadPwResetReqs,50);
+  return '<div class="card"><h3>'+pwResetL("কাস্টমার পাসওয়ার্ড রিসেট","Customer Password Reset")+'</h3>'
+    +'<p class="small muted">'+pwResetL("কাস্টমার পাসওয়ার্ড ভুলে গেলে একবারের কোড তৈরি করে WhatsApp-এ পাঠান। পুরোনো অ্যাকাউন্ট আর অর্ডারই থাকবে।","If a customer forgot their password, generate a one-time code and send it on WhatsApp. Their old account and orders stay the same.")+'</p>'
+    +'<div id="pwResetReqs"><p class="small muted">'+pwResetL("লোড হচ্ছে…","Loading…")+'</p></div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="pwResetPhone" type="tel" placeholder="01XXXXXXXXX" style="flex:1;min-width:160px">'
+    +'<button class="btn btn-brand" onclick="admGenResetCode()">'+pwResetL("কোড তৈরি করুন","Generate code")+'</button></div>'
+    +'<div id="pwResetOut" style="margin-top:10px"></div></div>';
+}
 function renderCustomersReport(){
   const d = computeCustomersReport();
   const spendRows = d.topSpend.length ? d.topSpend.map((c,i)=>'<tr><td>'+(i+1)+'. '+esc(c.name||c.phone)+'<br><span style="color:var(--muted);font-size:12px">'+esc(c.phone)+'</span></td><td style="text-align:center">'+fmtNum(c.n)+'</td><td style="text-align:right">'+fmt(c.spend)+'</td></tr>').join("") : T('<tr><td colspan="3" style="text-align:center;color:var(--muted)">কোনো কাস্টমার নেই</td></tr>');
@@ -2586,6 +2660,7 @@ function renderCustomersReport(){
     repHubBackBtn()
     + T('<div class="sec-head"><div><h2>কাস্টমার রিপোর্ট</h2><p>')+fmtNum(d.total)+T(' জন কাস্টমার • ')+fmtNum(d.newN)+T(' জন নতুন • ')+fmtNum(d.retN)+T(' জন ফিরে এসেছে</p></div></div>')
     + '<div style="margin:4px 0 10px"><button class="btn btn-brand" onclick="printCustomersReport()">'+IC.print+T(' প্রিন্ট / PDF</button></div>')
+    + admPwResetPanel()
     + T('<div class="card"><h3>সবচেয়ে বেশি খরচ করেছে</h3><table class="tbl"><tr><th>কাস্টমার</th><th style="text-align:center">অর্ডার</th><th style="text-align:right">মোট খরচ</th></tr>')+spendRows+'</table></div>'
     + T('<div class="card"><h3>সবচেয়ে বেশি অর্ডার করেছে</h3><table class="tbl"><tr><th>কাস্টমার</th><th style="text-align:center">অর্ডার</th><th style="text-align:right">মোট খরচ</th></tr>')+ordRows+'</table></div>'
     + T('<div class="card"><h3>জেলা অনুযায়ী কাস্টমার</h3><table class="tbl"><tr><th>জেলা</th><th style="text-align:right">কাস্টমার</th></tr>')+distRows+T('</table><p class="small muted" style="margin-top:8px">কাস্টমার চেনা হয় ফোন নম্বর দিয়ে — একই নম্বরে একাধিক অর্ডার থাকলে একজন কাস্টমার ধরা হয়।</p></div>');
