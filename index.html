@@ -3957,6 +3957,30 @@ async function tryCredentialLogin(phone,pass){
     return true;
   }catch(e){ return false; }
 }
+
+/* Forgot-password reset code: 8 small square boxes, one character each */
+function fgBoxes(accent,border,bg,color){
+  var h='<style>@keyframes fgRise{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}@keyframes fgPopBox{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}'
+    +'#fgPop .fgBoxes{display:flex;gap:5px}'
+    +'#fgPop .fgBox{flex:1 1 0;min-width:0;width:100%;height:40px;padding:0!important;text-align:center;font-size:16px;font-weight:800;text-transform:uppercase;border-radius:10px!important;border:1.5px solid '+border+';background:'+bg+';color:'+color+';caret-color:'+accent+';outline:none;transition:border-color .18s,box-shadow .18s,transform .18s,background .18s;animation:fgRise .38s cubic-bezier(.22,1,.36,1) both}'
+    +'#fgPop .fgBox:focus{border-color:'+accent+';box-shadow:0 0 0 3px '+border+',0 6px 14px rgba(0,0,0,.18);transform:translateY(-2px)}'
+    +'#fgPop .fgBox.filled{border-color:'+accent+'}'
+    +'#fgPop .fgBox.pop{animation:fgPopBox .26s cubic-bezier(.22,1,.36,1)}'
+    +'@media (prefers-reduced-motion:reduce){#fgPop .fgBox{animation:none;transition:none}}</style>'
+    +'<div class="fgBoxes" role="group" aria-label="Reset code">';
+  for(var i=0;i<8;i++){
+    h+='<input class="fgBox" type="text" maxlength="1" autocomplete="'+(i===0?'one-time-code':'off')+'" autocapitalize="characters" spellcheck="false" aria-label="Code character '+(i+1)+'" style="animation-delay:'+(i*45)+'ms" oninput="fgBoxIn(this)" onkeydown="fgBoxKey(event,this)" onpaste="fgBoxPaste(event)" onfocus="this.select()">';
+  }
+  return h+'</div><input id="fgCode" type="hidden" value="">';
+}
+function fgSync(){var b=document.querySelectorAll('#fgPop .fgBox'),v='';for(var i=0;i<b.length;i++)v+=b[i].value;var h=document.getElementById('fgCode');if(h)h.value=v.toUpperCase();}
+function fgBoxIn(el){el.value=el.value.replace(/[^a-zA-Z0-9]/g,'').slice(-1).toUpperCase();el.classList.toggle('filled',!!el.value);if(el.value){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');var n=el.nextElementSibling;if(n&&n.classList.contains('fgBox'))n.focus();}fgSync();}
+function fgBoxKey(e,el){var p=el.previousElementSibling,n=el.nextElementSibling;
+  if(e.key==='Backspace'&&!el.value&&p&&p.classList.contains('fgBox')){e.preventDefault();p.value='';p.classList.remove('filled');p.focus();fgSync();}
+  else if(e.key==='ArrowLeft'&&p&&p.classList.contains('fgBox')){e.preventDefault();p.focus();}
+  else if(e.key==='ArrowRight'&&n&&n.classList.contains('fgBox')){e.preventDefault();n.focus();}}
+function fgBoxPaste(e){e.preventDefault();var t=((e.clipboardData&&e.clipboardData.getData('text'))||'').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,8);var b=document.querySelectorAll('#fgPop .fgBox');for(var i=0;i<b.length;i++){b[i].value=t[i]||'';b[i].classList.toggle('filled',!!b[i].value);}fgSync();var idx=Math.min(t.length,7);if(b[idx])b[idx].focus();}
+
 async function custRequestReset(){
   const _fp=$("fgPhone")||$("cuPhone"); const phone=(((_fp&&_fp.value)||"").trim()).replace(/[\s-]/g,"");
   if(!/^01[3-9]\d{8}$/.test(phone)){ custErr(t("tPhone")); return; }
@@ -4080,7 +4104,7 @@ function renderAccount(){
         + '<p style="margin:0 0 11px;font-size:12.5px;line-height:1.5;color:#e9dfc6">'+esc(L2("WhatsApp-এ দোকান থেকে একবারের রিসেট কোড নিন, তারপর নিচে বসান। পুরোনো অ্যাকাউন্টই থাকবে।","Get a one-time reset code from the shop on WhatsApp, then enter it below. Your old account stays."))+'</p>'
         + (waD ? '<a href="https://wa.me/'+waD+'?text='+encodeURIComponent("আসসালামু আলাইকুম, আমি আমার অ্যাকাউন্টের পাসওয়ার্ড ভুলে গেছি। রিসেট কোড দরকার।")+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25d366,#128c4b);color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;padding:10px 12px;border-radius:999px;box-shadow:0 7px 16px rgba(18,140,75,.4);margin-bottom:12px">'+WA_SVG+'<span>'+esc(t("resetWaBtn"))+(shopWaDisplay()?' · '+esc(shopWaDisplay()):'')+'</span></a>' : '')
         + '<div class="field"><label>'+esc(t("custPhone"))+'</label><input id="fgPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>'
-        + '<div class="field"><label>'+esc(t("resetCode"))+'</label><input id="fgCode" type="text" placeholder="'+esc(t("resetCodePh"))+'" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:2px;font-weight:700"></div>'
+        + '<div class="field"><label>'+esc(t("resetCode"))+'</label>' + fgBoxes('#f8b603','rgba(248,182,3,.45)','rgba(255,255,255,.06)','#fff3cf') + '</div>'
         + pwField("fgPass", t("custPass"), t("custNewPassPh"))
         + '<div class="cust-err" id="fgErr"></div>'
         + '<button class="btn btn-brand" style="width:100%" onclick="custReset()">'+esc(t("resetPass"))+'</button>'
