@@ -1,0 +1,44 @@
+{
+ "name": "MR Electric Shop — এম আর ইলেকট্রিক শপ",
+ "short_name": "MR Electric",
+ "description": "MR Electric Shop (এম আর ইলেকট্রিক শপ) — Bangladesh-এর অনলাইন ইলেকট্রিক দোকান। Buy fans, lights, switches, wires, breakers, motors, IPS & batteries online. ফ্যান, লাইট, সুইচ, তারসহ সব ইলেকট্রিক মালামাল — Cash on Delivery ও bKash, সারাদেশে ডেলিভারি।",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#141414",
+ "icons": [
+  {
+   "src": "https://res.cloudinary.com/zrqabfjb/image/upload/v1796923690/mr-electric-shop/seo-favicon-48.png",
+   "sizes": "48x48",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://res.cloudinary.com/zrqabfjb/image/upload/v1796923691/mr-electric-shop/seo-favicon-96.png",
+   "sizes": "96x96",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://res.cloudinary.com/zrqabfjb/image/upload/v1796923692/mr-electric-shop/seo-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://res.cloudinary.com/zrqabfjb/image/upload/v1796923696/mr-electric-shop/seo-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}
