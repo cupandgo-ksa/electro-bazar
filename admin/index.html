@@ -437,9 +437,41 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 .hdr-title span{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
 @media(max-width:560px){.hdr-title{display:none}}
 @media(prefers-reduced-motion:reduce){.gate-card,#app.app-in{animation:none}}
+
+/* ===== Saved-login entry loading: three dots + Loading... / লোড হচ্ছে ===== */
+#savedLoginLoading{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#111;background-image:radial-gradient(720px 340px at 50% -8%,rgba(248,182,3,.30),transparent 70%),radial-gradient(520px 320px at 88% 112%,rgba(248,182,3,.14),transparent 70%);opacity:1;transition:opacity .45s ease}
+#savedLoginLoading.sll-hide{opacity:0;pointer-events:none}
+.sll-card{text-align:center;padding:34px 42px 30px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(248,182,3,.35);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:mrPageIn .45s cubic-bezier(.22,.9,.3,1) both}
+.sll-brand{font-size:19px;font-weight:900;letter-spacing:1.2px;color:#fff}
+.sll-brand span{color:#f8b603}
+.sll-dots{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px 0 18px}
+.sll-dots span{width:13px;height:13px;border-radius:50%;background:linear-gradient(180deg,#ffe27a,#f8b603);box-shadow:0 6px 18px rgba(248,182,3,.45);animation:sllDot 1.15s ease-in-out infinite}
+.sll-dots span:nth-child(2){animation-delay:.16s}
+.sll-dots span:nth-child(3){animation-delay:.32s}
+@keyframes sllDot{0%,100%{transform:translateY(0) scale(.82);opacity:.45}45%{transform:translateY(-11px) scale(1.12);opacity:1}}
+.sll-text{font-size:16px;font-weight:800;letter-spacing:.4px;color:rgba(255,255,255,.92)}
+@media(prefers-reduced-motion:reduce){.sll-card,.sll-dots span{animation:none}#savedLoginLoading{transition:none}}
 </style>
 </head>
 <body>
+<div id="savedLoginLoading" class="hidden" role="status" aria-live="polite" aria-label="Loading">
+  <div class="sll-card">
+    <div class="sll-brand">MR <span>ELECTRIC</span></div>
+    <div class="sll-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="sll-text" id="savedLoginLoadingText">Loading...</div>
+  </div>
+</div>
+<script>/* Saved-login entry only: show three-dot loading from first paint when a Firebase session is saved on this device. Fresh login keeps the button animation, no intro. */
+try{
+  var __mrSaved=false;
+  for(var __i=0;__i<localStorage.length;__i++){var __k=localStorage.key(__i);if(__k&&__k.indexOf("firebase:authUser:")===0&&localStorage.getItem(__k)){__mrSaved=true;break;}}
+  if(__mrSaved){
+    window.__mrSavedLoginEntry=true;window.__mrSavedLoginStart=Date.now();
+    var __ov=document.getElementById("savedLoginLoading"),__tx=document.getElementById("savedLoginLoadingText");
+    if(__tx)__tx.textContent=(localStorage.getItem("eb_admin_lang_v2")==="bn")?"লোড হচ্ছে...":"Loading...";
+    if(__ov){__ov.classList.remove("hidden");setTimeout(function(){__ov.classList.add("sll-hide");setTimeout(function(){__ov.classList.add("hidden");},500);},15000);}
+  }
+}catch(e){}</script>
 
 <!-- ================= v7: EMAIL + PASSWORD LOGIN GATE ================= -->
 <div id="authGate" class="gate hidden">
@@ -847,6 +879,7 @@ let authDone = false;
 function showGate(){
   if(authed) return;
   authDone = true;
+  window.__mrSavedLoginEntry = false; hideSavedLoginLoading();
   introHide();
   const g = $("authGate"); if(g) g.classList.remove("hidden");
   const a = $("app"); if(a) a.classList.add("hidden");
@@ -866,6 +899,8 @@ function afterAuth(){
   if(_freshSignIn){
     /* v7: এইমাত্র সাইন-ইন — এন্ট্রি ইন্ট্রো সরিয়ে শুধু থ্রি-ডট (~১.২s), তারপর ড্যাশবোর্ড — ডেটা নিচেই লোড হচ্ছে */
     _freshSignIn = false; introHide(); showSignInDots();
+  } else {
+    finishSavedLoginLoading(); /* saved session: three dots + Loading.../লোড হচ্ছে, then smooth dashboard */
   }
   /* v7: সেভড সেশন (রিফ্রেশ) — ফুল এন্ট্রি ইন্ট্রো (লোগো+টাইটেল+ডট) তার ২s টাইমারেই ফেড হবে; ড্যাশবোর্ড নিচে লোড হচ্ছে */
 }
@@ -873,6 +908,26 @@ function afterAuth(){
 /* ---------- v7: ইন্ট্রো ক্রম — ফ্রেশ এন্ট্রিতে ফুল ইন্ট্রো (লোগো+টাইটেল+ডট, ~২s) → তারপর গেট (সাইন-ইন করা না থাকলে) বা ড্যাশবোর্ড (সাইন-ইন করা থাকলে); নতুন সাইন-ইনের পর শুধু থ্রি-ডট (~১.২s) → ড্যাশবোর্ড; v7.4: রিলোডে ইন্ট্রো বাদ, যে ভিউতে ছিল সেখানেই ফেরে ----------
    এন্ট্রি ইন্ট্রো HTML-এই show অবস্থায় থাকে (first paint থেকে)।
    ট্যাপ করলেই বাদ যায়; ২,০০০ ms পর নিজে ফেড আউট হয় (fade .4s)। ড্যাশবোর্ডের লিসেনার নিচেই লোড হচ্ছে, ফেডের পর আর অপেক্ষা নেই। */
+
+/* Saved-login loading finish: keep it a few seconds, then fade smoothly into the dashboard. */
+let _sllFinishTimer = null;
+function hideSavedLoginLoading(){
+  const el = $("savedLoginLoading"); if(!el || el.classList.contains("hidden")) return;
+  el.classList.add("sll-hide");
+  setTimeout(()=>{ el.classList.add("hidden"); }, 500);
+}
+function finishSavedLoginLoading(){
+  if(!window.__mrSavedLoginEntry) return;
+  window.__mrSavedLoginEntry = false;
+  const started = window.__mrSavedLoginStart || Date.now();
+  const wait = Math.max(0, 2000 - (Date.now() - started));
+  if(_sllFinishTimer) clearTimeout(_sllFinishTimer);
+  _sllFinishTimer = setTimeout(()=>{
+    hideSavedLoginLoading();
+    const app = $("app");
+    if(app && !app.classList.contains("hidden")){ app.classList.remove("app-in"); void app.offsetWidth; app.classList.add("app-in"); }
+  }, wait);
+}
 let _introTimer = null, _introHideTimer = null;
 function introShow(dotsOnly){ const el0 = $("adminIntro"); if(el0){ el0.classList.add("hidden"); el0.classList.remove("show"); } return; /* no intro */
   const el = $("adminIntro"); if(!el) return;
