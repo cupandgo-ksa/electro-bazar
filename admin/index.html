@@ -628,6 +628,7 @@ try{
     <section class="view" id="view-vouchers"></section>
     <section class="view" id="view-orders"></section>
     <section class="view" id="view-inbox"></section>
+    <section class="view" id="view-customers"></section>
     <section class="view" id="view-reports"></section>
     <section class="view" id="view-blocked"></section>
     <section class="view" id="view-reviews"></section>
@@ -759,6 +760,7 @@ const IC = {
   upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
   db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
   ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>',
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.2 2.2"/></svg>',
   chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20h16"/><path d="M7 20v-7M12 20V6M17 20v-4"/></svg>',
   print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>'
 };
@@ -1550,16 +1552,17 @@ const NAV = [
   ["dash","অ্যাডমিন হোম","dash"],["products","পণ্য","box"],["cats","ক্যাটাগরি","grid"],
   ["banners","হিরো ব্যানার","img"],["ads","বিজ্ঞাপন","mega"],["announce","হেডলাইন","mega"],
   ["intro","ইন্ট্রো","play"],["popup","পপআপ","bell"],["vouchers","ভাউচার","ticket"],
-  ["orders","অর্ডার","cart"],["inbox","ইনবক্স","inbox"],["reports","সব রিপোর্ট","chart"],["blocked","ব্লক করা নাম্বার","ban"],["reviews","রিভিউ","star"],["qa","প্রশ্নোত্তর","chat"],
+  ["orders","অর্ডার","cart"],["customers","কাস্টমার / পাসওয়ার্ড রিসেট","key"],["inbox","ইনবক্স","inbox"],["reports","সব রিপোর্ট","chart"],["blocked","ব্লক করা নাম্বার","ban"],["reviews","রিভিউ","star"],["qa","প্রশ্নোত্তর","chat"],
   ["settings","দোকানের সেটিংস","gear"],["seed","ডেটা / সিড","db"],["backup","ব্যাকআপ","db"],["reset","ডাটা রিসেট","trash"]
 ];
 /* v12: drawer sectors, organised like Habib — every sector separate in the
    three-line menu; the home itself stays clean. */
 const NAV_GROUPS = [
   [null, ["dash"]],
-  ["দোকান পরিচালনা", ["products","cats","banners","ads","announce","intro","popup","vouchers","inbox","settings"]],
-  ["রিপোর্ট", ["reports","orders","reviews","qa","blocked"]],
-  ["সেটিংস ও ডেটা", ["seed","backup","reset"]]
+  ["দোকান পরিচালনা", ["products","cats","banners","ads","announce","intro","popup","vouchers"]],
+  ["অর্ডার ও কাস্টমার", ["orders","customers","inbox","reviews","qa","blocked"]],
+  ["রিপোর্ট", ["reports"]],
+  ["সেটিংস ও ডেটা", ["settings","seed","backup","reset"]]
 ];
 const BNAV = ["orders","dash","settings"];
 function buildNav(){
@@ -1567,7 +1570,7 @@ function buildNav(){
   const dn = $("drawerNav");
   if(dn){
     const inboxN = inboxUnreadCount();
-    const NAV_EN = {products:"Products",cats:"Categories",banners:"Hero Banners",vouchers:"Vouchers",orders:"Orders",reports:"All Reports"};
+    const NAV_EN = {products:"Products",cats:"Categories",banners:"Hero Banners",vouchers:"Vouchers",orders:"Orders",customers:"Customers / Password Reset",inbox:"Inbox",reviews:"Reviews",qa:"Questions & Answers",blocked:"Blocked Numbers",reports:"All Reports",settings:"Shop Settings"};
     const linkHtml = n=>{
       const bdg = (n[0]==="orders" && checking) ? '<span class="md-bdg">'+checking+'</span>' : ((n[0]==="inbox" && inboxN) ? '<span class="md-bdg">'+inboxN+'</span>' : "");
       return '<button class="md-link'+(CURRENT===n[0]?" on":"")+'" data-nav="'+n[0]+'" onclick="drawerGo(\''+n[0]+'\')"><span class="md-ic">'+IC[n[2]]+'</span><span>'+esc(ADMIN_LANG === "en" && NAV_EN[n[0]] ? NAV_EN[n[0]] : T(n[1]))+'</span>'+bdg+'</button>';
@@ -1643,6 +1646,7 @@ const SECTOR_DESC = {
   popup:["Welcome popup — shown once to customers","ওয়েলকাম পপআপ — কাস্টমারকে একবার দেখায়"],
   vouchers:["Vouchers — promo codes for checkout discount","ভাউচার — চেকআউটে ছাড়ের প্রোমো কোড"],
   orders:["Orders — online orders, check payment and update delivery","অর্ডার — অনলাইন অর্ডার, পেমেন্ট যাচাই ও ডেলিভারি আপডেট"],
+  customers:["Customers / Password Reset — customer forgot password? Generate a one-time code here and send it on WhatsApp","কাস্টমার / পাসওয়ার্ড রিসেট — কাস্টমার পাসওয়ার্ড ভুলে গেলে এখান থেকে একবারের কোড তৈরি করে WhatsApp-এ পাঠান"],
   inbox:["Inbox — customer messages","ইনবক্স — কাস্টমারের মেসেজ"],
   reports:["Reports — sales, stock and accounts, download and print","রিপোর্ট — বিক্রি, স্টক ও হিসাব, ডাউনলোড ও প্রিন্ট"],
   blocked:["Blocked numbers — stop fake orders","ব্লক করা নাম্বার — ভুয়া অর্ডার বন্ধ"],
@@ -1663,7 +1667,7 @@ function renderCurrent(){
   buildNav(); /* নেভের অর্ডার ব্যাজ (যাচাই বাকি সংখ্যা) লাইভ আপডেটের জন্য */
   ({dash:renderDash, products:renderProducts, cats:renderCats, banners:renderBanners, ads:renderAds,
     announce:renderAnnounce, intro:renderIntro, popup:renderPopup, vouchers:renderVouchers,
-    orders:renderOrders, inbox:renderInbox, reports:renderReports, blocked:renderBlocked, reviews:renderReviews, qa:renderQA, settings:renderSettings, backup:renderBackup})[CURRENT]();
+    orders:renderOrders, customers:renderCustomers, inbox:renderInbox, reports:renderReports, blocked:renderBlocked, reviews:renderReviews, qa:renderQA, settings:renderSettings, backup:renderBackup})[CURRENT]();
   if(CURRENT !== "dash"){ const _v = $("view-"+CURRENT); if(_v && !_v.querySelector(".sector-desc")) _v.insertAdjacentHTML("afterbegin", sectorDescHtml(CURRENT)); }
 }
 
@@ -1692,6 +1696,11 @@ function renderDash(){
     + row("nb-new", "new", "নতুন অর্ডার", "মাত্র এসেছে — আগে দেখুন", gNew.length, "New Orders")
     + row("nb-act", "active", "একটিভ অর্ডার", "এখনো ডেলিভারি হয়নি", gAct.length, "Active Orders")
     + row("nb-del", "delivered", "ডেলিভারি অর্ডার", "ডেলিভারি শেষ", gDel.length)
+    + '<button type="button" class="home-order nb-pwreset" data-home-customers="1" onclick="showView(\'customers\')">'
+    + '<span class="tx"><span class="ey">'+(ADMIN_LANG === "en" ? "CUSTOMERS" : "কাস্টমার")+'</span>'
+    + '<span class="tt">'+(ADMIN_LANG === "en" ? "Password Reset" : "পাসওয়ার্ড রিসেট")+'</span>'
+    + '<span class="ds">'+(ADMIN_LANG === "en" ? "Customer forgot password? Generate a code here" : "কাস্টমার পাসওয়ার্ড ভুলে গেলে এখান থেকে কোড তৈরি করুন")+'</span></span>'
+    + '<span class="ct" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.2 2.2"/></svg></span></button>'
     + '</div>';
 }
 
@@ -2650,6 +2659,20 @@ function admPwResetPanel(){
     +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="pwResetPhone" type="tel" placeholder="01XXXXXXXXX" style="flex:1;min-width:160px">'
     +'<button class="btn btn-brand" onclick="admGenResetCode()">'+pwResetL("কোড তৈরি করুন","Generate code")+'</button></div>'
     +'<div id="pwResetOut" style="margin-top:10px"></div></div>';
+}
+function renderCustomers(){
+  const en = ADMIN_LANG === "en";
+  $("view-customers").innerHTML =
+    '<div class="sec-head"><div><h2>'+(en ? "Customers / Password Reset" : "কাস্টমার / পাসওয়ার্ড রিসেট")+'</h2>'
+    + '<p>'+(en ? "Customer forgot their password? Generate a one-time code below and send it on WhatsApp — their old account and orders stay the same."
+                 : "কাস্টমার পাসওয়ার্ড ভুলে গেলে নিচ থেকে একবারের কোড তৈরি করে WhatsApp-এ পাঠান — পুরোনো অ্যাকাউন্ট আর অর্ডারই থাকবে।")+'</p></div></div>'
+    + admPwResetPanel()
+    + '<div class="card"><h3>'+(en ? "How it works" : "কীভাবে কাজ করে")+'</h3>'
+    + '<p class="small muted" style="line-height:1.9">'
+    + (en ? "1. Customer taps Forgot Password on the website and contacts the shop on WhatsApp.<br>2. Enter the customer\'s phone number above and tap Generate code.<br>3. Send the code on WhatsApp (button appears with the code).<br>4. Customer enters phone + code + new password on the website and logs into the old account."
+          : "১. কাস্টমার ওয়েবসাইটে Forgot Password চেপে WhatsApp-এ দোকানে যোগাযোগ করবে।<br>২. উপরে কাস্টমারের ফোন নম্বর দিয়ে ‘কোড তৈরি করুন’ চাপুন।<br>৩. কোডটা WhatsApp-এ পাঠান (কোডের সাথেই বোতাম আসবে)।<br>৪. কাস্টমার ওয়েবসাইটে ফোন + কোড + নতুন পাসওয়ার্ড দিয়ে পুরোনো অ্যাকাউন্টে ঢুকবে।")
+    + '</p>'
+    + '<button class="btn btn-brand" onclick="repView=\'customers\';showView(\'reports\')">'+(en ? "Open Customers Report" : "কাস্টমার রিপোর্ট খুলুন")+'</button></div>';
 }
 function renderCustomersReport(){
   const d = computeCustomersReport();
