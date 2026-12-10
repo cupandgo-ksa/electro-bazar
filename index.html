@@ -3853,7 +3853,7 @@ if(custGuest && !custProfile) custProfile = custGuest;
 function custEmailFor(phone){ return String(phone).replace(/[^0-9]/g,"") + "@customers.mrelectricshop.app"; }
 function isCustEmail(em){ return /@customers\.mrelectricshop\.app$/i.test(String(em||"")); }
 function custTab(m){ custMode = m; renderAccount(); }
-function custErr(msg){ const e=$("custErr"); if(e){ e.textContent=msg||""; e.classList.toggle("show",!!msg); } }
+function custErr(msg){ const e=$("fgErr")||$("custErr"); if(e){ e.textContent=msg||""; e.classList.toggle("show",!!msg); } }
 function toggleCustPw(btn){ const inp=btn.parentNode.querySelector("input"); if(!inp) return; const show=inp.type==="password"; inp.type=show?"text":"password"; btn.classList.toggle("showing",show); btn.setAttribute("aria-pressed",show?"true":"false"); btn.setAttribute("aria-label",show?t("hidePass"):t("showPass")); inp.focus(); }
 const PW_EYE = '<button type="button" class="pw-eye" aria-pressed="false" onclick="toggleCustPw(this)"><svg class="pw-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg></button>';
 function pwField(id,label,ph){ return '<div class="field"><label>'+esc(label)+'</label><span class="pw-wrap"><input id="'+id+'" type="password" placeholder="'+esc(ph)+'" autocomplete="current-password">'+PW_EYE+'</span></div>'; }
@@ -3958,7 +3958,7 @@ async function tryCredentialLogin(phone,pass){
   }catch(e){ return false; }
 }
 async function custRequestReset(){
-  const phone=((($("cuPhone")&&$("cuPhone").value)||"").trim()).replace(/[\s-]/g,"");
+  const _fp=$("fgPhone")||$("cuPhone"); const phone=(((_fp&&_fp.value)||"").trim()).replace(/[\s-]/g,"");
   if(!/^01[3-9]\d{8}$/.test(phone)){ custErr(t("tPhone")); return; }
   if(!FB.ready||!FB.db){ custErr(t("signInFail")); return; }
   try{
@@ -3998,9 +3998,10 @@ async function custSubmit(){
   }catch(e){ if(await tryCredentialLogin(phone,pass)){ toast(t("tLoginOk")); } else custErr(t("wrongPhonePass")); }
 }
 async function custReset(){
-  const phone=((($("cuPhone")&&$("cuPhone").value)||"").trim()).replace(/[\s-]/g,"");
-  const code=((($("cuCode")&&$("cuCode").value)||"").trim()).toUpperCase().replace(/[\s-]/g,"");
-  const pass=(($("cuPass")&&$("cuPass").value)||"");
+  const _fp=$("fgPhone")||$("cuPhone"), _fc=$("fgCode")||$("cuCode"), _fw=$("fgPass")||$("cuPass");
+  const phone=(((_fp&&_fp.value)||"").trim()).replace(/[\s-]/g,"");
+  const code=(((_fc&&_fc.value)||"").trim()).toUpperCase().replace(/[\s-]/g,"");
+  const pass=(_fw&&_fw.value)||"";
   if(!phone || !code || !pass){ custErr(t("fillPhonePass")); return; }
   if(pass.length<6){ custErr(t("passShort")); return; }
   if(!FB.ready || !FB.db || !window.crypto || !crypto.subtle){ custErr(t("signInFail")); return; }
@@ -4066,20 +4067,26 @@ function renderAccount(){
     if(custMode==="forgot"){
       const waD=shopWaDigits();
       box.innerHTML = sw
-        + '<div style="background:linear-gradient(145deg,#1b1b1b,#2a2103);border:1px solid rgba(248,182,3,.55);border-radius:18px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);margin-bottom:14px;text-align:center">'
-        + '<div style="width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(145deg,#2ee06f,#128c4b);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(18,140,75,.45)">'+WA_SVG+'</div>'
-        + '<div style="font-weight:800;font-size:16px;color:#f8b603">'+esc(t("resetWaTitle"))+'</div>'
-        + '<p style="margin:8px 0 12px;font-size:13.5px;line-height:1.55;color:#f3ead2">'+esc(t("resetWaNote"))+'</p>'
-        + (waD ? '<a href="https://wa.me/'+waD+'?text='+encodeURIComponent("আসসালামু আলাইকুম, আমি আমার অ্যাকাউন্টের পাসওয়ার্ড ভুলে গেছি। রিসেট কোড দরকার।")+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,#25d366,#128c4b);color:#fff;font-weight:800;text-decoration:none;padding:13px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(18,140,75,.4)">'+WA_SVG+'<span>'+esc(t("resetWaBtn"))+(shopWaDisplay()?' · '+esc(shopWaDisplay()):'')+'</span></a>' : '')
-        + '</div>'
-        + '<p class="hint" style="margin:0 0 12px">'+esc(t("resetNote"))+'</p>'
         + '<div class="field"><label>'+esc(t("custPhone"))+'</label><input id="cuPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>'
-        + '<div class="field"><label>'+esc(t("resetCode"))+'</label><input id="cuCode" type="text" placeholder="'+esc(t("resetCodePh"))+'" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:2px;font-weight:700"></div>'
-        + pwField("cuPass", t("custPass"), t("custNewPassPh"))
+        + pwField("cuPass", t("custPass"), t("custPassPh"))
         + '<div class="cust-err" id="custErr"></div>'
+        + '<button class="btn btn-brand" style="width:100%" onclick="custSubmit()">'+esc(t("custLogin"))+'</button>' + foot
+        + '<style>@keyframes fgPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}#fgPop .field{margin:0 0 8px}#fgPop .field label{font-size:12px;margin-bottom:4px;color:#f3ead2}#fgPop .field input{padding:10px 12px;font-size:14px;border-radius:12px}#fgPop .btn{padding:11px;font-size:14px;border-radius:12px}</style>'
+        + '<div id="fgPop" role="dialog" aria-modal="true" onclick="if(event.target===this)custTab(\'login\')" style="position:fixed;inset:0;z-index:9999;background:rgba(5,4,2,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px">'
+        + '<div style="width:min(340px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(160deg,#211d12,#12100a);border:1px solid rgba(248,182,3,.6);border-radius:20px;padding:16px;box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09);animation:fgPop .28s cubic-bezier(.22,1,.36,1) both">'
+        + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#2ee06f,#128c4b);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 13px rgba(18,140,75,.45)">'+WA_SVG+'</span>'
+        + '<b style="flex:1;font-size:15px;color:#f8b603">'+esc(t("resetWaTitle"))+'</b>'
+        + '<button type="button" aria-label="Close" onclick="custTab(\'login\')" style="flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(248,182,3,.45);background:rgba(255,255,255,.06);color:#f3ead2;font-size:15px;line-height:1;cursor:pointer">\u2715</button></div>'
+        + '<p style="margin:0 0 11px;font-size:12.5px;line-height:1.5;color:#e9dfc6">'+esc(L2("WhatsApp-এ দোকান থেকে একবারের রিসেট কোড নিন, তারপর নিচে বসান। পুরোনো অ্যাকাউন্টই থাকবে।","Get a one-time reset code from the shop on WhatsApp, then enter it below. Your old account stays."))+'</p>'
+        + (waD ? '<a href="https://wa.me/'+waD+'?text='+encodeURIComponent("আসসালামু আলাইকুম, আমি আমার অ্যাকাউন্টের পাসওয়ার্ড ভুলে গেছি। রিসেট কোড দরকার।")+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25d366,#128c4b);color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;padding:10px 12px;border-radius:999px;box-shadow:0 7px 16px rgba(18,140,75,.4);margin-bottom:12px">'+WA_SVG+'<span>'+esc(t("resetWaBtn"))+(shopWaDisplay()?' · '+esc(shopWaDisplay()):'')+'</span></a>' : '')
+        + '<div class="field"><label>'+esc(t("custPhone"))+'</label><input id="fgPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>'
+        + '<div class="field"><label>'+esc(t("resetCode"))+'</label><input id="fgCode" type="text" placeholder="'+esc(t("resetCodePh"))+'" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:2px;font-weight:700"></div>'
+        + pwField("fgPass", t("custPass"), t("custNewPassPh"))
+        + '<div class="cust-err" id="fgErr"></div>'
         + '<button class="btn btn-brand" style="width:100%" onclick="custReset()">'+esc(t("resetPass"))+'</button>'
-        + '<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="custRequestReset()">'+esc(t("resetReqBtn"))+'</button>'
-        + '<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="custTab(\'login\')">'+esc(t("backLogin"))+'</button>' + foot;
+        + '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px"><button type="button" class="linklike" style="font-size:12.5px" onclick="custRequestReset()">'+esc(t("resetReqBtn"))+'</button>'
+        + '<button type="button" class="linklike" style="font-size:12.5px" onclick="custTab(\'login\')">'+esc(t("backLogin"))+'</button></div>'
+        + '</div></div>';
     } else if(custMode==="signup"){
       box.innerHTML = sw
         + '<div class="field"><label>'+esc(t("custName"))+'</label><input id="cuName" type="text" placeholder="'+esc(t("custNamePh"))+'" autocomplete="name"></div>'
