@@ -38,8 +38,6 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["Store", "LocalBusiness"], "@id": "https://mrelectricshop.com/#store", "name": "MR Electric Shop", "alternateName": ["MR Electric", "M R Electric", "এম আর ইলেকট্রিক", "এমআর ইলেকট্রিক", "এম আর ইলেকট্রিক শপ", "ইলেকট্রিক দোকান"], "url": "https://mrelectricshop.com/", "logo": {"@type": "ImageObject", "url": "https://res.cloudinary.com/zrqabfjb/image/upload/v1796923696/mr-electric-shop/seo-icon-512.png", "width": 512, "height": 512}, "image": "https://res.cloudinary.com/zrqabfjb/image/upload/v1796923696/mr-electric-shop/seo-icon-512.png", "description": "MR Electric Shop (এম আর ইলেকট্রিক শপ) — Bangladesh-এর অনলাইন ইলেকট্রিক দোকান। Buy fans, lights, switches, wires, breakers, motors, IPS & batteries online. ফ্যান, লাইট, সুইচ, তারসহ সব ইলেকট্রিক মালামাল — Cash on Delivery ও bKash, সারাদেশে ডেলিভারি।", "inLanguage": ["en", "bn"], "areaServed": {"@type": "Country", "name": "Bangladesh"}, "currenciesAccepted": "BDT", "paymentAccepted": "Cash on Delivery, bKash, Nagad, Rocket", "priceRange": "৳"}, {"@type": "WebSite", "@id": "https://mrelectricshop.com/#website", "url": "https://mrelectricshop.com/", "name": "MR Electric Shop", "alternateName": ["MR Electric", "এম আর ইলেকট্রিক শপ"], "inLanguage": ["en", "bn"], "publisher": {"@id": "https://mrelectricshop.com/#store"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-<link rel="dns-prefetch" href="https://i.ibb.co">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
 <script>try{var __t=localStorage.getItem("eb_theme_v1");if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");var __l=localStorage.getItem("eb_lang_v1");if(__l==="bn")document.documentElement.setAttribute("lang","bn");else{try{var __s=JSON.parse(localStorage.getItem("eb_settings_v1")||"{}");if(__s&&__s.defaultLang==="bn")document.documentElement.setAttribute("lang","bn");}catch(e){}}}catch(e){}try{var __nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||null;var __ty=__nt?__nt.type:(performance.navigation?performance.navigation.type:0);var __is=false;try{__is=!!sessionStorage.getItem("eb_intro_shown_v1");}catch(e){}var __lk=false;try{__lk=!!new URLSearchParams(location.search).get("order");}catch(e){}if(__ty==="back_forward"||__ty===2||__ty==="reload"||__ty===1||__is||__lk)document.documentElement.classList.add("eb-no-intro");window.__bootHist=null;try{window.__bootHist=history.state||null;}catch(e){}}catch(e){}</script>
 <style>
@@ -1523,7 +1521,7 @@ function catRingStyle(id){
 const catName = id => (CATS.find(c=>c.id===id)||{}).bn || id;
 
 /* ---------- Seed products (realistic BD electrical items) ---------- */
-const FALLBACK_IMG = "https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg";  // v34: same fallback photo as before, moved to Cloudinary — the old ImgBB copy (i.ibb.co/qFDsk20M/ebup.jpg) hung in some browsers, so the fallback failed too
+const FALLBACK_IMG = "https://i.ibb.co/qFDsk20M/ebup.jpg";  // III v17: ImgBB-তে হোস্ট করা আসল ছবি — আগের U() Unsplash URL-টা মরা ছিল (404), তাই ফলব্যাকও কাজ করত না
 const SEED_PRODUCTS = [
  {id:1,  name:"Walton 56 inch Ceiling Fan", bn:"ওয়ালটন সিলিং ফ্যান ৫৬ ইঞ্চি", cat:"fan", price:3450, old:3950, stock:25, rating:4.8, sold:320, isNew:0, img:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg",imgbb:"https://i.ibb.co/qFDsk20M/ebup.jpg",cloudinary:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995600/mr-electric-shop/photo-mr-fan-ceiling-1.jpg", desc:"৫৬ ইঞ্চি ব্লেড, কপার মোটর, নীরব ও বিদ্যুৎ সাশ্রয়ী সিলিং ফ্যান।", specs:"ব্লেড: ৫৬ ইঞ্চি • মোটর: ১০০% কপার • স্পিড: ৩৫০ RPM • ওয়ারেন্টি: ২ বছর", descEn:"56-inch blades, copper motor — silent and energy-saving ceiling fan.", specsEn:"Blades: 56 inch • Motor: 100% copper • Speed: 350 RPM • Warranty: 2 years"},
  {id:2,  name:"GFC Table Fan 16 inch", bn:"জিএফসি টেবিল ফ্যান ১৬ ইঞ্চি", cat:"fan", price:1850, old:2200, stock:40, rating:4.6, sold:210, isNew:0, img:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995603/mr-electric-shop/photo-mr-fan-table-1.jpg",imgbb:"https://i.ibb.co/NgV7qVVR/ebup.jpg",cloudinary:"https://res.cloudinary.com/zrqabfjb/image/upload/v1795995603/mr-electric-shop/photo-mr-fan-table-1.jpg", desc:"শক্তিশালী বাতাস, ৩ স্পিড কন্ট্রোল, টেবিল ও পড়ার ঘরের জন্য আদর্শ।", specs:"সাইজ: ১৬ ইঞ্চি • স্পিড: ৩ ধাপ • পাওয়ার: ৫৫W • ওয়ারেন্টি: ১ বছর", descEn:"Powerful airflow, 3-speed control — ideal for tables and study rooms.", specsEn:"Size: 16 inch • Speed: 3 steps • Power: 55W • Warranty: 1 year"},
@@ -2058,10 +2056,7 @@ function resolveImg(u){
 }
 function imgChain(p){
   const urls = [];
-  /* v34: Cloudinary FIRST — ImgBB (i.ibb.co) hangs/times out on some networks and in
-     Messenger/Facebook in-app browsers, so every photo waited on ImgBB before the
-     working Cloudinary copy was tried; the old final fallback was ImgBB too. */
-  [p.cloudinary, p.img, p.imgbb, p.fbimg, FALLBACK_IMG].forEach(u=>{ const r=resolveImg(u); if(r && urls.indexOf(r)<0) urls.push(r); });
+  [p.imgbb, p.cloudinary, p.fbimg, p.img, FALLBACK_IMG].forEach(u=>{ const r=resolveImg(u); if(r && urls.indexOf(r)<0) urls.push(r); });
   return urls.length ? urls : [resolveImg(FALLBACK_IMG)];
 }
 /* Final fallback image: a small inline SVG tile (brand blue + bolt) so a
