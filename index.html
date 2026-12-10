@@ -575,7 +575,17 @@ body.detail-mode .detail-bar{bottom:0}
 body.detail-mode{padding-bottom:0!important}
 #view-product{padding-bottom:96px}
 .g-thumbs img{min-width:64px;aspect-ratio:1/1}
-.md-about{margin:auto 12px 12px;border:1px solid rgba(248,182,3,.55);border-left:4px solid #f8b603;border-radius:12px;background:linear-gradient(135deg,rgba(248,182,3,.20),rgba(248,182,3,.07));box-shadow:0 4px 14px rgba(248,182,3,.18);padding:12px;color:var(--ink)} /* YYY v20: About row HIGHLIGHTED — gold-tinted card so it catches the eye, drawer bottom only */
+.md-about{margin:auto 12px 12px;border:1px solid rgba(248,182,3,.55);border-left:4px solid #f8b603;border-radius:12px;background:linear-gradient(135deg,rgba(248,182,3,.20),rgba(248,182,3,.07));box-shadow:0 4px 14px rgba(248,182,3,.18);padding:12px;color:var(--ink)}
+.md-about{margin:auto 0 2px;border:none;background:none;box-shadow:none;color:var(--ink);padding:10px 22px}
+.md-about .ic{flex:0 0 30px;width:30px;height:30px;padding:5px;box-sizing:border-box}
+.md-app{position:relative;overflow:hidden;margin:2px 0 12px 15px;width:fit-content;max-width:calc(100% - 32px);align-self:flex-start;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:40px;padding:5px 6px;border-radius:999px;text-decoration:none;color:#141414;background:linear-gradient(115deg,#ffd34d,#f8b603 55%,#e09e00);border:1px solid rgba(255,255,255,.6);box-shadow:0 6px 16px rgba(248,182,3,.42),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .15s}
+.md-app::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 68%);pointer-events:none}
+.md-app:active{transform:scale(.985)}
+.md-app-ic{position:relative;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#141414;color:#ffd34d;display:flex;align-items:center;justify-content:center}
+.md-app-ic svg{width:21px;height:21px}
+.md-app-tx{position:relative;flex:none;min-width:0;font-size:12.5px;font-weight:700;letter-spacing:0;white-space:nowrap;color:#141414}
+.md-app-go{position:relative;flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#141414;color:#ffd34d;display:flex;align-items:center;justify-content:center}
+.md-app-go svg{width:13px;height:13px} /* YYY v20: About row HIGHLIGHTED — gold-tinted card so it catches the eye, drawer bottom only */
 
 /* ---------- Account sheet ---------- */
 .sheet-wrap{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}
@@ -1226,6 +1236,7 @@ header .search-wrap button{background:var(--amber);color:#141414}
     <div id="mdCats"></div>
   </div>
       <button class="md-link md-about" onclick="closeMenuDrawer();openAbout()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span data-i18n="aboutTitle">About Us</span></button>
+      <a class="md-app" data-app-download href="https://drive.google.com/uc?id=147mNs3Psh9NunPFp9BW7HyGkcaHxjuym&export=download" rel="noopener"><span class="md-app-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3DDC84" d="M7.2 3.1 8.7 5.2A7.4 7.4 0 0 1 12 4.6c1.2 0 2.3.2 3.3.6l1.5-2.1a.55.55 0 0 1 .9.6l-1.4 2A7.2 7.2 0 0 1 19 10.2H5a7.2 7.2 0 0 1 2.7-4.5l-1.4-2a.55.55 0 0 1 .9-.6Z"/><circle cx="9" cy="7.8" r=".85" fill="#fff"/><circle cx="15" cy="7.8" r=".85" fill="#fff"/><path fill="#3DDC84" d="M5.6 11.2h12.8v5.2a1.6 1.6 0 0 1-1.6 1.6h-.8v2.4a1.25 1.25 0 0 1-2.5 0V18h-3v2.4a1.25 1.25 0 0 1-2.5 0V18h-.8a1.6 1.6 0 0 1-1.6-1.6v-5.2Z"/><rect x="2.7" y="11.4" width="1.9" height="5.2" rx=".95" fill="#3DDC84"/><rect x="19.4" y="11.4" width="1.9" height="5.2" rx=".95" fill="#3DDC84"/></svg></span><span class="md-app-tx" data-i18n="appDlTitle">Download Android App</span><span class="md-app-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/></svg></span></a>
 </nav>
 
 <!-- ============ BOTTOM NAV (mobile) ============ -->
@@ -1614,7 +1625,7 @@ all:"সবগুলো", categories:"ক্যাটাগরি",
 bestSellers:"জনপ্রিয় পণ্য", viewAll:"সব দেখুন", newArrivals:"নতুন এসেছে", allProducts:"সব প্রোডাক্ট",
 sortPop:"জনপ্রিয়তা", sortLow:"দাম: কম থেকে বেশি", sortHigh:"দাম: বেশি থেকে কম", sortDisc:"সবচেয়ে বেশি ছাড়",
 buyNow:"এখনই কিনুন",
-trackTitle:"অর্ডার ট্র্যাক করুন", trackPh:"অর্ডার আইডি লিখুন (যেমন EB-123456)", trackBtn:"দেখুন",
+trackTitle:"অর্ডার ট্র্যাক করুন", trackPh:"অর্ডার আইডি লিখুন (যেমন EB-123456)", trackBtn:"দেখুন", appDlTitle:"অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন",
 back:"পেছনে যান",
 checkout:"চেকআউট", checkoutSub:"আপনার তথ্য দিন — অর্ডার কনফার্ম হলে আমরা ফোনে যোগাযোগ করবো।",
 fName:"আপনার নাম *", fNamePh:"যেমন: রহিম উদ্দিন",
@@ -1767,7 +1778,7 @@ all:"All", categories:"Categories",
 bestSellers:"Popular Products", viewAll:"View all", newArrivals:"New Arrivals", allProducts:"All Products",
 sortPop:"Most Popular", sortLow:"Price: Low to High", sortHigh:"Price: High to Low", sortDisc:"Biggest Discount",
 buyNow:"Buy Now",
-trackTitle:"Track Your Order", trackPh:"Enter order ID (e.g. EB-123456)", trackBtn:"Track",
+trackTitle:"Track Your Order", trackPh:"Enter order ID (e.g. EB-123456)", trackBtn:"Track", appDlTitle:"Download Android App",
 back:"Go Back",
 checkout:"Checkout", checkoutSub:"Enter your details — we will call you to confirm the order.",
 fName:"Your Name *", fNamePh:"e.g. Rahim Uddin",
