@@ -354,6 +354,22 @@ header{position:sticky;top:0;z-index:60;background:#141414;box-shadow:0 2px 12px
 .field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:5px}
 .field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;outline:none;background:var(--card);color:var(--ink);font-size:14px}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(248,182,3,.18)}
+.auth-switch{display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(248,182,3,.12);border:1px solid rgba(248,182,3,.35);margin:2px 0 14px}
+.auth-switch button{flex:1;padding:10px 4px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:800;font-size:13.5px;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s}
+.auth-switch button.on{background:var(--gold,#f8b603);color:#1a1400}
+.cust-err{display:none;color:#d33;font-size:13px;font-weight:700;margin:8px 0}
+.cust-err.show{display:block}
+.cust-foot{text-align:center;margin-top:12px}
+.linklike{background:none;border:0;color:var(--gold-dark,#b8860b);font-weight:800;font-size:13.5px;cursor:pointer;padding:6px}
+.quick-save{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.quick-save h4{margin:0 0 12px;font-size:15px}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:46px!important}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pw-eye svg{width:20px;height:20px}
+.pw-eye .pw-off{display:none}
+.pw-eye.showing .pw-off{display:block}
+.pw-eye.showing .pw-on{display:none}
 .field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 
 /* ---------- Custom dropdown (site theme — no native dark popups) ---------- */
@@ -1303,7 +1319,7 @@ const FB_CONFIGURED = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL &
    FB — Firebase সংযোগ (Realtime Database + Auth)
    এই ফাইল কাস্টমারের সাইট — Firebase থেকে ডেটা পড়ে (প্রোডাক্ট,
    ব্যানার, সেটিংস, ক্যাটাগরি) আর লেখে অর্ডার, রিভিউ, প্রশ্ন ও
-   কাস্টমার প্রোফাইল (v27: Google সাইন-ইন — যেকোনো Google অ্যাকাউন্ট;
+   কাস্টমার প্রোফাইল (v27: ফোন সাইন-ইন — যেকোনো Google অ্যাকাউন্ট;
    allowlist শুধু অ্যাডমিনের)। ready=false হলে সাইট
    localStorage-এর ডেমো ডেটাতেই চলে। SDK স্ক্রিপ্ট defer — তাই
    প্রথম চেষ্টায় firebase নাও থাকতে পারে; তখন আবার চেষ্টা করে।
@@ -1328,7 +1344,7 @@ const FB = {
       /* v30: never give up — on a slow phone the deferred SDK can
          take longer than 5s to load, and the old 10-retry cap
          silently left auth (and the Google redirect sign-in) unset
-         up, so the Account kept showing "Sign in with Google".
+         up, so the Account kept showing "Log In".
          Retry indefinitely, like the admin. */
       FB._retry++; setTimeout(()=>FB.init(), 500);
       return;
@@ -1341,11 +1357,11 @@ const FB = {
          when the device is actually offline (see isOfflineNow). */
       try{ FB.db.ref(".info/connected").on("value", function(sn){ fbConnected = !!sn.val(); }); }catch(e){}
       FB.attachListeners();
-      /* v27: customer Google sign-in — any Google account may sign in;
+      /* v27: customer phone sign-in — any Google account may sign in;
          no allowlist here (that applies to the ADMIN only). Persistence
          is LOCAL (auto-save): once signed in, the customer stays signed
          in on refresh and later visits. v29: redirect is the sign-in —
-         signInWithRedirect navigates to Google and back, and
+          navigates to Google and back, and
          getRedirectResult() below completes it when the customer comes
          back (no popup anywhere). */
       try{
@@ -1353,7 +1369,6 @@ const FB = {
           FB.auth = firebase.auth();
           try{ FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{}); }catch(e){}
           FB.auth.onAuthStateChanged(u=>onCustAuth(u));
-          try{ FB.auth.getRedirectResult().then(()=>{}).catch(e=>{ if(e && e.code==="auth/account-exists-with-different-credential") toast(t("signInExists")); else if(e && e.code) toast(t("signInFail")); }); }catch(e){}
         }
       }catch(e){}
     }catch(e){ console.warn("Firebase init ব্যর্থ:", e); FB.ready = false; }
@@ -1733,7 +1748,7 @@ payNagadMethod:"নগদ (পুরো পেমেন্ট)", payRocketMethod
 codFeeMethodLbl:"ডেলিভারি চার্জ কোন মাধ্যমে পাঠাবেন?", codFeeMethodHint:"শুধু ডেলিভারি চার্জ অগ্রিম পাঠাতে হবে; পণ্যের মূল্য পণ্য হাতে পেয়ে ক্যাশে দেবেন।",
 agreeText:"আমি উপরের নিয়মগুলো পড়েছি এবং সম্মত আছি",
 tAgree:"অর্ডার করতে সম্মতি দিন", tUpazila:"উপজেলা / থানা দিন", tLoginOk:"লগইন সফল হয়েছে", tLogout:"লগআউট হয়েছে",
-logoutBtn:"লগআউট", welcomeBack:"স্বাগতম", viewOrders:"অর্ডার দেখুন", accountNote:"লগইন করলে আপনার প্রোফাইল ও অর্ডার আপনার Google অ্যাকাউন্টে সংরক্ষিত থাকে — যেকোনো ডিভাইসে দেখা যায়।", signInGoogle:"Google দিয়ে সাইন ইন", loginOptional:"লগইন ছাড়াই অর্ডার করা যায় — লগইন করলে আপনার অর্ডারগুলো যেকোনো ডিভাইসে দেখা যাবে।", myProfile:"আমার প্রোফাইল", changePhoto:"ছবি বদলান", useGooglePhoto:"Google ছবি ব্যবহার করুন", photoUploading:"ছবি আপলোড হচ্ছে…", photoSaved:"ছবি বদলে গেছে", photoFail:"ছবি আপলোড হয়নি — আবার চেষ্টা করুন", signInFail:"সাইন-ইন হয়নি — আবার চেষ্টা করুন", signInExists:"এই Gmail দিয়ে আগেই অ্যাকাউন্ট আছে — অন্য Gmail দিয়ে চেষ্টা করুন", saveProfile:"সংরক্ষণ করুন", profileSaved:"প্রোফাইল সংরক্ষণ হয়েছে",
+logoutBtn:"লগআউট", welcomeBack:"স্বাগতম", viewOrders:"অর্ডার দেখুন", accountNote:"লগইন করলে আপনার প্রোফাইল ও অর্ডার আপনার অ্যাকাউন্টে সংরক্ষিত থাকে — যেকোনো ডিভাইসে দেখা যায়।", signInGoogle:"লগইন / অ্যাকাউন্ট খুলুন", loginOptional:"লগইন ছাড়াই অর্ডার করা যায় — লগইন করলে আপনার অর্ডারগুলো যেকোনো ডিভাইসে দেখা যাবে।", myProfile:"আমার প্রোফাইল", changePhoto:"ছবি বদলান", useGooglePhoto:"ছবি সরান", photoUploading:"ছবি আপলোড হচ্ছে…", photoSaved:"ছবি বদলে গেছে", photoFail:"ছবি আপলোড হয়নি — আবার চেষ্টা করুন", signInFail:"সাইন-ইন হয়নি — আবার চেষ্টা করুন", signInExists:"এই ফোন নম্বরে আগেই অ্যাকাউন্ট আছে — লগইন করুন", saveProfile:"সংরক্ষণ করুন", profileSaved:"প্রোফাইল সংরক্ষণ হয়েছে",custLogin:"লগইন", custSignup:"অ্যাকাউন্ট খুলুন", custName:"আপনার নাম", custNamePh:"আপনার পুরো নাম", custPhone:"ফোন নম্বর", custPass:"পাসওয়ার্ড", custPassPh:"আপনার পাসওয়ার্ড", custNewPassPh:"নতুন পাসওয়ার্ড দিন", custCreate:"অ্যাকাউন্ট তৈরি করুন", forgotPass:"পাসওয়ার্ড ভুলে গেছেন?", resetPass:"পাসওয়ার্ড রিসেট করুন", backLogin:"লগইনে ফিরুন", resetNote:"অ্যাকাউন্টের ফোন নম্বর আর নতুন পাসওয়ার্ড দিন।", quickSave:"অ্যাকাউন্ট ছাড়াই তথ্য সেভ করুন", saveDetails:"আমার তথ্য সেভ করুন", quickSaveSub:"এই ফোনে সেভ থাকবে — দ্রুত অর্ডার ও অর্ডার দেখার জন্য।", fillAll:"নাম, ফোন নম্বর আর পাসওয়ার্ড দিন।", fillPhonePass:"ফোন নম্বর আর পাসওয়ার্ড দিন।", fillNamePhone:"নাম আর ফোন নম্বর দিন।", wrongPhonePass:"ফোন নম্বর বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন, অথবা অ্যাকাউন্ট খুলুন।", passShort:"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", accCreated:"অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম!", guestSaved:"আপনার তথ্য সেভ হয়েছে।", resetDone:"পাসওয়ার্ড বদলে গেছে — নতুন পাসওয়ার্ড দিয়ে লগইন করুন।", resetFail:"এই ফোন নম্বরে অ্যাকাউন্ট পাওয়া যায়নি — দোকানে যোগাযোগ করুন।", loginDrawer:"লগইন / অ্যাকাউন্ট খুলুন", showPass:"পাসওয়ার্ড দেখুন", hidePass:"পাসওয়ার্ড লুকান",
 myOrders:"আমার অর্ডার", noOrders:"এখনো কোনো অর্ডার নেই।", shopStart:"কেনাকাটা শুরু করুন", moreItems:"টি আরও",
 cartSub:"{n} ধরনের পণ্য", waOrderCart:"WhatsApp-এ অর্ডার করুন",
 viewAllProducts:"সব পণ্য দেখুন", footAboutHl:"বাংলাদেশের ক্রেতাদের জন্য আসল ইলেকট্রিক্যাল পণ্যের বিশ্বস্ত অনলাইন শপ।", footAbout:"ফ্যান, লাইট, সুইচ, তারসহ সবকিছু এক জায়গায় — সহজ অর্ডার, নিরাপদ পেমেন্ট, সারা দেশে ডেলিভারি।",
@@ -1886,7 +1901,7 @@ payNagadMethod:"Nagad (full payment)", payRocketMethod:"Rocket (full payment)",
 codFeeMethodLbl:"Which method will you send the delivery charge with?", codFeeMethodHint:"Only the delivery charge is paid in advance; pay the product price in cash on delivery.",
 agreeText:"I have read the rules above and I agree",
 tAgree:"Please agree to place the order", tUpazila:"Please enter your upazila / thana", tLoginOk:"Login successful", tLogout:"Logged out",
-logoutBtn:"Logout", welcomeBack:"Welcome back", viewOrders:"View Orders", accountNote:"When you sign in, your profile and orders are saved to your Google account — visible on any device.", signInGoogle:"Sign in with Google", loginOptional:"You can order without logging in — signing in lets you see your orders on any device.", myProfile:"My Profile", changePhoto:"Change photo", useGooglePhoto:"Use Google photo", photoUploading:"Uploading photo…", photoSaved:"Photo updated", photoFail:"Photo upload failed — please try again", signInFail:"Sign-in failed — please try again", signInExists:"This Gmail already has an account — please try another Gmail", saveProfile:"Save", profileSaved:"Profile saved",
+logoutBtn:"Logout", welcomeBack:"Welcome back", viewOrders:"View Orders", accountNote:"When you sign in, your profile and orders are saved to your account — visible on any device.", signInGoogle:"Log In / Create Account", loginOptional:"You can order without logging in — signing in lets you see your orders on any device.", myProfile:"My Profile", changePhoto:"Change photo", useGooglePhoto:"Remove photo", photoUploading:"Uploading photo…", photoSaved:"Photo updated", photoFail:"Photo upload failed — please try again", signInFail:"Sign-in failed — please try again", signInExists:"This phone number already has an account — please log in", saveProfile:"Save", profileSaved:"Profile saved",custLogin:"Log In", custSignup:"Create Account", custName:"Full Name", custNamePh:"Your full name", custPhone:"Phone Number", custPass:"Password", custPassPh:"Your password", custNewPassPh:"Choose a new password", custCreate:"Create Account", forgotPass:"Forgot Password?", resetPass:"Reset Password", backLogin:"Back to Log In", resetNote:"Enter the phone number of your account and a new password.", quickSave:"Save my details without an account", saveDetails:"Save My Details", quickSaveSub:"Saved on this phone for faster checkout & order tracking.", fillAll:"Please fill in your name, phone and password.", fillPhonePass:"Please enter your phone and password.", fillNamePhone:"Please enter your name and phone number.", wrongPhonePass:"Wrong phone or password. Try again, or create an account.", passShort:"Password must be at least 6 characters.", accCreated:"Account created — welcome!", guestSaved:"Your details are saved.", resetDone:"Password reset — please log in with your new password.", resetFail:"No account found for this phone number — please contact the shop.", loginDrawer:"Log In / Create Account", showPass:"Show password", hidePass:"Hide password",
 myOrders:"My Orders", noOrders:"You have no orders yet.", shopStart:"Start Shopping", moreItems:"more",
 cartSub:"{n} items", waOrderCart:"Order on WhatsApp",
 viewAllProducts:"View All Products", footAboutHl:"A trusted online shop for genuine electrical products, for customers across Bangladesh.", footAbout:"Fans, lights, switches, wires and more — all in one place, with easy ordering, secure payment and delivery nationwide.",
@@ -2175,7 +2190,7 @@ function isReloadNav(){
 }
 /* v30: has this tab already shown the intro once? sessionStorage is
    per tab, so a brand-new tab still shows the full intro; a reload
-   or a Google sign-in redirect return in the same tab never replays
+   or a phone sign-in redirect return in the same tab never replays
    it. */
 function introAlreadyShown(){
   try{ return !!sessionStorage.getItem("eb_intro_shown_v1"); }catch(e){ return false; }
@@ -2233,7 +2248,7 @@ function goToView(view, params, fromPop, applyHome){
    order: sessionStorage (written on every navigation — most
    current), the history entry this load started with (captured in
    the head script before boot touched it), and the #account hash
-   (Google sign-in redirect return). Back/forward loads are skipped
+   (phone sign-in redirect return). Back/forward loads are skipped
    here — the popstate handler owns those. */
 let __navRestored = false;
 function restoreNavOnLoad(){
@@ -3557,7 +3572,7 @@ async function placeOrder(){
   if(trxKeyVal) recordTrxUsed(trxKeyVal, order.id);
   /* v27: remember the delivery details on the signed-in profile so the
      next checkout prefills them. */
-  if(custUser && custProfile){ if(name) custProfile.name = name; custProfile.phone = phone; custProfile.district = district; custProfile.upazila = upazila; custProfile.address = address; saveCustProfile(); }
+  if(custProfile){ if(name) custProfile.name = name; custProfile.phone = phone; custProfile.district = district; custProfile.upazila = upazila; custProfile.address = address; saveCustProfile(); }
   if(appliedVoucher && appliedCode) recordVoucherUsage(appliedCode, order.id);
   // reduce stock
   cart.forEach(c=>{ const p=getProduct(c.id); if(p) p.stock = Math.max(0, p.stock - c.qty); });
@@ -3820,7 +3835,7 @@ function navGo(where, btn){
   else if(where==="account"){ showView("account"); }
 }
 
-/* ---------- v27: Account page — Google sign-in for customers ----------
+/* ---------- Account page — phone + password sign-in (Habib-style) ----------
    Login is OPTIONAL — ordering works without it (device localStorage IDs).
    Any Google account may sign in as a customer; there is NO allowlist here
    (the allowlist applies to the ADMIN only — a customer is never signed
@@ -3830,10 +3845,22 @@ function navGo(where, btn){
 let custUser = null;   /* firebase.User when signed in, else null */
 let custProfile = null; /* {name, email, googlePhoto, photo, phone, district, upazila, address} */
 let currentUser = "";  /* uid when signed in (kept for legacy use sites) */
-const GOOGLE_G = '<svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-6-2.2-7-5.1L1.2 17.2C3.2 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.2 6.8C.4 8.4 0 10.1 0 12s.4 3.6 1.2 5.2L5 14.3z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.2 2.8 1.2 6.8L5 9.7c1-2.9 3.8-5 7-5z"/></svg>';
-function custPhotoUrl(){ return (custProfile && (custProfile.photo || custProfile.googlePhoto)) || ""; }
+const PERSON_IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M5 20.5c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"/></svg>';
+let custMode = "login"; /* login | signup | forgot (Habib-style switch) */
+let custGuest = null;   /* quick-saved name+phone profile, no account */
+try{ custGuest = JSON.parse(localStorage.getItem("mr_cust_guest")||"null"); }catch(e){}
+if(custGuest && !custProfile) custProfile = custGuest;
+function custEmailFor(phone){ return String(phone).replace(/[^0-9]/g,"") + "@customers.mrelectricshop.app"; }
+function isCustEmail(em){ return /@customers\.mrelectricshop\.app$/i.test(String(em||"")); }
+function custTab(m){ custMode = m; renderAccount(); }
+function custErr(msg){ const e=$("custErr"); if(e){ e.textContent=msg||""; e.classList.toggle("show",!!msg); } }
+function toggleCustPw(btn){ const inp=btn.parentNode.querySelector("input"); if(!inp) return; const show=inp.type==="password"; inp.type=show?"text":"password"; btn.classList.toggle("showing",show); btn.setAttribute("aria-pressed",show?"true":"false"); btn.setAttribute("aria-label",show?t("hidePass"):t("showPass")); inp.focus(); }
+const PW_EYE = '<button type="button" class="pw-eye" aria-pressed="false" onclick="toggleCustPw(this)"><svg class="pw-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg></button>';
+function pwField(id,label,ph){ return '<div class="field"><label>'+esc(label)+'</label><span class="pw-wrap"><input id="'+id+'" type="password" placeholder="'+esc(ph)+'" autocomplete="current-password">'+PW_EYE+'</span></div>'; }
+function custPhotoUrl(){ return (custProfile && custProfile.photo) || ""; }
 function saveCustProfile(){
-  if(!custUser || !custProfile) return;
+  if(!custProfile) return;
+  if(!custUser){ custGuest = custProfile; try{ localStorage.setItem("mr_cust_guest", JSON.stringify(custProfile)); }catch(e){} return; }
   try{ localStorage.setItem("mr_cust_profile_"+custUser.uid, JSON.stringify(custProfile)); }catch(e){}
   /* Best-effort cloud save — /customers is not in the published rules yet,
      so this fails quietly until the rules gain the node; the profile still
@@ -3846,27 +3873,28 @@ function loadCustProfile(){
   try{ p = JSON.parse(localStorage.getItem("mr_cust_profile_"+u.uid)||"{}"); }catch(e){}
   custProfile = {
     name: p.name || u.displayName || "",
-    email: p.email || u.email || "",
-    googlePhoto: u.photoURL || "",
+    email: "",
     photo: p.photo || "",
-    phone: p.phone || "",
+    phone: p.phone || String(u.email||"").split("@")[0] || "",
     district: p.district || "",
     upazila: p.upazila || "",
     address: p.address || ""
   };
-  /* Best-effort cloud refresh — a custom photo set on another device. */
-  if(FB.ready && FB.db){ try{ FB.db.ref("customers/"+u.uid).once("value").then(snap=>{ const v = snap.val(); if(v && v.photo && !custProfile.photo){ custProfile.photo = v.photo; saveCustProfile(); if(!$("view-account").classList.contains("hidden")) renderAccount(); renderDrawerAccount(); } }).catch(()=>{}); }catch(e){} }
+  /* Best-effort cloud refresh — name/photo set on another device. */
+  if(FB.ready && FB.db){ try{ FB.db.ref("customers/"+u.uid).once("value").then(snap=>{ const v = snap.val(); if(v){ let ch=false; if(v.name && !custProfile.name){custProfile.name=v.name;ch=true;} if(v.photo && !custProfile.photo){custProfile.photo=v.photo;ch=true;} if(v.phone && !custProfile.phone){custProfile.phone=v.phone;ch=true;} if(ch){ saveCustProfile(); if(!$("view-account").classList.contains("hidden")) renderAccount(); renderDrawerAccount(); } } }).catch(()=>{}); }catch(e){} }
 }
 function onCustAuth(u){
-  if(u){
+  if(u && isCustEmail(u.email)){
     custUser = u; currentUser = u.uid;
     loadCustProfile(); saveCustProfile();
     renderDrawerAccount();
     if(!$("view-account").classList.contains("hidden")) renderAccount();
     refreshMyOrdersByUid();
   } else {
-    custUser = null; custProfile = null; currentUser = "";
-    dropAccountOrders();
+    /* Signed out, or an admin session on this browser — not a customer.
+       Never sign the admin out from the customer site. */
+    custUser = null; currentUser = "";
+    custProfile = custGuest || null;
     renderDrawerAccount();
     if(!$("view-account").classList.contains("hidden")) renderAccount();
   }
@@ -3877,35 +3905,72 @@ function dropAccountOrders(){
      Guest orders (uid "") stay: they belong to this device. */
   ORDERS = ORDERS.filter(o=>!o.uid); DATA.orders.saveLocal(ORDERS);
 }
-function custSignIn(){
-  if(!FB.ready || !FB.auth){ toast(t("signInFail")); return; }
-  let provider;
-  try{ provider = new firebase.auth.GoogleAuthProvider(); }catch(e){ toast(t("signInFail")); return; }
-  /* v29: redirect is the primary sign-in — on mobile Chrome the popup
-     opens a new tab and the result gets lost silently (no error code
-     fires, so the old popup-first fallback never triggered and the
-     sign-in never completed). Redirect navigates to Google and back;
-     FB.init's getRedirectResult() completes it when the customer
-     comes back. */
+async function custSubmit(){
+  const phoneEl=$("cuPhone"), passEl=$("cuPass");
+  const phone=((phoneEl&&phoneEl.value)||"").trim().replace(/[\s-]/g,"");
+  const pass=(passEl&&passEl.value)||"";
+  if(custMode==="signup"){
+    const name=(($("cuName")&&$("cuName").value)||"").trim();
+    if(!name || !phone || !pass){ custErr(t("fillAll")); return; }
+    if(!/^01[3-9]\d{8}$/.test(phone)){ custErr(t("tPhone")); return; }
+    if(pass.length<6){ custErr(t("passShort")); return; }
+    if(!FB.ready || !FB.auth){ custErr(t("signInFail")); return; }
+    try{
+      const cred = await FB.auth.createUserWithEmailAndPassword(custEmailFor(phone), pass);
+      try{ await cred.user.updateProfile({displayName:name}); }catch(e){}
+      custUser = cred.user; currentUser = cred.user.uid;
+      custProfile = {name:name, email:"", photo:"", phone:phone, district:"", upazila:"", address:""};
+      saveCustProfile();
+      custMode="login"; renderDrawerAccount(); renderAccount(); refreshMyOrdersByUid();
+      toast(t("accCreated"));
+    }catch(e){ custErr(e && e.code==="auth/email-already-in-use" ? t("signInExists") : (e && e.code==="auth/weak-password" ? t("passShort") : t("signInFail"))); }
+    return;
+  }
+  if(!phone || !pass){ custErr(t("fillPhonePass")); return; }
+  if(!FB.ready || !FB.auth){ custErr(t("signInFail")); return; }
   try{
-    const p = FB.auth.signInWithRedirect(provider);
-    if(p && p.catch) p.catch(e=>{ toast(t(e && e.code==="auth/account-exists-with-different-credential" ? "signInExists" : "signInFail")); });
-  }catch(e){ toast(t("signInFail")); }
+    const cred = await FB.auth.signInWithEmailAndPassword(custEmailFor(phone), pass);
+    custUser = cred.user; currentUser = cred.user.uid;
+    loadCustProfile(); saveCustProfile();
+    renderDrawerAccount(); renderAccount(); refreshMyOrdersByUid();
+    toast(t("tLoginOk"));
+  }catch(e){ custErr(t("wrongPhonePass")); }
+}
+async function custReset(){
+  const phone=((($("cuPhone")&&$("cuPhone").value)||"").trim()).replace(/[\s-]/g,"");
+  const pass=(($("cuPass")&&$("cuPass").value)||"");
+  if(!phone || !pass){ custErr(t("fillPhonePass")); return; }
+  if(pass.length<6){ custErr(t("passShort")); return; }
+  /* No SMS/email verification exists for phone accounts, so a password
+     cannot be reset from here safely — same limit as Habib. The shop can
+     help the customer; never reset on phone number alone. */
+  custErr(t("resetFail"));
+}
+function custSaveDetails(){
+  const name=(($("qsName")&&$("qsName").value)||"").trim();
+  const phone=((($("qsPhone")&&$("qsPhone").value)||"").trim()).replace(/[\s-]/g,"");
+  if(!name || !phone){ const e=$("qsErr"); if(e){ e.textContent=t("fillNamePhone"); e.classList.add("show"); } return; }
+  if(!/^01[3-9]\d{8}$/.test(phone)){ const e=$("qsErr"); if(e){ e.textContent=t("tPhone"); e.classList.add("show"); } return; }
+  custProfile = {name:name, email:"", photo:(custGuest&&custGuest.photo)||"", phone:phone, district:(custGuest&&custGuest.district)||"", upazila:(custGuest&&custGuest.upazila)||"", address:(custGuest&&custGuest.address)||""};
+  saveCustProfile();
+  renderDrawerAccount(); renderAccount();
+  toast(t("guestSaved"));
 }
 function logout(){
-  if(FB.auth){ try{ FB.auth.signOut().catch(()=>{}); }catch(e){} }
-  custUser = null; custProfile = null; currentUser = "";
+  if(FB.auth && custUser){ try{ FB.auth.signOut().catch(()=>{}); }catch(e){} }
+  custUser = null; custProfile = null; custGuest = null; currentUser = "";
+  try{ localStorage.removeItem("mr_cust_guest"); }catch(e){}
   dropAccountOrders();
   renderDrawerAccount(); renderAccount(); toast(t("tLogout"));
 }
 function renderAccount(){
   const box = $("accountPanel"); if(!box) return;
-  if(custUser && custProfile){
+  if((custUser || custGuest) && custProfile){
     const p = custProfile;
     const photo = custPhotoUrl();
     const av = '<span class="prof-av-wrap"><span class="prof-av">'+esc((p.name||"?").charAt(0))+'</span>' + (photo ? '<img class="prof-photo" src="'+esc(photo)+'" alt="" onerror="this.remove()">' : '') + '</span>';
     box.innerHTML = '<div class="acc-sec-title">'+esc(t("myProfile"))+'</div>'
-      + '<div class="form-card prof-card">'+av+'<div style="min-width:0;flex:1"><div class="prof-name">'+esc(p.name||"")+'</div><div class="prof-mail">'+esc(p.email||"")+'</div></div></div>'
+      + '<div class="form-card prof-card">'+av+'<div style="min-width:0;flex:1"><div class="prof-name">'+esc(p.name||"")+'</div><div class="prof-mail">'+esc(p.phone||"")+'</div></div></div>'
       + '<div class="btn-row" style="margin-top:10px"><button class="btn btn-outline" onclick="custPhotoPick()">'+esc(t("changePhoto"))+'</button>'
       + (p.photo ? '<button class="btn btn-outline" onclick="custPhotoRevert()">'+esc(t("useGooglePhoto"))+'</button>' : '')
       + '</div>'
@@ -3916,8 +3981,40 @@ function renderAccount(){
       + '<button class="btn btn-outline" onclick="logout()">'+esc(t("logoutBtn"))+'</button></div>'
       + '<p class="hint" style="margin-top:12px">'+esc(t("accountNote"))+'</p>';
   } else {
-    box.innerHTML = '<div style="text-align:center;padding:6px 0 2px"><button class="btn btn-brand" style="width:100%" onclick="custSignIn()">'+GOOGLE_G+'<span>'+esc(t("signInGoogle"))+'</span></button>'
-      + '<p class="hint" style="margin-top:10px">'+esc(t("loginOptional"))+'</p></div>';
+    const sw = '<div class="auth-switch" role="tablist">'
+      + '<button type="button" class="'+(custMode!=="signup"?"on":"")+'" onclick="custTab(\'login\')">'+esc(t("custLogin"))+'</button>'
+      + '<button type="button" class="'+(custMode==="signup"?"on":"")+'" onclick="custTab(\'signup\')">'+esc(t("custSignup"))+'</button></div>';
+    const foot = '<div class="cust-foot"><button type="button" class="linklike" onclick="custTab(\'forgot\')">'+esc(t("forgotPass"))+'</button></div>';
+    if(custMode==="forgot"){
+      box.innerHTML = sw
+        + '<p class="hint" style="margin:0 0 12px">'+esc(t("resetNote"))+'</p>'
+        + '<div class="field"><label>'+esc(t("custPhone"))+'</label><input id="cuPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>'
+        + pwField("cuPass", t("custPass"), t("custNewPassPh"))
+        + '<div class="cust-err" id="custErr"></div>'
+        + '<button class="btn btn-brand" style="width:100%" onclick="custReset()">'+esc(t("resetPass"))+'</button>'
+        + '<button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="custTab(\'login\')">'+esc(t("backLogin"))+'</button>' + foot;
+    } else if(custMode==="signup"){
+      box.innerHTML = sw
+        + '<div class="field"><label>'+esc(t("custName"))+'</label><input id="cuName" type="text" placeholder="'+esc(t("custNamePh"))+'" autocomplete="name"></div>'
+        + '<div class="field"><label>'+esc(t("custPhone"))+'</label><input id="cuPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>'
+        + pwField("cuPass", t("custPass"), t("custNewPassPh"))
+        + '<div class="cust-err" id="custErr"></div>'
+        + '<button class="btn btn-brand" style="width:100%" onclick="custSubmit()">'+esc(t("custCreate"))+'</button>' + foot
+        + '<p class="hint" style="margin-top:10px;text-align:center">'+esc(t("loginOptional"))+'</p>';
+    } else {
+      box.innerHTML = sw
+        + '<div class="field"><label>'+esc(t("custPhone"))+'</label><input id="cuPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>'
+        + pwField("cuPass", t("custPass"), t("custPassPh"))
+        + '<div class="cust-err" id="custErr"></div>'
+        + '<button class="btn btn-brand" style="width:100%" onclick="custSubmit()">'+esc(t("custLogin"))+'</button>'
+        + '<div class="quick-save"><h4>'+esc(t("quickSave"))+'</h4>'
+        + '<div class="field"><label>'+esc(t("custName"))+'</label><input id="qsName" type="text" placeholder="'+esc(t("custNamePh"))+'" autocomplete="name"></div>'
+        + '<div class="field"><label>'+esc(t("custPhone"))+'</label><input id="qsPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>'
+        + '<div class="cust-err" id="qsErr"></div>'
+        + '<button class="btn btn-brand" style="width:100%" onclick="custSaveDetails()">'+esc(t("saveDetails"))+'</button>'
+        + '<p class="hint" style="margin-top:10px;text-align:center">'+esc(t("quickSaveSub"))+'</p></div>' + foot
+        + '<p class="hint" style="margin-top:10px;text-align:center">'+esc(t("loginOptional"))+'</p>';
+    }
   }
   /* DDDD v20: My Orders (this device) inside Account — refresh statuses from the cloud, then re-render. */
   renderAccountOrders();
@@ -3967,14 +4064,14 @@ async function refreshMyOrdersByUid(){
 /* ---------- v27: drawer account row (sign-in shortcut / profile chip) ---------- */
 function renderDrawerAccount(){
   const row = $("mdAccountRow"); if(!row) return;
-  if(custUser && custProfile){
+  if((custUser || custGuest) && custProfile){
     const photo = custPhotoUrl();
     const av = photo
       ? '<span class="md-av-wrap"><span class="md-av md-av-t">'+esc((custProfile.name||"?").charAt(0))+'</span><img class="md-av" src="'+esc(photo)+'" alt="" onerror="this.remove()"></span>'
       : '<span class="md-av md-av-t">'+esc((custProfile.name||"?").charAt(0))+'</span>';
-    row.innerHTML = '<button class="md-link md-acc" onclick="closeMenuDrawer();showView(\'account\')">'+av+'<span>'+esc(custProfile.name||custProfile.email||"")+'</span></button>';
+    row.innerHTML = '<button class="md-link md-acc" onclick="closeMenuDrawer();showView(\'account\')">'+av+'<span>'+esc(custProfile.name||custProfile.phone||"")+'</span></button>';
   } else {
-    row.innerHTML = '<button class="md-link md-acc" onclick="closeMenuDrawer();showView(\'account\')">'+GOOGLE_G+'<span>'+esc(t("signInGoogle"))+'</span></button>';
+    row.innerHTML = '<button class="md-link md-acc" onclick="closeMenuDrawer();showView(\'account\')">'+PERSON_IC+'<span>'+esc(t("loginDrawer"))+'</span></button>';
   }
 }
 
@@ -4480,7 +4577,7 @@ function maybeShowIntro(){
      (the head script already hides it from the first paint).
      v30: same for a reload (pull-to-refresh / refresh button) and
      for any load in a tab where the intro already showed (e.g. the
-     Google sign-in redirect return) — the customer stays where
+     phone sign-in redirect return) — the customer stays where
      they were, the intro never replays.
      v31: same for a QR order lookup (?order=) — the person scanning wants the order details immediately. */
   if(isBackForwardNav() || isReloadNav() || introAlreadyShown() || isLookupLoad()){
